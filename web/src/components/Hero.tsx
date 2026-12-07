@@ -8,6 +8,7 @@ import { ScrambleTextPlugin } from "gsap/ScrambleTextPlugin";
 import BlackHole from "./BlackHole";
 import Magnetic from "./Magnetic";
 import { useI18n } from "@/i18n/I18nProvider";
+import { API_URL, consoleLinks } from "@/config/site";
 
 gsap.registerPlugin(ScrollTrigger, SplitText, ScrambleTextPlugin);
 
@@ -95,7 +96,7 @@ export default function Hero() {
 
         <div className="hero-cta mt-10 flex flex-wrap items-center gap-3">
           <Magnetic>
-            <a href="#start" className="btn-spark inline-flex items-center gap-2 rounded-full px-7 py-4 text-[16px] font-semibold">
+            <a href={consoleLinks.signUp} className="btn-spark inline-flex items-center gap-2 rounded-full px-7 py-4 text-[16px] font-semibold">
               {h.ctaPrimary}
               <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden>
                 <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.8" fill="none" strokeLinecap="round" />
@@ -124,7 +125,7 @@ export default function Hero() {
       {/* live request ticker */}
       <div className="hero-ticker absolute bottom-10 right-8 z-10 hidden w-[340px] rounded-2xl border border-line bg-bg/60 p-4 font-mono text-[12px] backdrop-blur-xl lg:block">
         <div className="mb-3 flex items-center justify-between text-dim">
-          <span>api.iskraapi.ru</span>
+          <span>{new URL(API_URL).host}</span>
           <span className="flex items-center gap-1.5 text-[#7bd88f]">
             <span className="h-1.5 w-1.5 rounded-full bg-[#7bd88f]" />
             online

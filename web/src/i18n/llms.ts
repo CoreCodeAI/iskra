@@ -1,5 +1,6 @@
 import { getDictionary } from "./dictionaries";
 import { localeInfo, localeUrl, locales, SITE_URL, type Locale } from "./config";
+import { API_BASE_URL, CONSOLE_URL } from "@/config/site";
 
 /**
  * llms.txt (https://llmstxt.org) — a plain-markdown brief for AI answer engines.
@@ -29,9 +30,9 @@ function section(locale: Locale, full: boolean) {
     out.push(`- **${vendor}** (${v.tag}): ${models}. ${v.desc}`);
   }
   out.push("", `### API`, "", d.api.sub, "");
-  out.push("- Base URL: `https://api.iskraapi.ru/v1` (OpenAI-compatible)");
-  out.push("- Video: `POST https://api.iskraapi.ru/v1/videos/tasks` (async tasks + webhooks)");
-  out.push("- MCP: `https://api.iskraapi.ru/mcp`", "");
+  out.push(`- Base URL: \`${API_BASE_URL}\` (OpenAI-compatible; Anthropic \`/v1/messages\` and Gemini formats also accepted)`);
+  out.push(`- Video: \`POST ${API_BASE_URL}/video/generations\`, then poll \`GET ${API_BASE_URL}/video/generations/{task_id}\``);
+  out.push(`- Console (sign-up, API keys, balance): ${CONSOLE_URL}`, "");
   out.push(`### ${d.faq.eyebrow}`, "");
   for (const f of d.faq.items) out.push(`**${f.q}**`, f.a, "");
   return out.join("\n");

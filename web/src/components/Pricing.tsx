@@ -8,29 +8,11 @@ import Magnetic from "./Magnetic";
 import { useI18n } from "@/i18n/I18nProvider";
 import { formatNumber } from "@/i18n/text";
 import type { Locale } from "@/i18n/config";
+import type { PriceTable } from "@/lib/newapi";
+import { consoleLinks } from "@/config/site";
 
 gsap.registerPlugin(ScrollTrigger);
 
-/* NOTE: illustrative prices — replace with real tariffs before launch. */
-type Row = { model: string; vendor: string; ours: number[]; market: number[] };
-
-const llm: Row[] = [
-  { model: "DeepSeek V4.1 Flash", vendor: "deepseek", ours: [7, 28], market: [25, 100] },
-  { model: "GLM 5.4", vendor: "zhipu", ours: [48, 150], market: [116, 365] },
-  { model: "MiniMax M4", vendor: "minimax", ours: [34, 130], market: [66, 257] },
-  { model: "Qwen 3.8 Max", vendor: "alibaba", ours: [68, 205], market: [166, 498] },
-  { model: "Kimi K3.1 Pro", vendor: "moonshot", ours: [68, 335], market: [166, 830] },
-];
-
-const video: Row[] = [
-  { model: "Seedance 2.5 · 720p", vendor: "bytedance", ours: [16], market: [39] },
-  { model: "Seedance 2.5 Flash · 480p", vendor: "bytedance", ours: [7], market: [11] },
-  { model: "Kling 3.0 Pro · 720p", vendor: "kuaishou", ours: [9], market: [11.6] },
-  { model: "Hailuo H3 Max · 768p", vendor: "minimax", ours: [3.2], market: [4.2] },
-  { model: "Wan 3.0 · 720p", vendor: "alibaba", ours: [3], market: [4.2] },
-];
-
-const PRIORITY = 1.5;
 
 function fmt(locale: Locale, n: number) {
   return n < 10
@@ -81,14 +63,15 @@ function Seg<T extends string>({
   );
 }
 
-export default function Pricing() {
+/** Prices come from New API via the server (`getPriceTable`), with catalog fallbacks. */
+export default function Pricing({ table }: { table: PriceTable }) {
   const ref = useRef<HTMLElement>(null);
   const { dict, locale } = useI18n();
   const t = dict.pricing;
   const [kind, setKind] = useState<"llm" | "video">("llm");
   const [tier, setTier] = useState<"eco" | "prio">("eco");
-  const rows = kind === "llm" ? llm : video;
-  const mult = tier === "prio" ? PRIORITY : 1;
+  const rows = kind === "llm" ? table.llm : table.video;
+  const mult = tier === "prio" ? table.priorityMultiplier : 1;
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -176,9 +159,9 @@ export default function Pricing() {
                 {rows.map((r) => {
                   const saving = Math.round((1 - (r.ours[r.ours.length - 1] * mult) / r.market[r.market.length - 1]) * 100);
                   return (
-                    <tr key={r.model} className="price-row group border-b border-line/60 transition-colors hover:bg-white/[0.02]">
+                    <tr key={r.id} className="price-row group border-b border-line/60 transition-colors hover:bg-white/[0.02]">
                       <td className="py-5 pr-4">
-                        <div className="font-display text-[16px] md:text-[18px]">{r.model}</div>
+                        <div className="font-display text-[16px] md:text-[18px]">{r.label}</div>
                         <div className="font-mono text-[11px] text-dim">{r.vendor}</div>
                       </td>
                       {r.ours.map((v, i) => (
@@ -221,7 +204,7 @@ export default function Pricing() {
 
         <div className="mt-10 flex justify-center">
           <Magnetic>
-            <a href="#start" className="btn-spark inline-flex rounded-full px-8 py-4 font-semibold">
+            <a href={consoleLinks.pricing} className="btn-spark inline-flex rounded-full px-8 py-4 font-semibold">
               {t.cta}
             </a>
           </Magnetic>

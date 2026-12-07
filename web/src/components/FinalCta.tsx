@@ -6,6 +6,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Magnetic from "./Magnetic";
 import Logo from "./Logo";
 import { useI18n } from "@/i18n/I18nProvider";
+import { consoleLinks } from "@/config/site";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -61,7 +62,7 @@ export default function FinalCta() {
         </p>
         <div className="mt-9 flex flex-wrap justify-center gap-3">
           <Magnetic>
-            <a href="#" className="btn-spark inline-flex rounded-full px-8 py-4 text-[16px] font-semibold">
+            <a href={consoleLinks.signUp} className="btn-spark inline-flex rounded-full px-8 py-4 text-[16px] font-semibold">
               {t.primary}
             </a>
           </Magnetic>

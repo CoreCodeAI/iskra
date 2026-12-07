@@ -1,0 +1,92 @@
+# Iskra platform — single-host stack (staging / first production node).
+#
+#   iskraapi.ru          → web      (this repo, /web)
+#   console.iskraapi.ru  → new-api  (accounts, keys, wallet, admin)
+#   api.iskraapi.ru      → new-api  (OpenAI/Anthropic/Gemini-compatible relay)
+#
+# New API runs as the UNMODIFIED upstream image, pinned by tag + digest.
+# Upgrade with scripts/newapi-upgrade.sh — never edit the line by hand without the digest.
+name: iskra
+
+services:
+  caddy:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?set SITE_DOMAIN in deploy/.env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [web, new-api]
+
+  web:
+    build:
+      context: ../web
+      args:
+        NEXT_PUBLIC_SITE_URL: https://${SITE_DOMAIN}
+        NEXT_PUBLIC_CONSOLE_URL: https://console.${SITE_DOMAIN}
+        NEXT_PUBLIC_API_URL: https://api.${SITE_DOMAIN}
+    restart: unless-stopped
+    environment:
+      # Server-side only: live prices are read from New API's public endpoints.
+      NEWAPI_INTERNAL_URL: http://new-api:3000
+      RUB_PER_USD: ${RUB_PER_USD:-82}
+
+  new-api:
+    image: calciumion/new-api:v1.0.0-rc.52@sha256:3015ce453f9a0cc1b4f332e145b5006a813f0b9a03e7c7573fde9a6ae528f015 # newapi-pin
+    restart: unless-stopped
+    command: --log-dir /app/logs
+    environment:
+      SQL_DSN: ${NEWAPI_SQL_DSN:?set NEWAPI_SQL_DSN in deploy/.env}
+      REDIS_CONN_STRING: ${NEWAPI_REDIS_URL:?set NEWAPI_REDIS_URL in deploy/.env}
+      SESSION_SECRET: ${NEWAPI_SESSION_SECRET:?set NEWAPI_SESSION_SECRET in deploy/.env}
+      CRYPTO_SECRET: ${NEWAPI_CRYPTO_SECRET:?set NEWAPI_CRYPTO_SECRET in deploy/.env}
+      TZ: Europe/Moscow
+      NODE_NAME: ${NEWAPI_NODE_NAME:-msk-1}
+      ERROR_LOG_ENABLED: "true"
+      BATCH_UPDATE_ENABLED: "true"
+    volumes:
+      - newapi_data:/data
+      - newapi_logs:/app/logs
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://localhost:3000/api/status | grep -q '\"success\":\\s*true'"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    depends_on:
+      postgres: { condition: service_healthy, required: false }
+      redis: { condition: service_started, required: false }
+
+  # Bundled databases for a single host. In production prefer managed PostgreSQL/Redis
+  # (Yandex Cloud / Selectel) and simply don't enable this profile.
+  postgres:
+    profiles: ["bundled-db"]
+    image: postgres:15-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: iskra
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+      POSTGRES_DB: newapi
+    volumes: [pg_data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U iskra -d newapi"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    profiles: ["bundled-db"]
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:-}"]
+    volumes: [redis_data:/data]
+
+volumes:
+  caddy_data:
+  caddy_config:
+  newapi_data:
+  newapi_logs:
+  pg_data:
+  redis_data:

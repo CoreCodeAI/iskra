@@ -1,0 +1,22 @@
+/**
+ * Public endpoints of the Iskra platform. The account console and the API are served by
+ * New API (see /deploy); this site only links to them. Values are inlined at build time.
+ */
+const trim = (u: string) => u.replace(/\/+$/, "");
+
+/** New API web console (accounts, keys, wallet, usage). */
+export const CONSOLE_URL = trim(process.env.NEXT_PUBLIC_CONSOLE_URL ?? "https://console.iskraapi.ru");
+
+/** New API relay origin used in code samples. */
+export const API_URL = trim(process.env.NEXT_PUBLIC_API_URL ?? "https://api.iskraapi.ru");
+export const API_BASE_URL = `${API_URL}/v1`;
+
+/** Deep links into the New API console (routes of New API's frontend). */
+export const consoleLinks = {
+  signUp: `${CONSOLE_URL}/sign-up`,
+  signIn: `${CONSOLE_URL}/sign-in`,
+  dashboard: `${CONSOLE_URL}/dashboard`,
+  keys: `${CONSOLE_URL}/keys`,
+  wallet: `${CONSOLE_URL}/wallet`,
+  pricing: `${CONSOLE_URL}/pricing`,
+} as const;

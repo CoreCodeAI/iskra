@@ -1,0 +1,27 @@
+# Host-based routing. Every New API path stays untouched, so upstream route changes
+# never need changes here.
+
+{$SITE_DOMAIN}, www.{$SITE_DOMAIN} {
+	@www host www.{$SITE_DOMAIN}
+	redir @www https://{$SITE_DOMAIN}{uri} permanent
+	encode zstd gzip
+	reverse_proxy web:3000
+}
+
+console.{$SITE_DOMAIN} {
+	encode zstd gzip
+	# The brand site is the home page; the console starts at the dashboard
+	# (New API redirects to /sign-in when the visitor isn't logged in).
+	redir / /dashboard
+	reverse_proxy new-api:3000
+}
+
+api.{$SITE_DOMAIN} {
+	reverse_proxy new-api:3000 {
+		# stream tokens (SSE) immediately
+		flush_interval -1
+		transport http {
+			response_header_timeout 10m
+		}
+	}
+}

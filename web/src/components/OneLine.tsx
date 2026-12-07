@@ -7,6 +7,7 @@ import { ScrambleTextPlugin } from "gsap/ScrambleTextPlugin";
 import SectionHeading from "./SectionHeading";
 import { useI18n } from "@/i18n/I18nProvider";
 import type { Dictionary } from "@/i18n/types";
+import { API_BASE_URL, API_URL } from "@/config/site";
 
 gsap.registerPlugin(ScrollTrigger, ScrambleTextPlugin);
 
@@ -27,12 +28,12 @@ function buildTabs(t: Dictionary["api"]): Tab[] {
         { t: "" },
         { t: "client = OpenAI(" },
         { t: '    base_url="https://api.openai.com/v1",', k: "del" },
-        { t: '    base_url="https://api.iskraapi.ru/v1",', k: "add" },
+        { t: `    base_url="${API_BASE_URL}",`, k: "add" },
         { t: '    api_key="sk-iskra-••••••••",' },
         { t: ")" },
         { t: "" },
         { t: "resp = client.chat.completions.create(" },
-        { t: '    model="deepseek/deepseek-v4.1-flash",' },
+        { t: '    model="deepseek-v4.1-flash",' },
         { t: `    messages=[{"role": "user", "content": "${c.chatHello}"}],` },
         { t: ")" },
       ],
@@ -43,16 +44,17 @@ function buildTabs(t: Dictionary["api"]): Tab[] {
       file: "seedance.sh",
       lines: [
         { t: c.videoComment, k: "c" },
-        { t: "curl https://api.iskraapi.ru/v1/videos/tasks \\", k: "add" },
+        { t: `curl ${API_BASE_URL}/video/generations \\`, k: "add" },
         { t: '  -H "Authorization: Bearer $ISKRA_KEY" \\' },
         { t: "  -d '{" },
-        { t: '    "model": "bytedance/seedance-2.5",' },
+        { t: '    "model": "seedance-2.5-720p",' },
         { t: `    "prompt": "${c.videoPrompt}",` },
-        { t: '    "resolution": "1080p", "duration": 8,' },
-        { t: `    "callback_url": "${c.callbackUrl}"` },
+        { t: '    "duration": 5' },
         { t: "  }'" },
         { t: "" },
-        { t: '# → { "id": "task_7f3a", "status": "queued" }', k: "c" },
+        { t: c.pollComment, k: "c" },
+        { t: `curl ${API_BASE_URL}/video/generations/$TASK_ID \\` },
+        { t: '  -H "Authorization: Bearer $ISKRA_KEY"' },
       ],
     },
     {
@@ -64,12 +66,12 @@ function buildTabs(t: Dictionary["api"]): Tab[] {
         { t: "" },
         { t: "const client = new OpenAI({" },
         { t: '  baseURL: "https://api.openai.com/v1",', k: "del" },
-        { t: '  baseURL: "https://api.iskraapi.ru/v1",', k: "add" },
+        { t: `  baseURL: "${API_BASE_URL}",`, k: "add" },
         { t: "  apiKey: process.env.ISKRA_KEY," },
         { t: "});" },
         { t: "" },
         { t: "const stream = await client.chat.completions.create({" },
-        { t: '  model: "zhipu/glm-5.4",' },
+        { t: '  model: "glm-5.4",' },
         { t: "  stream: true," },
         { t: `  messages: [{ role: "user", content: "${c.chatSql}" }],` },
         { t: "});" },
@@ -81,13 +83,13 @@ function buildTabs(t: Dictionary["api"]): Tab[] {
       file: "~/.zshrc",
       lines: [
         { t: c.agentsComment, k: "c" },
-        { t: "export ANTHROPIC_BASE_URL=https://api.iskraapi.ru", k: "add" },
+        { t: `export ANTHROPIC_BASE_URL=${API_URL}`, k: "add" },
         { t: "export ANTHROPIC_AUTH_TOKEN=sk-iskra-••••••••", k: "add" },
         { t: "" },
         { t: "claude --model kimi-k3.1-pro" },
         { t: "" },
-        { t: c.mcpComment, k: "c" },
-        { t: "https://api.iskraapi.ru/mcp" },
+        { t: c.openaiComment, k: "c" },
+        { t: `export OPENAI_BASE_URL=${API_BASE_URL}` },
       ],
     },
   ];

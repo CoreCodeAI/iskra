@@ -7,6 +7,7 @@ import Logo from "./Logo";
 import Magnetic from "./Magnetic";
 import LanguageSwitcher from "./LanguageSwitcher";
 import { useI18n } from "@/i18n/I18nProvider";
+import { consoleLinks } from "@/config/site";
 import { localeInfo, localePath, locales } from "@/i18n/config";
 import { rememberLocale } from "./LanguageSwitcher";
 
@@ -113,11 +114,11 @@ export default function Nav() {
         </ul>
         <div className="flex items-center gap-2">
           <LanguageSwitcher className="hidden sm:block" />
-          <a href="#" className="hidden rounded-full px-4 py-2 text-[14px] text-muted transition-colors hover:text-ink sm:block">
+          <a href={consoleLinks.signIn} className="hidden rounded-full px-4 py-2 text-[14px] text-muted transition-colors hover:text-ink sm:block">
             {c.login}
           </a>
           <Magnetic>
-            <a href="#start" className="btn-spark inline-block rounded-full px-5 py-2.5 text-[14px] font-semibold">
+            <a href={consoleLinks.signUp} className="btn-spark inline-block rounded-full px-5 py-2.5 text-[14px] font-semibold">
               {c.getKey}
             </a>
           </Magnetic>

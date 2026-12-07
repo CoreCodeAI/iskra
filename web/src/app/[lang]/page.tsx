@@ -12,11 +12,13 @@ import Faq from "@/components/Faq";
 import FinalCta from "@/components/FinalCta";
 import { hasLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
+import { getPriceTable } from "@/lib/newapi";
 
 export default async function Home({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   const { common } = getDictionary(lang);
+  const priceTable = await getPriceTable();
 
   return (
     <>
@@ -30,7 +32,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         <Models />
         <OneLine />
         <VideoStudio />
-        <Pricing />
+        <Pricing table={priceTable} />
         <Features />
         <Business />
         <Faq />

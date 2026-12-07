@@ -1,36 +1,37 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Iskra API
 
-## Getting Started
+Russian API gateway to Chinese AI models (Seedance, DeepSeek, GLM, Qwen, Kimi, MiniMax).
 
-First, run the development server:
+| Path | What | Owner |
+|---|---|---|
+| [`web/`](web) | Brand site `iskraapi.ru` — Next.js 16, ru/en/zh, SEO/GEO, live prices from New API | ours |
+| [`deploy/`](deploy) | Docker Compose stack, Caddy routing, New API pin + settings-as-code | ours |
+| [`scripts/`](scripts) | New API upgrade check & settings sync | ours |
+| New API | Accounts, API keys, wallet, billing, model routing, admin — `console.` / `api.` subdomains | **upstream, unmodified** ([QuantumNous/new-api](https://github.com/QuantumNous/new-api), AGPL-3.0) |
+
+Design and the New API integration rules: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Develop the site
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cd web
+npm install
+npm run dev            # http://localhost:3000, /en, /zh
+# optional: live prices from a local New API
+NEWAPI_INTERNAL_URL=http://localhost:3001 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Run the whole stack
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+cp deploy/.env.example deploy/.env   # fill in domain + secrets
+cd deploy && docker compose up -d --build
+# first start: create the root user in the console, issue an access token, then
+node ../scripts/newapi-apply-options.mjs
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Upgrade New API
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+scripts/newapi-upgrade.sh            # release notes → contract check → pin new digest
+```

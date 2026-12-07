@@ -1,0 +1,21 @@
+{
+  "$comment": "New API settings managed as code. Applied with scripts/newapi-apply-options.mjs. ${VAR} is replaced from the environment (deploy/.env). Secrets (SMTP, payment, Telegram bot token) are NOT kept here — set them in the console.",
+  "SystemName": "Искра API",
+  "Logo": "https://${SITE_DOMAIN}/icon.svg",
+  "ServerAddress": "https://console.${SITE_DOMAIN}",
+  "HomePageContent": "https://${SITE_DOMAIN}",
+  "Footer": "<a href=\"https://${SITE_DOMAIN}\">Искра API</a> · <a href=\"https://${SITE_DOMAIN}/en\">English</a> · <a href=\"https://${SITE_DOMAIN}/zh\">中文</a>",
+  "HeaderNavModules": {
+    "home": false,
+    "console": true,
+    "pricing": { "enabled": true, "requireAuth": false },
+    "rankings": { "enabled": false, "requireAuth": false },
+    "docs": true,
+    "about": false
+  },
+  "DisplayInCurrencyEnabled": true,
+  "general_setting.quota_display_type": "CUSTOM",
+  "general_setting.custom_currency_symbol": "₽",
+  "general_setting.custom_currency_exchange_rate": "${RUB_PER_USD}",
+  "general_setting.docs_link": "https://${SITE_DOMAIN}/#api"
+}

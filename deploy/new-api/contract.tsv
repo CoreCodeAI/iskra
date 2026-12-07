@@ -1,0 +1,38 @@
+# Everything Iskra relies on in New API. scripts/newapi-upgrade.sh checks each line against
+# the target release's source before the pin is bumped. Format: <file>\t<text that must exist>
+# Public endpoints read by the website (web/src/lib/newapi.ts)
+router/api-router.go	apiRouter.GET("/status"
+router/api-router.go	apiRouter.GET("/pricing"
+controller/pricing.go	"group_ratio"
+model/pricing.go	json:"model_name"
+model/pricing.go	json:"quota_type"
+model/pricing.go	json:"model_ratio"
+model/pricing.go	json:"model_price"
+model/pricing.go	json:"completion_ratio"
+controller/misc.go	"custom_currency_exchange_rate"
+common/constants.go	var QuotaPerUnit = 500 * 1000.0
+# Admin option API used by scripts/newapi-apply-options.mjs (deploy/new-api/options.json)
+router/api-router.go	optionRoute.PUT("/", controller.UpdateOption)
+middleware/access_token_routes.go	"PUT /api/option/"
+model/option.go	common.OptionMap["SystemName"]
+model/option.go	common.OptionMap["Logo"]
+model/option.go	common.OptionMap["ServerAddress"]
+model/option.go	common.OptionMap["HomePageContent"]
+model/option.go	common.OptionMap["Footer"]
+model/option.go	common.OptionMap["DisplayInCurrencyEnabled"]
+middleware/header_nav.go	common.OptionMap["HeaderNavModules"]
+setting/operation_setting/general_setting.go	json:"quota_display_type"
+setting/operation_setting/general_setting.go	json:"custom_currency_symbol"
+setting/operation_setting/general_setting.go	json:"custom_currency_exchange_rate"
+setting/operation_setting/general_setting.go	json:"docs_link"
+# Relay endpoints shown in the website's code samples
+router/video-router.go	"/video/generations"
+router/relay-router.go	"/chat/completions"
+router/relay-router.go	"/messages"
+# Console routes the website links to (web/src/config/site.ts)
+web/src/routes/(auth)/sign-up.tsx	createFileRoute('/(auth)/sign-up')
+web/src/routes/(auth)/sign-in.tsx	createFileRoute('/(auth)/sign-in')
+web/src/routes/_authenticated/keys/index.tsx	createFileRoute
+web/src/routes/_authenticated/wallet/index.tsx	createFileRoute
+web/src/routes/pricing/index.tsx	createFileRoute
+web/src/routes/_authenticated/dashboard/index.tsx	createFileRoute

@@ -30,6 +30,10 @@ cd deploy && docker compose up -d --build
 node ../scripts/newapi-apply-options.mjs
 ```
 
+On GCP (europe-north1): `deploy/gcp/create.sh` (VM + IP + firewall), `deploy/gcp/cloudsql.sh`
+(private-IP Cloud SQL PostgreSQL 17 for New API; writes the DSN into the VM's `.env` and turns off
+the bundled Postgres), then `deploy/gcp/deploy.sh`. Settings live in `deploy/gcp/config.sh`.
+
 ## Upgrade New API
 
 ```bash

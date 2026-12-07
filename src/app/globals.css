@@ -1,0 +1,264 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #07060a;
+  --color-bg-2: #0e0c12;
+  --color-ink: #f6f1ea;
+  --color-muted: #948e99;
+  --color-dim: #5b5660;
+  --color-spark: #ff7a1a;
+  --color-spark-2: #ffc061;
+  --color-ember: #ff3d2e;
+  --color-line: rgb(255 255 255 / 0.08);
+
+  /* --nf-cjk only kicks in for Chinese glyphs (Latin/Cyrillic fonts don't contain them) */
+  --font-display: var(--nf-display), var(--nf-cjk), "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-sans: var(--nf-body), var(--nf-cjk), "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-mono: var(--nf-code), var(--nf-cjk), ui-monospace, monospace;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html {
+  background: var(--color-bg);
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+/* Keyboard focus: visible spark ring, never shown for mouse clicks */
+:focus-visible {
+  outline: 2px solid var(--color-spark-2);
+  outline-offset: 3px;
+  border-radius: 999px;
+}
+.skip-link {
+  position: fixed;
+  left: 16px;
+  top: 16px;
+  z-index: 100;
+  transform: translateY(-200%);
+  border-radius: 999px;
+  background: var(--color-spark-2);
+  color: #170900;
+  padding: 10px 18px;
+  font-weight: 600;
+  transition: transform 0.3s var(--ease-out-expo);
+}
+.skip-link:focus-visible {
+  transform: none;
+}
+
+/* Chinese typography: CJK glyphs need looser tracking and a bit more leading */
+html:lang(zh-Hans) .font-display {
+  letter-spacing: -0.01em;
+}
+html:lang(zh-Hans) h1,
+html:lang(zh-Hans) h2 {
+  line-height: 1.18;
+}
+html:lang(zh-Hans) p {
+  line-height: 1.8;
+}
+
+::selection {
+  background: var(--color-spark);
+  color: #120800;
+}
+
+/* Film grain over everything */
+.grain {
+  pointer-events: none;
+  position: fixed;
+  inset: -50%;
+  z-index: 60;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  animation: grain 1.2s steps(6) infinite;
+}
+@keyframes grain {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(-3%, 2%); }
+  40% { transform: translate(2%, -4%); }
+  60% { transform: translate(-4%, -2%); }
+  80% { transform: translate(3%, 3%); }
+  100% { transform: translate(0, 0); }
+}
+
+.text-spark {
+  background: linear-gradient(100deg, #fff4dc 0%, #ffc061 22%, #ff7a1a 52%, #ff3d2e 80%, #ff7a1a 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 6s ease-in-out infinite;
+}
+@keyframes shimmer {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+.hairline {
+  border: 1px solid var(--color-line);
+}
+
+/* Card with cursor-following glow (set --mx/--my from JS) */
+.glow-card {
+  position: relative;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.035), rgb(255 255 255 / 0.01));
+  border: 1px solid var(--color-line);
+  border-radius: 28px;
+  overflow: hidden;
+  isolation: isolate;
+}
+.glow-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(520px circle at var(--mx, 50%) var(--my, -20%), rgb(255 122 26 / 0.16), transparent 45%);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.glow-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, -20%), rgb(255 160 80 / 0.7), transparent 40%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.4s;
+  pointer-events: none;
+}
+.glow-card:hover::before,
+.glow-card:hover::after {
+  opacity: 1;
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee var(--dur, 40s) linear infinite;
+}
+.marquee-track.reverse {
+  animation-direction: reverse;
+}
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+
+.mask-fade-x {
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+
+.code-line-add {
+  background: linear-gradient(90deg, rgb(255 122 26 / 0.16), rgb(255 122 26 / 0.02));
+  box-shadow: inset 2px 0 0 #ff7a1a;
+}
+.code-line-del {
+  background: linear-gradient(90deg, rgb(255 61 46 / 0.1), transparent);
+  box-shadow: inset 2px 0 0 rgb(255 61 46 / 0.6);
+  text-decoration: line-through;
+  text-decoration-color: rgb(255 61 46 / 0.5);
+  opacity: 0.6;
+}
+
+.btn-spark {
+  position: relative;
+  background: linear-gradient(135deg, #ffc061, #ff7a1a 45%, #ff3d2e);
+  color: #170900;
+  box-shadow: 0 0 0 1px rgb(255 200 120 / 0.4) inset, 0 10px 40px -10px rgb(255 110 20 / 0.7);
+}
+.btn-spark::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  background: inherit;
+  filter: blur(18px);
+  opacity: 0.45;
+  z-index: -1;
+  transition: opacity 0.3s;
+}
+.btn-spark:hover::after {
+  opacity: 0.85;
+}
+
+.cursor-glow {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 420px;
+  height: 420px;
+  margin: -210px 0 0 -210px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 1;
+  background: radial-gradient(circle, rgb(255 122 26 / 0.09), transparent 60%);
+  mix-blend-mode: screen;
+}
+.cursor-dot {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 70;
+  background: #ffc061;
+  box-shadow: 0 0 12px 3px rgb(255 122 26 / 0.8);
+}
+@media (hover: none) {
+  .cursor-glow,
+  .cursor-dot {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grain,
+  .marquee-track,
+  .text-spark {
+    animation: none !important;
+  }
+}
+
+@keyframes tickIn {
+  from { opacity: 0; transform: translateY(10px); filter: blur(6px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes bar {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+@keyframes drip {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(200%); }
+}
+
+.vs-done-on {
+  opacity: 1 !important;
+  transform: translateY(0) !important;
+}

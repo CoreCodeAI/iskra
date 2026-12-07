@@ -1,0 +1,45 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { LOCALE_COOKIE, defaultLocale, hasLocale } from "@/i18n/config";
+
+/**
+ * Locale routing.
+ * - `/en/...`, `/zh/...` → served as is.
+ * - `/ru/...` → 308 to the unprefixed URL (one canonical URL per page).
+ * - anything else → rewritten to `/ru/...`, unless the visitor explicitly picked another
+ *   language earlier (cookie), then 307 to that language. Crawlers carry no cookie, so they
+ *   always get the canonical Russian page at `/` and discover the rest through hreflang.
+ */
+export function proxy(request: NextRequest) {
+  const { pathname, search } = request.nextUrl;
+  const first = pathname.split("/")[1];
+
+  if (first === defaultLocale) {
+    const url = request.nextUrl.clone();
+    url.pathname = pathname.slice(defaultLocale.length + 1) || "/";
+    return NextResponse.redirect(url, 308);
+  }
+
+  if (hasLocale(first)) return NextResponse.next();
+
+  const preferred = request.cookies.get(LOCALE_COOKIE)?.value;
+  if (hasLocale(preferred) && preferred !== defaultLocale) {
+    const url = request.nextUrl.clone();
+    url.pathname = `/${preferred}${pathname === "/" ? "" : pathname}`;
+    const res = NextResponse.redirect(url, 307);
+    res.headers.set("Vary", "Cookie");
+    return res;
+  }
+
+  const url = request.nextUrl.clone();
+  url.pathname = `/${defaultLocale}${pathname}`;
+  url.search = search;
+  const res = NextResponse.rewrite(url);
+  res.headers.set("Vary", "Cookie");
+  return res;
+}
+
+export const config = {
+  // Skip Next internals, API routes and any file with an extension (icons, og images, robots.txt,
+  // sitemap.xml, llms.txt …).
+  matcher: ["/((?!_next/|api/|.*\\..*).*)"],
+};

@@ -1,7 +1,20 @@
 # Host-based routing. Every New API path stays untouched, so upstream route changes
 # never need changes here.
 
+(security_headers) {
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+		-X-Powered-By
+	}
+}
+
 {$SITE_DOMAIN}, www.{$SITE_DOMAIN} {
+	import security_headers
+	# Framing: only the console may embed the site (New API shows it as its home page content).
+	header Content-Security-Policy "frame-ancestors 'self' https://console.{$SITE_DOMAIN}"
 	@www host www.{$SITE_DOMAIN}
 	redir @www https://{$SITE_DOMAIN}{uri} permanent
 	encode zstd gzip
@@ -9,14 +22,17 @@
 }
 
 console.{$SITE_DOMAIN} {
+	import security_headers
+	header X-Frame-Options "SAMEORIGIN"
 	encode zstd gzip
-	# The brand site is the home page; the console starts at the dashboard
-	# (New API redirects to /sign-in when the visitor isn't logged in).
-	redir / /dashboard
+	# The brand site is the home page: the bare console root goes to it.
+	# Every other console path (/sign-in, /dashboard, /keys, ...) is served by New API.
+	redir / https://{$SITE_DOMAIN} 302
 	reverse_proxy new-api:3000
 }
 
 api.{$SITE_DOMAIN} {
+	import security_headers
 	reverse_proxy new-api:3000 {
 		# stream tokens (SSE) immediately
 		flush_interval -1

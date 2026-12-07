@@ -64,7 +64,9 @@ export default function Experience() {
       const el = document.querySelector(id);
       if (!el) return;
       e.preventDefault();
-      if (lenis) lenis.scrollTo(el as HTMLElement, { offset: -20, duration: 1.6 });
+      // tell the nav not to auto-hide while this jump scrolls down (1.6 s + 1 s grace)
+      window.dispatchEvent(new CustomEvent("iskra:anchor", { detail: { ms: 2600 } }));
+      if (lenis) lenis.scrollTo(el as HTMLElement, { duration: 1.6 }); // offset comes from scroll-margin-top
       else el.scrollIntoView();
     };
     document.addEventListener("click", onClick);

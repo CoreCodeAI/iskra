@@ -6,7 +6,31 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Magnetic from "./Magnetic";
 import Logo from "./Logo";
 import { useI18n } from "@/i18n/I18nProvider";
-import { consoleLinks } from "@/config/site";
+import { TELEGRAM_URL, consoleLinks } from "@/config/site";
+
+/** Footer link targets. Labels live in messages/cta.ts; only pages that really exist are listed. */
+const footerColumns = [
+  { title: "product", links: ["models", "video", "pricing", "features"] },
+  { title: "developers", links: ["quickstart", "catalog", "keys", "llms"] },
+  { title: "company", links: ["business", "faq", "telegram"] },
+] as const;
+
+const footerHref = {
+  models: "#models",
+  video: "#video",
+  pricing: "#pricing",
+  features: "#features",
+  quickstart: "#api",
+  catalog: consoleLinks.pricing,
+  keys: consoleLinks.keys,
+  llms: "/llms.txt",
+  business: "#business",
+  faq: "#faq",
+  telegram: TELEGRAM_URL,
+} as const;
+
+const external = (href: string) =>
+  href.startsWith(TELEGRAM_URL) ? { target: "_blank", rel: "noopener noreferrer" } : {};
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -47,7 +71,7 @@ export default function FinalCta() {
         {t.word.split("").map((c, i) => (
           <span
             key={i}
-            className="cta-char text-spark inline-block font-display text-[clamp(84px,21vw,330px)] font-black leading-[0.9] tracking-[-0.05em]"
+            className="cta-char text-spark inline-block font-display text-[clamp(64px,17vw,280px)] font-black leading-[0.9] tracking-[-0.05em]"
           >
             {c}
           </span>
@@ -67,7 +91,11 @@ export default function FinalCta() {
             </a>
           </Magnetic>
           <Magnetic>
-            <a href="#" className="inline-flex rounded-full border border-line bg-white/[0.03] px-8 py-4 text-[16px] transition-colors hover:border-white/25">
+            <a
+              href={TELEGRAM_URL}
+              {...external(TELEGRAM_URL)}
+              className="inline-flex rounded-full border border-line bg-white/[0.03] px-8 py-4 text-[16px] transition-colors hover:border-white/25"
+            >
               {t.secondary}
             </a>
           </Magnetic>
@@ -82,14 +110,14 @@ export default function FinalCta() {
               {t.tagline}
             </p>
           </div>
-          {t.columns.map((col) => (
+          {footerColumns.map((col) => (
             <div key={col.title}>
-              <div className="mb-4 font-mono text-[11px] uppercase tracking-[0.18em] text-dim">{col.title}</div>
+              <div className="mb-4 font-mono text-[11px] uppercase tracking-[0.18em] text-dim">{t.columnTitles[col.title]}</div>
               <ul className="space-y-2.5 text-[14px] text-muted">
-                {col.links.map((x) => (
-                  <li key={x}>
-                    <a href={x === "llms.txt" ? "/llms.txt" : "#"} className="transition-colors hover:text-ink">
-                      {x}
+                {col.links.map((k) => (
+                  <li key={k}>
+                    <a href={footerHref[k]} {...external(footerHref[k])} className="transition-colors hover:text-ink">
+                      {t.links[k]}
                     </a>
                   </li>
                 ))}

@@ -14,7 +14,7 @@ const ru = {
   ],
   invoice: {
     kind: "Счёт на оплату",
-    number: "№ 0142 от 06.12.2026",
+    number: "Образец · № 0142",
     supplier: "Поставщик: ООО «Искра АПИ»",
     buyer: "Покупатель: ООО «Ваша компания»",
     rows: [
@@ -44,7 +44,7 @@ export default defineMessages(ru, {
     ],
     invoice: {
       kind: "Invoice for payment",
-      number: "No. 0142 dated 06.12.2026",
+      number: "Sample · No. 0142",
       supplier: "Supplier: Iskra API LLC",
       buyer: "Buyer: Your Company LLC",
       rows: [
@@ -72,7 +72,7 @@ export default defineMessages(ru, {
     ],
     invoice: {
       kind: "付款发票",
-      number: "编号 0142 · 2026.12.06",
+      number: "示例 · 编号 0142",
       supplier: "供应商：Iskra API 有限责任公司",
       buyer: "购买方：贵公司",
       rows: [

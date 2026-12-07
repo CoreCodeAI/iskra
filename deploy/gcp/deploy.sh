@@ -7,19 +7,23 @@ source ./config.sh
 ROOT="$(cd ../.. && pwd)"
 g() { gcloud --project "$GCP_PROJECT" "$@"; }
 
-if [[ -n "$(git -C "$ROOT" status --porcelain)" ]]; then
+# DEPLOY_REV picks what to ship (default HEAD). To ship uncommitted tracked changes:
+#   DEPLOY_REV=$(git stash create) deploy/gcp/deploy.sh
+REV="${DEPLOY_REV:-HEAD}"
+if [[ "$REV" == HEAD && -n "$(git -C "$ROOT" status --porcelain --untracked-files=no)" ]]; then
   echo "提示：有未提交的改动，部署的是最近一次提交（HEAD）。" >&2
 fi
-bundle="$(mktemp --suffix=.tar.gz)"; trap 'rm -f "$bundle"' EXIT
-git -C "$ROOT" archive --format=tar.gz -o "$bundle" HEAD
-echo "部署 $(git -C "$ROOT" rev-parse --short HEAD) → $VM_NAME"
+bundle="$(mktemp -t iskra-deploy.XXXXXX)"; trap 'rm -f "$bundle"' EXIT
+git -C "$ROOT" archive --format=tar.gz -o "$bundle" "$REV"
+echo "部署 $(git -C "$ROOT" rev-parse --short "$REV") → $VM_NAME"
 
-g compute scp --zone "$GCP_ZONE" "$bundle" "$VM_NAME:/tmp/iskra.tar.gz"
-g compute ssh "$VM_NAME" --zone "$GCP_ZONE" -- sudo bash -s -- "$SITE_DOMAIN" "$REMOTE_DIR" <<'REMOTE'
+g compute scp --tunnel-through-iap --zone "$GCP_ZONE" "$bundle" "$VM_NAME:/tmp/iskra.tar.gz"
+g compute ssh "$VM_NAME" --tunnel-through-iap --zone "$GCP_ZONE" -- sudo bash -s -- "$SITE_DOMAIN" "$REMOTE_DIR" <<'REMOTE'
 set -euo pipefail
 DOMAIN="$1"; DIR="$2"
-until command -v docker >/dev/null 2>&1; do echo "等待 Docker 安装完成…"; sleep 5; done
+until docker info >/dev/null 2>&1; do echo "等待 Docker 安装完成…"; sleep 5; done
 mkdir -p "$DIR"
+caddy_before="$(sha256sum "$DIR/deploy/Caddyfile" 2>/dev/null || true)"
 tar -xzf /tmp/iskra.tar.gz -C "$DIR" && rm /tmp/iskra.tar.gz
 cd "$DIR/deploy"
 if [ ! -f .env ]; then
@@ -28,7 +32,7 @@ if [ ! -f .env ]; then
   cat > .env <<ENV
 SITE_DOMAIN=$DOMAIN
 RUB_PER_USD=82
-COMPOSE_PROFILES=bundled-db
+COMPOSE_PROFILES=bundled-pg,bundled-redis
 POSTGRES_PASSWORD=$PG
 REDIS_PASSWORD=$RD
 NEWAPI_SQL_DSN=postgresql://iskra:$PG@postgres:5432/newapi
@@ -43,6 +47,11 @@ ENV
   echo "已在服务器生成 deploy/.env（随机密钥，仅保存在服务器上）"
 fi
 docker compose up -d --build --remove-orphans
+# The Caddyfile is a single-file bind mount: a changed file needs a container restart to be seen.
+if [ -n "$caddy_before" ] && [ "$caddy_before" != "$(sha256sum "$DIR/deploy/Caddyfile")" ]; then
+  echo "Caddyfile 有变化，重启 caddy"
+  docker compose restart caddy
+fi
 docker image prune -f >/dev/null
 docker compose ps
 REMOTE
@@ -53,5 +62,5 @@ cat <<MSG
   https://$SITE_DOMAIN            官网
   https://console.$SITE_DOMAIN    New API 控制台（首次打开进入 /setup 创建管理员）
   https://api.$SITE_DOMAIN/v1     API
-查看日志：gcloud compute ssh $VM_NAME --zone $GCP_ZONE -- sudo docker compose -f $REMOTE_DIR/deploy/compose.yaml logs -f --tail 100
+查看日志：gcloud compute ssh $VM_NAME --tunnel-through-iap --zone $GCP_ZONE -- sudo docker compose -f $REMOTE_DIR/deploy/compose.yaml logs -f --tail 100
 MSG

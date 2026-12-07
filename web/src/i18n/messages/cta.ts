@@ -13,7 +13,7 @@ const ru = {
     { title: "Разработчикам", links: ["Документация", "API-справочник", "MCP-сервер", "llms.txt", "Примеры"] },
     { title: "Компания", links: ["Для бизнеса", "Партнёрская программа", "Оферта", "Политика данных", "Контакты"] },
   ],
-  copyright: "© 2026 Искра API · iskraapi.ru",
+  copyright: "© 2026 Искра API · iskraapi.com",
   madeWith: "Сделано с искрой ✦",
 };
 
@@ -30,7 +30,7 @@ export default defineMessages(ru, {
       { title: "Developers", links: ["Docs", "API reference", "MCP server", "llms.txt", "Examples"] },
       { title: "Company", links: ["For business", "Partner program", "Terms of service", "Data policy", "Contacts"] },
     ],
-    copyright: "© 2026 Iskra API · iskraapi.ru",
+    copyright: "© 2026 Iskra API · iskraapi.com",
     madeWith: "Made with a spark ✦",
   },
   zh: {
@@ -45,7 +45,7 @@ export default defineMessages(ru, {
       { title: "开发者", links: ["文档", "API 参考", "MCP 服务器", "llms.txt", "示例"] },
       { title: "公司", links: ["企业服务", "合作伙伴计划", "服务条款", "数据政策", "联系我们"] },
     ],
-    copyright: "© 2026 Iskra API · iskraapi.ru",
+    copyright: "© 2026 Iskra API · iskraapi.com",
     madeWith: "以火花铸成 ✦",
   },
 });

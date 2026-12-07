@@ -1,8 +1,8 @@
 # Iskra platform — single-host stack (staging / first production node).
 #
-#   iskraapi.ru          → web      (this repo, /web)
-#   console.iskraapi.ru  → new-api  (accounts, keys, wallet, admin)
-#   api.iskraapi.ru      → new-api  (OpenAI/Anthropic/Gemini-compatible relay)
+#   iskraapi.com          → web      (this repo, /web)
+#   console.iskraapi.com  → new-api  (accounts, keys, wallet, admin)
+#   api.iskraapi.com      → new-api  (OpenAI/Anthropic/Gemini-compatible relay)
 #
 # New API runs as the UNMODIFIED upstream image, pinned by tag + digest.
 # Upgrade with scripts/newapi-upgrade.sh — never edit the line by hand without the digest.

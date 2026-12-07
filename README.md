@@ -4,7 +4,7 @@ Russian API gateway to Chinese AI models (Seedance, DeepSeek, GLM, Qwen, Kimi, M
 
 | Path | What | Owner |
 |---|---|---|
-| [`web/`](web) | Brand site `iskraapi.ru` — Next.js 16, ru/en/zh, SEO/GEO, live prices from New API | ours |
+| [`web/`](web) | Brand site `iskraapi.com` — Next.js 16, ru/en/zh, SEO/GEO, live prices from New API | ours |
 | [`deploy/`](deploy) | Docker Compose stack, Caddy routing, New API pin + settings-as-code | ours |
 | [`scripts/`](scripts) | New API upgrade check & settings sync | ours |
 | New API | Accounts, API keys, wallet, billing, model routing, admin — `console.` / `api.` subdomains | **upstream, unmodified** ([QuantumNous/new-api](https://github.com/QuantumNous/new-api), AGPL-3.0) |

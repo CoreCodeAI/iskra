@@ -9,9 +9,9 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 # Public URLs are inlined into the client bundle at build time.
-ARG NEXT_PUBLIC_SITE_URL=https://iskraapi.ru
-ARG NEXT_PUBLIC_CONSOLE_URL=https://console.iskraapi.ru
-ARG NEXT_PUBLIC_API_URL=https://api.iskraapi.ru
+ARG NEXT_PUBLIC_SITE_URL=https://iskraapi.com
+ARG NEXT_PUBLIC_CONSOLE_URL=https://console.iskraapi.com
+ARG NEXT_PUBLIC_API_URL=https://api.iskraapi.com
 ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL \
     NEXT_PUBLIC_CONSOLE_URL=$NEXT_PUBLIC_CONSOLE_URL \
     NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL \

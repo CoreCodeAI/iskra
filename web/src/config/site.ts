@@ -5,10 +5,10 @@
 const trim = (u: string) => u.replace(/\/+$/, "");
 
 /** New API web console (accounts, keys, wallet, usage). */
-export const CONSOLE_URL = trim(process.env.NEXT_PUBLIC_CONSOLE_URL ?? "https://console.iskraapi.ru");
+export const CONSOLE_URL = trim(process.env.NEXT_PUBLIC_CONSOLE_URL ?? "https://console.iskraapi.com");
 
 /** New API relay origin used in code samples. */
-export const API_URL = trim(process.env.NEXT_PUBLIC_API_URL ?? "https://api.iskraapi.ru");
+export const API_URL = trim(process.env.NEXT_PUBLIC_API_URL ?? "https://api.iskraapi.com");
 export const API_BASE_URL = `${API_URL}/v1`;
 
 /** Deep links into the New API console (routes of New API's frontend). */

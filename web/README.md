@@ -1,4 +1,4 @@
-# web — iskraapi.ru
+# web — iskraapi.com
 
 Next.js 16 (App Router, Cache Components), GSAP, three.js.
 

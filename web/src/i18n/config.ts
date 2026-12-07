@@ -13,7 +13,7 @@ export const defaultLocale: Locale = "ru";
 export const LOCALE_COOKIE = "NEXT_LOCALE";
 
 /** Production origin — used for canonical URLs, hreflang, sitemap and structured data. */
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://iskraapi.ru").replace(/\/$/, "");
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://iskraapi.com").replace(/\/$/, "");
 
 export const hasLocale = (value: string | undefined | null): value is Locale =>
   !!value && (locales as readonly string[]).includes(value);

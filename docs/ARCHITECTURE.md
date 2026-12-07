@@ -4,7 +4,7 @@
 
 ```
                       ┌──────────── 莫斯科（Yandex Cloud / Selectel）────────────┐
-用户 ─ iskraapi.ru ─────▶ Caddy ─▶ web（本仓库 /web，Next.js）                     │
+用户 ─ iskraapi.com ─────▶ Caddy ─▶ web（本仓库 /web，Next.js）                     │
      ─ console.… ───────▶ Caddy ─▶ New API（官方镜像，未修改）─┬─▶ PostgreSQL       │
      ─ api.… ───────────▶ Caddy ─▶ 同上                        └─▶ Redis            │
                       └───────────────────────────────┬────────────────────────────┘
@@ -14,9 +14,9 @@
 
 | 域名 | 服务 | 内容 |
 |---|---|---|
-| `iskraapi.ru` | web | 品牌官网、三语、SEO/GEO、实时价格表 |
-| `console.iskraapi.ru` | New API | 注册登录、API 密钥、充值、用量、管理后台；`/` 跳转到 `/dashboard` |
-| `api.iskraapi.ru` | New API | OpenAI / Anthropic / Gemini 兼容接口、视频任务 |
+| `iskraapi.com` | web | 品牌官网、三语、SEO/GEO、实时价格表 |
+| `console.iskraapi.com` | New API | 注册登录、API 密钥、充值、用量、管理后台；`/` 跳转到 `/dashboard` |
+| `api.iskraapi.com` | New API | OpenAI / Anthropic / Gemini 兼容接口、视频任务 |
 
 ## 核心原则：New API 零修改
 

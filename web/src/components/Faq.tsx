@@ -6,6 +6,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import SectionHeading from "./SectionHeading";
 import Magnetic from "./Magnetic";
 import { useI18n } from "@/i18n/I18nProvider";
+import { TELEGRAM_URL } from "@/config/site";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -91,7 +92,9 @@ export default function Faq() {
               </p>
               <Magnetic>
                 <a
-                  href="#"
+                  href={TELEGRAM_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="mt-6 inline-flex rounded-full border border-line bg-white/[0.03] px-6 py-3 text-[15px] transition-colors hover:border-white/25"
                 >
                   {t.askCta}

@@ -1,9 +1,12 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import AuroraFilm, { type AuroraHandle } from "./AuroraFilm";
+
+// WebGL "film": loaded only when the player is about to scroll into view.
+const AuroraFilm = dynamic(() => import("./AuroraFilm"), { ssr: false });
 import { useI18n } from "@/i18n/I18nProvider";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -13,8 +16,11 @@ export default function VideoStudio() {
   const root = useRef<HTMLElement>(null);
   const t = useI18n().dict.video;
   const PROMPT = t.prompt;
-  const film = useRef<AuroraHandle>(null);
+  const revealRef = useRef(0);
+  const [filmOn, setFilmOn] = useState(false);
+  const filmBoxRef = useRef<HTMLDivElement>(null);
   const promptRef = useRef<HTMLSpanElement>(null);
+  const restRef = useRef<HTMLSpanElement>(null);
   const statusRef = useRef<HTMLSpanElement>(null);
   const pctRef = useRef<HTMLSpanElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
@@ -28,10 +34,12 @@ export default function VideoStudio() {
       const p = state.p;
       // 1) prompt typing
       const typeP = gsap.utils.clamp(0, 1, p / 0.28);
-      if (promptRef.current) promptRef.current.textContent = PROMPT.slice(0, Math.round(PROMPT.length * typeP));
+      const typed = Math.round(PROMPT.length * typeP);
+      if (promptRef.current) promptRef.current.textContent = PROMPT.slice(0, typed);
+      if (restRef.current) restRef.current.textContent = PROMPT.slice(typed);
       // 2) generation
       const genP = gsap.utils.clamp(0, 1, (p - 0.32) / 0.42);
-      film.current?.setReveal(genP);
+      revealRef.current = genP;
       const status = p < 0.32 ? "queued" : genP < 1 ? "processing" : "succeeded";
       if (statusRef.current) {
         statusRef.current.textContent = `"${status}"`;
@@ -83,6 +91,23 @@ export default function VideoStudio() {
       mm.revert();
     };
   }, [PROMPT]);
+
+  // mount the WebGL film (and fetch three.js if the hero hasn't yet) ~1 screen before it shows
+  useEffect(() => {
+    const el = filmBoxRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          setFilmOn(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: "100% 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   // running timecode for the "player"
   useEffect(() => {
@@ -142,13 +167,16 @@ export default function VideoStudio() {
                 </div>
                 <p className="min-h-[3.2em] text-[15px] leading-snug text-ink md:text-[17px]">
                   <span ref={promptRef} />
-                  <span className="ml-0.5 inline-block h-[1.1em] w-[2px] translate-y-[3px] animate-pulse bg-spark" />
+                  <span className="mx-px inline-block h-[1.1em] w-[2px] translate-y-[3px] animate-pulse bg-spark" />
+                  <span ref={restRef} className="text-dim">
+                    {PROMPT}
+                  </span>
                 </p>
               </div>
 
               {/* film */}
-              <div className="relative aspect-video w-full bg-black">
-                <AuroraFilm ref={film} className="absolute inset-0" />
+              <div ref={filmBoxRef} className="relative aspect-video w-full bg-black">
+                {filmOn && <AuroraFilm reveal={revealRef} className="absolute inset-0" />}
                 <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between p-4 font-mono text-[11px] text-white/70">
                   <span className="flex items-center gap-1.5">
                     <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-ember" /> REC

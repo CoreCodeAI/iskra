@@ -5,7 +5,10 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import { ScrambleTextPlugin } from "gsap/ScrambleTextPlugin";
-import BlackHole from "./BlackHole";
+import dynamic from "next/dynamic";
+
+// three.js (~540 KB) ships in its own chunk, fetched after the page is interactive.
+const BlackHole = dynamic(() => import("./BlackHole"), { ssr: false });
 import Magnetic from "./Magnetic";
 import { useI18n } from "@/i18n/I18nProvider";
 import { API_URL, consoleLinks } from "@/config/site";

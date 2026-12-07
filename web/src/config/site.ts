@@ -11,6 +11,9 @@ export const CONSOLE_URL = trim(process.env.NEXT_PUBLIC_CONSOLE_URL ?? "https://
 export const API_URL = trim(process.env.NEXT_PUBLIC_API_URL ?? "https://api.iskraapi.com");
 export const API_BASE_URL = `${API_URL}/v1`;
 
+/** Support / sales chat (also shown as @iskraapi in the FAQ card). */
+export const TELEGRAM_URL = "https://t.me/iskraapi";
+
 /** Deep links into the New API console (routes of New API's frontend). */
 export const consoleLinks = {
   signUp: `${CONSOLE_URL}/sign-up`,

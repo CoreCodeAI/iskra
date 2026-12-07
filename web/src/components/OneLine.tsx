@@ -60,7 +60,7 @@ function buildTabs(t: Dictionary["api"]): Tab[] {
     {
       id: "node",
       label: "Node.js",
-      file: "index.ts",
+      file: "index.mjs",
       lines: [
         { t: 'import OpenAI from "openai";' },
         { t: "" },

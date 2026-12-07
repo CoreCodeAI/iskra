@@ -1,9 +1,10 @@
 "use client";
 
-import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 import * as THREE from "three";
 
-export type AuroraHandle = { setReveal: (v: number) => void };
+/** Reveal progress (0–1), written by the caller on scroll and read by the render loop each frame. */
+export type RevealRef = RefObject<number>;
 
 const frag = /* glsl */ `
 precision highp float;
@@ -109,15 +110,8 @@ void main() {
 }
 `;
 
-const AuroraFilm = forwardRef<AuroraHandle, { className?: string }>(function AuroraFilm({ className = "" }, ref) {
+export default function AuroraFilm({ className = "", reveal }: { className?: string; reveal: RevealRef }) {
   const host = useRef<HTMLDivElement>(null);
-  const reveal = useRef({ value: 0 });
-
-  useImperativeHandle(ref, () => ({
-    setReveal: (v: number) => {
-      reveal.current.value = v;
-    },
-  }));
 
   useEffect(() => {
     const el = host.current!;
@@ -130,7 +124,7 @@ const AuroraFilm = forwardRef<AuroraHandle, { className?: string }>(function Aur
     const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     const uniforms = {
       uTime: { value: 4 },
-      uReveal: reveal.current,
+      uReveal: { value: reveal.current },
       uRes: { value: new THREE.Vector2(16, 9) },
     };
     const mat = new THREE.ShaderMaterial({
@@ -164,6 +158,7 @@ const AuroraFilm = forwardRef<AuroraHandle, { className?: string }>(function Aur
       last = now;
       if (!visible) return;
       uniforms.uTime.value += dt;
+      uniforms.uReveal.value = reveal.current;
       renderer.render(scene, camera);
     };
     loop();
@@ -177,9 +172,7 @@ const AuroraFilm = forwardRef<AuroraHandle, { className?: string }>(function Aur
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, []);
+  }, [reveal]);
 
   return <div ref={host} className={className} />;
-});
-
-export default AuroraFilm;
+}

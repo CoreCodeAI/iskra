@@ -9,7 +9,7 @@ Russian API gateway to Chinese AI models (Seedance, DeepSeek, GLM, Qwen, Kimi, M
 | [`deploy/`](deploy) | Docker Compose stack, Caddy routing, GCP scripts, New API settings-as-code |
 | [`scripts/`](scripts) | Console image build, upstream update, settings sync |
 
-`console/` is licensed AGPL-3.0 with the additional terms in `console/LICENSE` and `console/NOTICE`. The rest of the repository has no licence file yet.
+This repository is licensed under the **GNU AGPL-3.0** ([LICENSE](LICENSE)). `console/` is derived from New API and additionally carries the attribution terms in [console/NOTICE](console/NOTICE) (AGPLv3 §7), which must be preserved.
 
 One domain: the marketing paths go to `web/`, everything else (`/sign-in`, `/dashboard`, `/keys`, `/api/*`, `/v1/*`) to the console. See
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).

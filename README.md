@@ -2,14 +2,17 @@
 
 Russian API gateway to Chinese AI models (Seedance, DeepSeek, GLM, Qwen, Kimi, MiniMax).
 
-| Path | What | Owner |
-|---|---|---|
-| [`web/`](web) | Brand site `iskraapi.com` — Next.js 16, ru/en/zh, SEO/GEO, live prices from New API | ours |
-| [`deploy/`](deploy) | Docker Compose stack, Caddy routing, New API pin + settings-as-code | ours |
-| [`scripts/`](scripts) | New API upgrade check & settings sync | ours |
-| New API | Accounts, API keys, wallet, billing, model routing, admin — `console.` / `api.` subdomains | **upstream, unmodified** ([QuantumNous/new-api](https://github.com/QuantumNous/new-api), AGPL-3.0) |
+| Path | What |
+|---|---|
+| [`web/`](web) | Marketing site (`iskraapi.com/`, `/en`, `/zh`) — Next.js 16, SEO/GEO, live prices from New API |
+| [`console/`](console) | Our fork of [New API](https://github.com/QuantumNous/new-api) (Go backend + React console): accounts, API keys, wallet, billing, routing, admin, relay. Iskra look and feel; changes listed in [console/ISKRA-CHANGES.md](console/ISKRA-CHANGES.md) |
+| [`deploy/`](deploy) | Docker Compose stack, Caddy routing, GCP scripts, New API settings-as-code |
+| [`scripts/`](scripts) | Console image build, upstream update, settings sync |
 
-Design and the New API integration rules: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+This repository is licensed under the **GNU AGPL-3.0** ([LICENSE](LICENSE)). `console/` is derived from New API and additionally carries the attribution terms in [console/NOTICE](console/NOTICE) (AGPLv3 §7), which must be preserved.
+
+One domain: the marketing paths go to `web/`, everything else (`/sign-in`, `/dashboard`, `/keys`, `/api/*`, `/v1/*`) to the console. See
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Develop the site
 
@@ -34,8 +37,9 @@ On GCP (europe-north1): `deploy/gcp/create.sh` (VM + IP + firewall), `deploy/gcp
 (private-IP Cloud SQL PostgreSQL 17 for New API; writes the DSN into the VM's `.env` and turns off
 the bundled Postgres), then `deploy/gcp/deploy.sh`. Settings live in `deploy/gcp/config.sh`.
 
-## Upgrade New API
+## Console image and upstream updates
 
 ```bash
-scripts/newapi-upgrade.sh            # release notes → contract check → pin new digest
+scripts/console-build.sh                     # Cloud Build -> Artifact Registry, rewrites the console-pin in deploy/compose.yaml
+scripts/newapi-vendor-update.sh v1.0.0-rc.X  # import a new upstream release into vendor/new-api and merge it into console/
 ```

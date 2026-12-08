@@ -4,8 +4,8 @@
  */
 const trim = (u: string) => u.replace(/\/+$/, "");
 
-/** New API web console (accounts, keys, wallet, usage). */
-export const CONSOLE_URL = trim(process.env.NEXT_PUBLIC_CONSOLE_URL ?? "https://console.iskraapi.com");
+/** New API web console (accounts, keys, wallet, usage): same origin as the site, other paths. */
+export const CONSOLE_URL = trim(process.env.NEXT_PUBLIC_CONSOLE_URL ?? "https://iskraapi.com");
 
 /** New API relay origin used in code samples. */
 export const API_URL = trim(process.env.NEXT_PUBLIC_API_URL ?? "https://api.iskraapi.com");

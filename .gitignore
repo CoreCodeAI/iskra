@@ -3,3 +3,4 @@ deploy/.env
 deploy/*.local.*
 .DS_Store
 .cloudflare/
+deploy/gcp/*.local.*

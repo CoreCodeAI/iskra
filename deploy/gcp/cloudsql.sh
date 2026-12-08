@@ -11,8 +11,14 @@ g() { gcloud --project "$GCP_PROJECT" "$@"; }
 
 g services enable sqladmin.googleapis.com servicenetworking.googleapis.com
 
+# Private services access: reserve a range and peer it with the VPC (no-op if already there).
+g compute addresses describe "$PSA_RANGE" --global >/dev/null 2>&1 \
+  || g compute addresses create "$PSA_RANGE" --global --purpose=VPC_PEERING --prefix-length=24 --network="$VPC_NETWORK"
+g services vpc-peerings list --network="$VPC_NETWORK" --service=servicenetworking.googleapis.com --format='value(network)' 2>/dev/null | grep -q . \
+  || g services vpc-peerings connect --service=servicenetworking.googleapis.com --ranges="$PSA_RANGE" --network="$VPC_NETWORK"
+
 if ! g sql instances describe "$SQL_INSTANCE" >/dev/null 2>&1; then
-  # Enterprise edition, zonal, private IP through the VPC's existing private-services-access range.
+  # Enterprise edition, zonal, private IP through the VPC's private-services-access range.
   # Daily backups (14 kept) + 7 days point-in-time recovery; TLS required.
   g beta sql instances create "$SQL_INSTANCE" \
     --database-version=POSTGRES_17 --edition=ENTERPRISE --tier="$SQL_TIER" \

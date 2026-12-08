@@ -1,50 +1,49 @@
-# 架构与 New API 集成约定
+# 架构与 New API 分叉约定
 
 ## 组成
 
 ```
-                      ┌──────────── 莫斯科（Yandex Cloud / Selectel）────────────┐
-用户 ─ iskraapi.com ─────▶ Caddy ─▶ web（本仓库 /web，Next.js）                     │
-     ─ console.… ───────▶ Caddy ─▶ New API（官方镜像，未修改）─┬─▶ PostgreSQL       │
-     ─ api.… ───────────▶ Caddy ─▶ 同上                        └─▶ Redis            │
-                      └───────────────────────────────┬────────────────────────────┘
-                                                      │ 每个上游渠道可单独设置代理
-                                         香港转发节点（可选）─▶ 中国模型上游
+                      ┌──────────────── GCP 芬兰（europe-north1）────────────────┐
+用户 ─ iskraapi.com ──────▶ Caddy ─┬─ 营销页路径 ─▶ web（/web，Next.js）          │
+       （同一个域名）               └─ 其余所有路径 ─▶ console（/console，          │
+     ─ api.iskraapi.com ──────────▶ Caddy ─▶ 同上      New API 分叉）─┬─▶ Cloud SQL │
+                      └───────────────────────────────────────────────┴─▶ Redis ──┘
+                                      每个上游渠道可单独设置代理 ─▶ 中国模型上游
 ```
 
-| 域名 | 服务 | 内容 |
+只有一个域名。Caddy 按路径分流（`deploy/Caddyfile`）：
+
+| 路径 | 服务 | 内容 |
 |---|---|---|
-| `iskraapi.com` | web | 品牌官网、三语、SEO/GEO、实时价格表 |
-| `console.iskraapi.com` | New API | 注册登录、API 密钥、充值、用量、管理后台；`/` 跳转到 `/dashboard` |
-| `api.iskraapi.com` | New API | OpenAI / Anthropic / Gemini 兼容接口、视频任务 |
+| `/`、`/ru`、`/en`、`/zh`、`/_next/*`、`/llms*.txt`、`/robots.txt`、`/sitemap.xml`、图标和分享图 | web | 品牌官网、三语、SEO/GEO、实时价格表 |
+| 其余全部（`/sign-in`、`/dashboard`、`/keys`、`/wallet`、`/pricing`、`/api/*`、`/v1/*` …） | console | 注册登录、API 密钥、充值、用量、管理后台、OpenAI / Anthropic / Gemini 兼容接口 |
+| `api.iskraapi.com` | console | 同一后端，给已有集成和文档用 |
+| `console.iskraapi.com`、`www.iskraapi.com` | — | 301 跳到 `iskraapi.com` 的同一路径 |
 
-## 核心原则：New API 零修改
+在控制台里点 Logo、「回到首页」都会整页跳到 `/`，也就是官网首页（`console/web/src/routes/index.tsx`）。
 
-New API 以**官方镜像**运行，按版本号 + 镜像摘要固定在 `deploy/compose.yaml`（`# newapi-pin` 那一行）。
-仓库里没有 New API 的源码、也不维护分叉。这样：
+## 核心原则：分叉，但改动小而集中
 
-- **上游更新 = 改一行**，用 `scripts/newapi-upgrade.sh` 完成；
-- 不修改源码，AGPL-3.0 不要求我们公开任何自有代码；
-- 我们的定制都放在 New API 外面，升级不会冲突。
+`console/` 是 New API 的分叉（上游版本见 `console/UPSTREAM`）。目标是统一 Iskra 的外观，而不是重写它：
 
-定制只允许通过下面四层，按优先顺序：
+- **改动只放在前端的外观层**：`styles/iskra.css`（配色、字体、按钮、卡片）、品牌组件
+  `components/iskra/`、登录页外壳、顶栏/侧栏的 Logo 和入口。Go 后端不改。
+  完整清单在 `console/ISKRA-CHANGES.md`，也可以用 `git diff vendor/new-api -- console/` 查看。
+- **业务页面（表格、表单、图表）靠主题变量统一**，不逐页重写，这样合并上游时冲突最少。
+- **功能性的改动要谨慎**：能用后台配置（`deploy/new-api/options.json`）、反向代理或独立服务解决的，
+  不要改源码。独立服务（ЮKassa 收款、视频转存、Webhook 通知）放在 `services/` 下。
+- **AGPL-3.0**：分叉上线后必须向用户提供修改后的完整源码。仓库保持公开，界面里保留
+  "Frontend design and development by New API contributors." 和原项目链接
+  （`console/web/src/components/iskra/attribution.tsx`，侧栏、登录页、公开页面都有），
+  修改要在 `ISKRA-CHANGES.md` 里记录。这是 `console/NOTICE` 的明确要求，不要删。
 
-1. **后台配置（配置即代码）**：品牌名、Logo、页脚、导航模块、₽ 显示与汇率等写在
-   `deploy/new-api/options.json`，用 `scripts/newapi-apply-options.mjs` 通过官方管理接口写入。
-   密钥类配置（SMTP、支付、Telegram 机器人）不进仓库，在后台手动填写。
-2. **反向代理**：域名划分、跳转、流式输出等放在 `deploy/Caddyfile`。
-3. **独立服务**：New API 没有的能力（例如 ЮKassa 收款、视频转存、Webhook 通知）做成独立服务，
-   通过 New API 的公开接口或其支持的协议（如易支付协议）对接，放在本仓库 `services/` 下。
-4. **贡献上游**：翻译问题、通用 bug、需要的扩展点 → 给 QuantumNous/new-api 提 PR，合并后随升级带回。
-
-如果某天确实必须改 New API 源码：在 `CoreCodeAI/new-api` 建分叉，改动保持为少量独立提交，
-每次升级 `git rebase` 到上游新 tag 后自行构建镜像；同时按 AGPL 向用户提供修改后的源码。
-在那之前，不要这么做。
+分支约定：`vendor/new-api` 只保存**未修改**的上游发布（放在 `console/` 下），`main` 里的 `console/`
+是它加上我们的修改。
 
 ## 官网与 New API 的接口约定
 
-官网只依赖 New API 的**公开、无需登录**的接口和固定的前端路由，全部列在
-`deploy/new-api/contract.tsv`。升级脚本会在目标版本的源码里逐条核对，任何一条不满足就停止升级。
+官网只依赖 New API 的**公开、无需登录**的接口和固定的前端路由。控制台是我们自己的分叉，路由由我们掌握；
+合并上游新版本后，用下面的清单手动抽查。
 
 | 官网用到的 | 用途 |
 |---|---|
@@ -62,15 +61,17 @@ New API 以**官方镜像**运行，按版本号 + 镜像摘要固定在 `deploy
 
 价格每 10 分钟后台刷新一次；构建时 New API 不可达也不影响构建。
 
-## 升级 New API 的流程
+## 合并上游新版本
 
 ```bash
-scripts/newapi-upgrade.sh                 # 默认最新发布：显示变更 → 核对约定 → 写入新版本和摘要
-scripts/newapi-upgrade.sh --check vX.Y.Z  # 只检查不修改
+scripts/newapi-vendor-update.sh v1.0.0-rc.X   # 导入未修改的发布到 vendor/new-api，再合并进当前分支
+cd console/web && bun install && bun run test  # 测试
+scripts/console-build.sh                       # Cloud Build 构建镜像，写入 deploy/compose.yaml 的 console-pin
 ```
 
-然后在服务器上：备份数据库 → `docker compose pull new-api && docker compose up -d new-api`
-→ `node scripts/newapi-apply-options.mjs` → 抽查注册、密钥、对话、视频任务、官网价格表 → 提交。
+之后：提交 → 备份 Cloud SQL → `deploy/gcp/deploy.sh` → `node scripts/newapi-apply-options.mjs`
+→ 抽查注册、密钥、对话、视频任务、官网价格表、控制台外观（登录页、侧栏、一个表格页）。
+先读上游的发布说明，尤其是数据库迁移和破坏性变更。
 
 ## 新增一个模型到官网价格表
 

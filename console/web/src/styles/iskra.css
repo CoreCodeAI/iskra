@@ -1,0 +1,123 @@
+/*
+ * Iskra brand layer (Iskra API fork of New API).
+ * Loaded after theme.css / theme-presets.css so it wins the cascade. The console is
+ * always dark (see ThemeProvider) and shares the palette, type and accents of the
+ * marketing site in /web (web/src/app/globals.css).
+ */
+@theme inline {
+  --font-display: 'Unbounded Variable', 'Unbounded', var(--font-ui-sans);
+  --color-spark: #ff7a1a;
+  --color-spark-2: #ffc061;
+  --color-ember: #ff3d2e;
+}
+
+:root,
+:root.dark {
+  color-scheme: dark;
+  --font-ui-sans: 'Manrope Variable', 'Manrope', 'Noto Sans SC', 'PingFang SC',
+    'Microsoft YaHei', system-ui, sans-serif;
+  --font-body: var(--font-ui-sans);
+
+  --background: #07060a;
+  --foreground: #f6f1ea;
+  --card: #0e0c12;
+  --card-foreground: #f6f1ea;
+  --popover: #131017;
+  --popover-foreground: #f6f1ea;
+  --primary: #ff7a1a;
+  --primary-foreground: #170900;
+  --secondary: #1a161e;
+  --secondary-foreground: #f6f1ea;
+  --muted: #141118;
+  --muted-foreground: #948e99;
+  --accent: color-mix(in oklch, #ff7a1a 14%, #07060a);
+  --accent-foreground: #f6f1ea;
+  --destructive: #ff5a4a;
+  --destructive-foreground: #fff6e6;
+  --success: #7bd88f;
+  --success-foreground: #07140a;
+  --warning: #ffc061;
+  --warning-foreground: #170900;
+  --info: #8fb4ff;
+  --info-foreground: #060a14;
+  --neutral: #948e99;
+  --neutral-foreground: #07060a;
+  --border: rgb(255 255 255 / 0.08);
+  --input: rgb(255 255 255 / 0.12);
+  --ring: #ffc061;
+  --chart-1: #ff7a1a;
+  --chart-2: #ffc061;
+  --chart-3: #ff3d2e;
+  --chart-4: #7bd88f;
+  --chart-5: #8fb4ff;
+  --overview-accent-1: #ff7a1a;
+  --overview-accent-2: #ffc061;
+  --overview-accent-3: #ff3d2e;
+  --sidebar: #0a090d;
+  --sidebar-foreground: #f6f1ea;
+  --sidebar-primary: #ff7a1a;
+  --sidebar-primary-foreground: #170900;
+  --sidebar-accent: color-mix(in oklch, #ff7a1a 12%, #0a090d);
+  --sidebar-accent-foreground: #f6f1ea;
+  --sidebar-border: rgb(255 255 255 / 0.07);
+  --sidebar-ring: #ffc061;
+  --skeleton-base: #16131a;
+  --skeleton-highlight: #221d27;
+  --table-row: transparent;
+  --table-header: rgb(255 255 255 / 0.025);
+  --table-header-hover: rgb(255 255 255 / 0.045);
+  --radius: 0.875rem;
+}
+
+body {
+  background:
+    radial-gradient(1100px 520px at 85% -12%, rgb(255 122 26 / 0.09), transparent 62%),
+    radial-gradient(900px 480px at -10% 110%, rgb(255 61 46 / 0.05), transparent 60%),
+    var(--background);
+  background-attachment: fixed;
+}
+
+::selection {
+  background: rgb(255 122 26 / 0.35);
+  color: #fff6e6;
+}
+
+* {
+  scrollbar-color: rgb(255 255 255 / 0.14) transparent;
+}
+
+/* Display face for titles, as on the site */
+h1,
+h2,
+[data-slot='card-title'],
+[data-slot='dialog-title'],
+[data-slot='sheet-title'],
+[data-slot='alert-dialog-title'] {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+  font-weight: 500;
+}
+
+/* Primary buttons: the site's spark gradient */
+[data-slot='button'].bg-primary {
+  background-image: linear-gradient(135deg, #ffc061, #ff7a1a 45%, #ff3d2e);
+  color: #170900;
+  box-shadow:
+    0 0 0 1px rgb(255 200 120 / 0.4) inset,
+    0 8px 28px -12px rgb(255 110 20 / 0.7);
+}
+[data-slot='button'].bg-primary:hover {
+  filter: brightness(1.06);
+}
+
+/* Cards: soft glass like the site's glow cards */
+[data-slot='card'] {
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.035), rgb(255 255 255 / 0.01));
+}
+
+.iskra-spark-text {
+  background: linear-gradient(100deg, #fff4dc 0%, #ffc061 22%, #ff7a1a 52%, #ff3d2e 80%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}

@@ -1,11 +1,11 @@
 # Iskra platform — single-host stack (staging / first production node).
 #
-#   iskraapi.com          → web      (this repo, /web)
-#   console.iskraapi.com  → new-api  (accounts, keys, wallet, admin)
-#   api.iskraapi.com      → new-api  (OpenAI/Anthropic/Gemini-compatible relay)
+#   iskraapi.com/, /en, /zh, … → web      (this repo, /web: marketing site)
+#   iskraapi.com/<anything else> → new-api (our fork in /console: accounts, keys, wallet, admin, relay)
+#   api.iskraapi.com             → new-api (same backend; kept for existing integrations)
 #
-# New API runs as the UNMODIFIED upstream image, pinned by tag + digest.
-# Upgrade with scripts/newapi-upgrade.sh — never edit the line by hand without the digest.
+# new-api is OUR build of the forked console/ (see console/ISKRA-CHANGES.md), pinned by tag + digest.
+# Build + pin with scripts/console-build.sh; REGISTRY comes from deploy/.env.
 name: iskra
 
 services:
@@ -26,7 +26,7 @@ services:
       context: ../web
       args:
         NEXT_PUBLIC_SITE_URL: https://${SITE_DOMAIN}
-        NEXT_PUBLIC_CONSOLE_URL: https://console.${SITE_DOMAIN}
+        NEXT_PUBLIC_CONSOLE_URL: https://${SITE_DOMAIN}
         NEXT_PUBLIC_API_URL: https://api.${SITE_DOMAIN}
     restart: unless-stopped
     environment:
@@ -35,7 +35,7 @@ services:
       RUB_PER_USD: ${RUB_PER_USD:-82}
 
   new-api:
-    image: calciumion/new-api:v1.0.0-rc.52@sha256:3015ce453f9a0cc1b4f332e145b5006a813f0b9a03e7c7573fde9a6ae528f015 # newapi-pin
+    image: ${REGISTRY:?set REGISTRY in deploy/.env}/console:d7960ba@sha256:f3a80f135d1fc79e102db6491bb0b2a98666022c2e6beb3e6c602d03d71fa82d # console-pin
     restart: unless-stopped
     command: --log-dir /app/logs
     environment:

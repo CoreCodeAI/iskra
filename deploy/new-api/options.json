@@ -2,9 +2,7 @@
   "$comment": "New API settings managed as code. Applied with scripts/newapi-apply-options.mjs. ${VAR} is replaced from the environment (deploy/.env). Secrets (SMTP, payment, Telegram bot token) are NOT kept here — set them in the console.",
   "SystemName": "Искра API",
   "Logo": "https://${SITE_DOMAIN}/icon.svg",
-  "ServerAddress": "https://console.${SITE_DOMAIN}",
-  "HomePageContent": "https://${SITE_DOMAIN}",
-  "Footer": "<a href=\"https://${SITE_DOMAIN}\">Искра API</a> · <a href=\"https://${SITE_DOMAIN}/en\">English</a> · <a href=\"https://${SITE_DOMAIN}/zh\">中文</a>",
+  "ServerAddress": "https://${SITE_DOMAIN}",
   "HeaderNavModules": {
     "home": false,
     "console": true,

@@ -42,6 +42,11 @@ export function LanguageSwitcher() {
   const handleChangeLanguage = useCallback(
     async (code: string) => {
       await i18n.changeLanguage(code)
+      // Iskra API: keep the marketing site (NEXT_LOCALE cookie) in the same language
+      const site = { ru: 'ru', en: 'en', zhCN: 'zh' }[code]
+      if (site) {
+        document.cookie = `NEXT_LOCALE=${site}; path=/; max-age=31536000; samesite=lax`
+      }
       if (user) {
         try {
           await api.put('/api/user/self', { language: code })

@@ -17,9 +17,18 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { createFileRoute } from '@tanstack/react-router'
+import { useEffect } from 'react'
 
-import { Home } from '@/features/home'
+// Iskra API modification: "/" is the marketing site (web/, routed by Caddy). Any in-app
+// navigation to "/" (logo, "back home" buttons, post-logout) becomes a full page load so
+// the visitor lands on the real homepage instead of New API's built-in one.
+function SiteHome() {
+  useEffect(() => {
+    window.location.replace('/')
+  }, [])
+  return null
+}
 
 export const Route = createFileRoute('/')({
-  component: Home,
+  component: SiteHome,
 })

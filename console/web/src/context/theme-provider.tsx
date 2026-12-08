@@ -34,8 +34,9 @@ import {
 type Theme = 'dark' | 'light' | 'system'
 type ResolvedTheme = Exclude<Theme, 'system'>
 
-const DEFAULT_THEME = 'system'
-const THEMES = new Set<Theme>(['dark', 'light', 'system'])
+// Iskra API modification: the brand is dark-only, stored light/system choices are ignored.
+const DEFAULT_THEME = 'dark'
+const THEMES = new Set<Theme>(['dark'])
 
 type ThemeProviderProps = {
   children: React.ReactNode
@@ -53,7 +54,7 @@ type ThemeProviderState = {
 
 const initialState: ThemeProviderState = {
   defaultTheme: DEFAULT_THEME,
-  resolvedTheme: 'light',
+  resolvedTheme: 'dark',
   theme: DEFAULT_THEME,
   setTheme: () => null,
   resetTheme: () => null,

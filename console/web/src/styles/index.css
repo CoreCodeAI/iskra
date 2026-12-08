@@ -26,9 +26,13 @@ For commercial licensing, please contact support@quantumnous.com
  * that activates it. Loaded globally so font-switching is instantaneous
  * with no FOUT once the variable is fetched. */
 @import '@fontsource-variable/lora';
+/* Iskra brand faces (same as the marketing site) */
+@import '@fontsource-variable/manrope';
+@import '@fontsource-variable/unbounded';
 
 @import './theme.css';
 @import './theme-presets.css';
+@import './iskra.css';
 
 @layer base {
   :root {

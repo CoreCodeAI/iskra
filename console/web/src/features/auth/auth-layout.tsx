@@ -16,48 +16,34 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Link } from '@tanstack/react-router'
-import { useTranslation } from 'react-i18next'
-
-import { Skeleton } from '@/components/ui/skeleton'
-import { useSystemConfig } from '@/hooks/use-system-config'
+import { IskraAttribution } from '@/components/iskra/attribution'
+import { IskraLogo } from '@/components/iskra/iskra-logo'
 
 type AuthLayoutProps = {
   children: React.ReactNode
 }
 
+// Iskra API modification: branded auth shell (logo → site home, glow card, attribution).
 export function AuthLayout({ children }: AuthLayoutProps) {
-  const { t } = useTranslation()
-  const { systemName, logo, loading } = useSystemConfig()
-
   return (
-    <div className='relative grid h-svh max-w-none'>
-      <Link
-        to='/'
-        className='absolute top-4 left-4 z-10 flex items-center gap-2 transition-opacity hover:opacity-80 sm:top-8 sm:left-8'
-      >
-        <div className='relative h-8 w-8'>
-          {loading ? (
-            <Skeleton className='absolute inset-0 rounded-full' />
-          ) : (
-            <img
-              src={logo}
-              alt={t('Logo')}
-              className='h-8 w-8 rounded-full object-cover'
-            />
-          )}
+    <div className='relative flex min-h-svh flex-col overflow-hidden'>
+      <div
+        aria-hidden='true'
+        className='pointer-events-none absolute top-[-20%] left-1/2 h-[620px] w-[1100px] -translate-x-1/2 bg-[radial-gradient(closest-side,rgb(255_122_26/0.18),transparent)]'
+      />
+      <header className='relative z-10 px-5 pt-5 sm:px-8 sm:pt-7'>
+        <a href='/' className='inline-flex transition-opacity hover:opacity-85'>
+          <IskraLogo />
+        </a>
+      </header>
+      <main className='relative z-10 flex flex-1 items-center justify-center px-4 py-10'>
+        <div className='border-border w-full rounded-[28px] border bg-[linear-gradient(180deg,rgb(255_255_255/0.04),rgb(255_255_255/0.012))] p-6 shadow-[0_60px_160px_-40px_rgb(0_0_0/0.9)] backdrop-blur sm:w-[480px] sm:p-9'>
+          <div className='flex flex-col space-y-2'>{children}</div>
         </div>
-        {loading ? (
-          <Skeleton className='h-6 w-24' />
-        ) : (
-          <h1 className='text-xl font-medium'>{systemName}</h1>
-        )}
-      </Link>
-      <div className='container flex items-center pt-16 sm:pt-0'>
-        <div className='mx-auto flex w-full flex-col justify-center space-y-2 px-4 py-8 sm:w-[480px] sm:p-8'>
-          {children}
-        </div>
-      </div>
+      </main>
+      <footer className='relative z-10 px-5 pb-6 text-center sm:px-8'>
+        <IskraAttribution />
+      </footer>
     </div>
   )
 }

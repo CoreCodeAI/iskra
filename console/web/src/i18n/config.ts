@@ -39,12 +39,25 @@ export const resources = {
   zhTW,
 } as const
 
+// Iskra API modification: follow the language picked on the marketing site (web/), which
+// stores it in the NEXT_LOCALE cookie (ru | en | zh), then the browser, then Russian.
+const siteLocaleDetector = {
+  name: 'iskraSite',
+  lookup(): string | undefined {
+    const m = document.cookie.match(/(?:^|;\s*)NEXT_LOCALE=([a-z]+)/)
+    if (!m) return undefined
+    return { ru: 'ru', en: 'en', zh: 'zhCN' }[m[1]]
+  },
+}
+const detector = new LanguageDetector()
+detector.addDetector(siteLocaleDetector)
+
 i18n
-  .use(LanguageDetector)
+  .use(detector)
   .use(initReactI18next)
   .init({
     resources,
-    fallbackLng: 'en',
+    fallbackLng: 'ru',
     supportedLngs: ['en', 'zhCN', 'fr', 'ru', 'ja', 'vi', 'zhTW'],
     load: 'currentOnly',
     nsSeparator: false, // Allow literal colons in keys (e.g., URLs, labels)
@@ -53,7 +66,7 @@ i18n
       escapeValue: false, // not needed for react as it escapes by default
     },
     detection: {
-      order: ['localStorage', 'navigator'],
+      order: ['localStorage', 'iskraSite', 'navigator'],
       caches: ['localStorage'],
       // Browsers report `zh-CN`/`zh-TW`/`zh`; map them onto our `zhCN`/`zhTW`
       // codes (non-Chinese codes pass through for normal supportedLngs matching).

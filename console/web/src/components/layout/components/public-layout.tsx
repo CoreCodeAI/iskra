@@ -16,6 +16,8 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import { IskraAttribution } from '@/components/iskra/attribution'
+
 import type { TopNavLink } from '../types'
 import { PublicHeader, type PublicHeaderProps } from './public-header'
 
@@ -53,6 +55,9 @@ export function PublicLayout(props: PublicLayoutProps) {
       ) : (
         props.children
       )}
+      <footer className='px-4 pt-6 pb-8 text-center'>
+        <IskraAttribution />
+      </footer>
     </div>
   )
 }

@@ -1,38 +1,20 @@
-# Host-based routing. Every New API path stays untouched, so upstream route changes
-# never need changes here.
+# One public domain. The brand site (web/, Next.js) owns the marketing paths below;
+# everything else — the console SPA (/sign-in, /dashboard, /keys, ...), /api/* and the
+# OpenAI-compatible relay (/v1/*) — is served by New API (our fork, console/).
+# console.<domain> and www.<domain> are old/alternate names and permanently redirect.
 
 (security_headers) {
 	header {
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"
 		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
 		Referrer-Policy "strict-origin-when-cross-origin"
 		-Server
 		-X-Powered-By
 	}
 }
 
-{$SITE_DOMAIN}, www.{$SITE_DOMAIN} {
-	import security_headers
-	# Framing: only the console may embed the site (New API shows it as its home page content).
-	header Content-Security-Policy "frame-ancestors 'self' https://console.{$SITE_DOMAIN}"
-	@www host www.{$SITE_DOMAIN}
-	redir @www https://{$SITE_DOMAIN}{uri} permanent
-	encode zstd gzip
-	reverse_proxy web:3000
-}
-
-console.{$SITE_DOMAIN} {
-	import security_headers
-	header X-Frame-Options "SAMEORIGIN"
-	encode zstd gzip
-	# The brand site is the home page: the bare console root goes to it.
-	# Every other console path (/sign-in, /dashboard, /keys, ...) is served by New API.
-	redir / https://{$SITE_DOMAIN} 302
-	reverse_proxy new-api:3000
-}
-
-api.{$SITE_DOMAIN} {
-	import security_headers
+(newapi) {
 	reverse_proxy new-api:3000 {
 		# stream tokens (SSE) immediately
 		flush_interval -1
@@ -40,4 +22,27 @@ api.{$SITE_DOMAIN} {
 			response_header_timeout 10m
 		}
 	}
+}
+
+www.{$SITE_DOMAIN}, console.{$SITE_DOMAIN} {
+	redir https://{$SITE_DOMAIN}{uri} permanent
+}
+
+{$SITE_DOMAIN} {
+	import security_headers
+	encode zstd gzip
+
+	@brand path / /ru /ru/* /en /en/* /zh /zh/* /_next/* /llms.txt /llms-full.txt /robots.txt /sitemap.xml /favicon.ico /icon.svg /apple-icon.png /og/*
+	handle @brand {
+		reverse_proxy web:3000
+	}
+	handle {
+		import newapi
+	}
+}
+
+# Kept so existing integrations and the docs keep working; same backend as /v1 on the main domain.
+api.{$SITE_DOMAIN} {
+	import security_headers
+	import newapi
 }

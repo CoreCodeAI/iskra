@@ -18,9 +18,9 @@ git -C "$ROOT" archive --format=tar.gz -o "$bundle" "$REV"
 echo "部署 $(git -C "$ROOT" rev-parse --short "$REV") → $VM_NAME"
 
 g compute scp --tunnel-through-iap --zone "$GCP_ZONE" "$bundle" "$VM_NAME:/tmp/iskra.tar.gz"
-g compute ssh "$VM_NAME" --tunnel-through-iap --zone "$GCP_ZONE" -- sudo bash -s -- "$SITE_DOMAIN" "$REMOTE_DIR" <<'REMOTE'
+g compute ssh "$VM_NAME" --tunnel-through-iap --zone "$GCP_ZONE" -- sudo bash -s -- "$SITE_DOMAIN" "$REMOTE_DIR" "$REGISTRY" <<'REMOTE'
 set -euo pipefail
-DOMAIN="$1"; DIR="$2"
+DOMAIN="$1"; DIR="$2"; REGISTRY="$3"
 until docker info >/dev/null 2>&1; do echo "等待 Docker 安装完成…"; sleep 5; done
 mkdir -p "$DIR"
 caddy_before="$(sha256sum "$DIR/deploy/Caddyfile" 2>/dev/null || true)"
@@ -40,12 +40,16 @@ NEWAPI_REDIS_URL=redis://:$RD@redis:6379
 NEWAPI_SESSION_SECRET=$(r)
 NEWAPI_CRYPTO_SECRET=$(r)
 NEWAPI_NODE_NAME=fi-1
-NEWAPI_URL=https://console.$DOMAIN
+NEWAPI_URL=https://$DOMAIN
 NEWAPI_ADMIN_TOKEN=
 ENV
   chmod 600 .env
   echo "已在服务器生成 deploy/.env（随机密钥，仅保存在服务器上）"
 fi
+# Registry for the console image + .env entries added after the first release
+gcloud auth configure-docker "${REGISTRY%%/*}" --quiet >/dev/null 2>&1
+grep -q '^REGISTRY=' .env || echo "REGISTRY=$REGISTRY" >> .env
+sed -i "s|^NEWAPI_URL=.*|NEWAPI_URL=https://$DOMAIN|" .env
 docker compose up -d --build --remove-orphans
 # The Caddyfile is a single-file bind mount: a changed file needs a container restart to be seen.
 if [ -n "$caddy_before" ] && [ "$caddy_before" != "$(sha256sum "$DIR/deploy/Caddyfile")" ]; then
@@ -59,8 +63,8 @@ REMOTE
 cat <<MSG
 
 已部署。DNS 生效且证书签发后可访问：
-  https://$SITE_DOMAIN            官网
-  https://console.$SITE_DOMAIN    New API 控制台（首次打开进入 /setup 创建管理员）
-  https://api.$SITE_DOMAIN/v1     API
+  https://$SITE_DOMAIN            官网（营销页）
+  https://$SITE_DOMAIN/sign-in    登录 / 控制台（首次打开进入 /setup 创建管理员）
+  https://$SITE_DOMAIN/v1         API（api.$SITE_DOMAIN/v1 同样可用）
 查看日志：gcloud compute ssh $VM_NAME --tunnel-through-iap --zone $GCP_ZONE -- sudo docker compose -f $REMOTE_DIR/deploy/compose.yaml logs -f --tail 100
 MSG

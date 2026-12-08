@@ -16,6 +16,7 @@ SQL_TIER="${SQL_TIER:-db-custom-1-3840}"         # 1 vCPU / 3.75 GB, Enterprise 
 SQL_DB="${SQL_DB:-newapi}"
 SQL_USER="${SQL_USER:-newapi}"
 PSA_RANGE="${PSA_RANGE:-alphafox-managed-services}" # existing private-services-access range on the VPC
+REGISTRY="${REGISTRY:-$GCP_REGION-docker.pkg.dev/$GCP_PROJECT/iskra}"  # Artifact Registry repo with the console image
 REMOTE_DIR="/opt/iskra"
 
 if [[ -z "$GCP_PROJECT" ]]; then

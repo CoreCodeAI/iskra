@@ -1,0 +1,6 @@
+# Cloud Build upload for the console image (Dockerfile builds web/ itself)
+.git
+web/node_modules
+web/dist
+electron/node_modules
+electron/dist

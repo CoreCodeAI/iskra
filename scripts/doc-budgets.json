@@ -1,0 +1,12 @@
+{
+  "$comment": "Word ceilings for standing documents, enforced by scripts/verify-agent-notes.mjs. A ceiling is a guardrail, not a reduction target: when a gate goes red, relocate detail to its owning document, condense, and raise the ceiling only when the words genuinely need the space.",
+  "budgets": {
+    "AGENTS.md": 1200,
+    "README.md": 1000,
+    "docs/ARCHITECTURE.md": 1200,
+    "docs/documentation-standard.md": 800,
+    "docs/notes/README.md": 900,
+    "docs/lessons-and-postmortems.md": 700,
+    "LESSONS.md": 140
+  }
+}

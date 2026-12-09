@@ -11,6 +11,8 @@ Russian API gateway to Chinese AI models (Seedance, DeepSeek, GLM, Qwen, Kimi, M
 
 This repository is licensed under the **GNU AGPL-3.0** ([LICENSE](LICENSE)). `console/` is derived from New API and additionally carries the attribution terms in [console/NOTICE](console/NOTICE) (AGPLv3 §7), which must be preserved.
 
+Development workflow (worktree per task, Agent Notes, lessons, checks): [AGENTS.md](AGENTS.md).
+
 One domain: the marketing paths go to `web/`, everything else (`/sign-in`, `/dashboard`, `/keys`, `/api/*`, `/v1/*`) to the console. See
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 

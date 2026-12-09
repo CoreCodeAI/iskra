@@ -92,7 +92,10 @@ that Iskra has not modified. Leave those to upstream. A change must add no failu
 that differs from `vendor/new-api`; the commands that list those failures are in
 [the local-checks lesson](lessons/prove-a-change-with-local-checks.md).
 
-A console image change is followed by `scripts/console-build.sh`, which rewrites the pin in
-`deploy/compose.yaml`; commit the pin with the change.
+Merging to `main` deploys: `.github/workflows/ci.yml` runs the console checks and hands the
+commit to the private `CoreCodeAI/iskra-release`, which builds the console image on the org's
+GCP runners and deploys `iskra-1` once `gate`, `console-go` and `console-web` pass. Nothing is
+pinned by hand. `deploy/gcp/deploy.sh` redeploys or rolls back by hand; `iskra-deposit` is
+deployed by hand only (`deposit/README.md`).
 
 Report only commands that actually ran.

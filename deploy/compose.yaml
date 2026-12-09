@@ -4,8 +4,8 @@
 #   iskraapi.com/<anything else> → new-api (our fork in /console: accounts, keys, wallet, admin, relay)
 #   api.iskraapi.com             → new-api (same backend; kept for existing integrations)
 #
-# new-api is OUR build of the forked console/ (see console/ISKRA-CHANGES.md), pinned by tag + digest.
-# Build + pin with scripts/console-build.sh; REGISTRY comes from deploy/.env.
+# new-api is OUR build of the forked console/ (see console/ISKRA-CHANGES.md), tagged by its
+# console/ tree and run by digest. CoreCodeAI/iskra-release builds and deploys every main push.
 name: iskra
 
 services:
@@ -35,7 +35,8 @@ services:
       RUB_PER_USD: ${RUB_PER_USD:-82}
 
   new-api:
-    image: ${REGISTRY:?set REGISTRY in deploy/.env}/console:254ad1f@sha256:630202483e0e84f432b6189d947a261005880cb6262c7482930254244c84193c # console-pin
+    # The console image with its digest, written to deploy/.env by deploy/gcp/remote.sh.
+    image: ${CONSOLE_IMAGE:?set CONSOLE_IMAGE in deploy/.env (deploy/gcp/remote.sh writes it)}
     restart: unless-stopped
     command: --log-dir /app/logs
     environment:

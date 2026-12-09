@@ -23,6 +23,23 @@
 
 在控制台里点 Logo、「回到首页」都会整页跳到 `/`，也就是官网首页（`console/web/src/routes/index.tsx`）。
 
+## 部署：合并到 main 即上线
+
+```
+iskra（公开）main push ─▶ ci.yml：console-go、console-web（GitHub 托管 runner）
+                       └─▶ 触发 iskra-release（私有）release.yml，跑在组织的 GCP runner 上：
+                            确认提交在 main 上 → 按 console/ 目录树构建镜像（没变就复用）
+                            → 等 gate、console-go、console-web 通过 → 经 IAP 隧道 SSH 到 iskra-1
+                            → deploy/gcp/remote.sh：写入 CONSOLE_IMAGE（按 digest）、重启、等健康检查
+```
+
+iskra 必须公开（AGPL，控制台页脚的源码链接指向它），而 GCP runner 池只接受私有仓库，
+否则 fork 的 PR 能在有生产权限的机器上跑代码，所以构建和部署放在私有仓库 `CoreCodeAI/iskra-release`。
+它用服务账号 `iskra-release`（只能推 `iskra` 镜像库、只能经 IAP 连 iskra-1 的 22 端口）和专用 SSH 用户
+`iskra-release`。线上版本记在 iskra-1 的 `/opt/iskra/DEPLOYED`；回滚在 iskra-release 手动运行
+release，填旧提交并勾选 `release_older`，或本地 `DEPLOY_REV=<提交> deploy/gcp/deploy.sh`。
+`iskra-deposit` 不在自动部署范围内，仍由项目所有者手动部署（`deposit/README.md`）。
+
 ## 核心原则：分叉，但改动小而集中
 
 `console/` 是 New API 的分叉（上游版本见 `console/UPSTREAM`）。目标是统一 Iskra 的外观，而不是重写它：
@@ -68,10 +85,9 @@
 ```bash
 scripts/newapi-vendor-update.sh v1.0.0-rc.X   # 导入未修改的发布到 vendor/new-api，再合并进当前分支
 cd console/web && bun install && bun run test  # 测试
-scripts/console-build.sh                       # Cloud Build 构建镜像，写入 deploy/compose.yaml 的 console-pin
 ```
 
-之后：提交 → 备份 Cloud SQL → `deploy/gcp/deploy.sh` → `node scripts/newapi-apply-options.mjs`
+之后：提 PR → 合并前备份 Cloud SQL → 合并（自动构建并部署，见下）→ `node scripts/newapi-apply-options.mjs`
 → 抽查注册、密钥、对话、视频任务、官网价格表、控制台外观（登录页、侧栏、一个表格页）。
 先读上游的发布说明，尤其是数据库迁移和破坏性变更。
 

@@ -1,0 +1,103 @@
+# Checks the console (our fork of New API), and on a main push hands the commit to
+# CoreCodeAI/iskra-release, which builds the console image and deploys iskra-1.
+#
+# This repository is public (AGPL-3.0: the console links its source here), and the
+# org's self-hosted runner group does not admit public repositories: a fork pull
+# request could point a job at a machine with production reach. Every job here
+# therefore runs on a GitHub-hosted runner; the build and the deploy run in the
+# private iskra-release on the org's GCP runners. Why:
+# .agents/notes/implemented/process/2026-12-09-deploy-main-from-the-gcp-runners.md
+name: ci
+
+on:
+  push:
+    branches: [main]
+    # A change only here deploys nothing. deposit/ deploys by hand to its own
+    # machine (deposit/README.md).
+    paths-ignore:
+      - '**.md'
+      - '.agents/**'
+      - 'docs/**'
+      - 'lessons/**'
+      - 'deposit/**'
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  # Only a pull request cancels its own older runs. Every main push dispatches its
+  # own release; iskra-release serializes them.
+  group: iskra-ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  console-go:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: console
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
+        with:
+          go-version-file: console/go.mod
+          cache-dependency-path: console/go.sum
+
+      # main.go embeds web/dist, which only the image build produces.
+      - name: Stand in for the console bundle the Go build embeds
+        run: mkdir -p web/dist && echo '<!doctype html>' > web/dist/index.html
+
+      - name: Test the Go module
+        run: |
+          go vet ./controller/ ./model/ ./setting/...
+          go test ./...
+
+  console-web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: console/web
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+
+      - name: Install
+        run: bun install --frozen-lockfile
+
+      - name: Type-check
+        run: bun run typecheck
+
+      - name: Test
+        run: bun run test
+
+  # Releases from main only. iskra-release builds the commit while the checks run,
+  # refuses a commit that is not on main, and deploys once gate, console-go and
+  # console-web pass, so this job starts with them rather than after them. The
+  # token is scoped to iskra-release (Actions: write), and a fork pull request
+  # never receives it.
+  release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Hand the commit to iskra-release
+        env:
+          GH_TOKEN: ${{ secrets.ISKRA_RELEASE_DISPATCH_TOKEN }}
+        run: |
+          set -eu
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error title=Release::secret ISKRA_RELEASE_DISPATCH_TOKEN is not set; nothing was deployed" >&2
+            exit 1
+          fi
+          gh workflow run release.yml --repo CoreCodeAI/iskra-release --ref main -f sha="$GITHUB_SHA"
+          echo "::notice title=Release::https://github.com/CoreCodeAI/iskra-release/actions/workflows/release.yml"

@@ -43,6 +43,6 @@ the bundled Postgres), then `deploy/gcp/deploy.sh`. Settings live in `deploy/gcp
 ## Console image and upstream updates
 
 ```bash
-scripts/console-build.sh                     # Cloud Build -> Artifact Registry, rewrites the console-pin in deploy/compose.yaml
+scripts/console-build.sh                     # by hand only: Cloud Build -> Artifact Registry, tagged by the console/ tree
 scripts/newapi-vendor-update.sh v1.0.0-rc.X  # import a new upstream release into vendor/new-api and merge it into console/
 ```

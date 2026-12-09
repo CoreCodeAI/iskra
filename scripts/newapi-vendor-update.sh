@@ -6,7 +6,7 @@
 # 1. imports the unmodified release into the `vendor/new-api` branch (as console/…)
 # 2. merges that branch into the current branch — our modifications are kept, conflicts
 #    (if any) are resolved by hand like any merge
-# Then: run tests (cd console/web && bun run test), scripts/console-build.sh, deploy.
+# Then: run tests (cd console/web && bun run test) and open a pull request; merging deploys.
 set -euo pipefail
 tag="${1:?usage: scripts/newapi-vendor-update.sh vX.Y.Z}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
@@ -35,4 +35,4 @@ git merge --no-ff vendor/new-api -m "Merge upstream New API $tag into console/" 
   echo "合并有冲突：解决后 git commit。冲突通常只会出现在我们改过的文件（见 console/ISKRA-CHANGES.md）。" >&2
   exit 2
 }
-echo "完成。接下来：cd console/web && bun install && bun run test；然后 scripts/console-build.sh。"
+echo "完成。接下来：cd console/web && bun install && bun run test；然后提 PR，合并后自动部署。"

@@ -37,6 +37,31 @@ coin, and swept to the treasury.
   is in the credit allow-list, and the dialog switches between the EVM and TRON addresses
   (`components/dialogs/__tests__/chain-deposit-dialog.test.tsx`).
 
+### Wallet in rubles: USDT presets, bonus tiers, credit history
+
+The add-funds form, when USDT is the only way to pay, takes an amount in the display currency
+(rubles at `general_setting.custom_currency_exchange_rate`, 82 per USD) and opens the deposit
+address with the coins it takes. Each credit earns the bonus of its tier, read in rubles.
+
+- Backend: `setting/payment_chain_deposit.go` (options `ChainDepositAmountOptions`,
+  `ChainDepositBonusTiers`, their parsers and `ChainDepositBonusRate`), wired in
+  `model/option.go` (load, update, validation); `model/chain_deposit.go` (the credit adds
+  `ChainDepositBonusQuota` and logs it); `controller/topup.go` (both options in the top-up
+  info); `controller/topup_chain_deposit.go` (the bonus in the credit notice).
+- Tests: `controller/topup_chain_deposit_test.go` (tiers read per credit in rubles; option
+  parsing).
+- Frontend: `features/wallet/components/chain-topup-section.tsx`,
+  `components/recent-credits-card.tsx`, `lib/chain-topup.ts`, `lib/recent-credits.ts` (all
+  new, the credit history ported from CoreCode), `components/recharge-form-card.tsx` (a
+  `chainTopup` slot in place of the "not enabled" notice), `components/dialogs/chain-deposit-dialog.tsx`
+  (the coins to send for the picked amount), `index.tsx`, `types.ts`;
+  `components/chain-deposit-card.tsx` removed. Subscription prices show in the display
+  currency: `components/subscription-plans-card.tsx`,
+  `features/subscriptions/components/dialogs/subscription-purchase-dialog.tsx` (which also
+  says to top up first when the balance is short). Strings in the seven locale files; tests in
+  `lib/__tests__/chain-topup.test.ts`, `components/__tests__/chain-topup-section.test.tsx`
+  and the dialog's test.
+
 ### Brand
 
 Frontend only (`web/`).

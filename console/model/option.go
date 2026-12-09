@@ -101,6 +101,12 @@ func InitOptionMap() {
 	common.OptionMap["ChainDepositAdminOnly"] = strconv.FormatBool(setting.ChainDepositAdminOnly)
 	common.OptionMap["ChainDepositApiUrl"] = setting.ChainDepositApiUrl
 	common.OptionMap["ChainDepositHmacSecret"] = setting.ChainDepositHmacSecret
+	if options, err := common.Marshal(setting.ChainDepositAmountOptions); err == nil {
+		common.OptionMap["ChainDepositAmountOptions"] = string(options)
+	}
+	if tiers, err := common.Marshal(setting.ChainDepositBonusTiers); err == nil {
+		common.OptionMap["ChainDepositBonusTiers"] = string(tiers)
+	}
 	common.OptionMap["StripeApiSecret"] = setting.StripeApiSecret
 	common.OptionMap["StripeWebhookSecret"] = setting.StripeWebhookSecret
 	common.OptionMap["StripePriceId"] = setting.StripePriceId
@@ -289,6 +295,15 @@ func validateOptionValue(key string, value string) error {
 	}
 	if key == "MaxTokenAutoGroups" {
 		return setting.ValidateMaxTokenAutoGroups(value)
+	}
+	// Iskra: the on-chain deposit's presets and bonus tiers
+	if key == "ChainDepositAmountOptions" {
+		_, err := setting.ParseChainDepositAmountOptions(value)
+		return err
+	}
+	if key == "ChainDepositBonusTiers" {
+		_, err := setting.ParseChainDepositBonusTiers(value)
+		return err
 	}
 	return nil
 }
@@ -572,6 +587,14 @@ func updateOptionMap(key string, value string) (err error) {
 		setting.ChainDepositApiUrl = value
 	case "ChainDepositHmacSecret":
 		setting.ChainDepositHmacSecret = value
+	case "ChainDepositAmountOptions":
+		if options, err := setting.ParseChainDepositAmountOptions(value); err == nil {
+			setting.ChainDepositAmountOptions = options
+		}
+	case "ChainDepositBonusTiers":
+		if tiers, err := setting.ParseChainDepositBonusTiers(value); err == nil {
+			setting.ChainDepositBonusTiers = tiers
+		}
 	case "StripePromotionCodesEnabled":
 		setting.StripePromotionCodesEnabled = value == "true"
 	case "CreemApiKey":

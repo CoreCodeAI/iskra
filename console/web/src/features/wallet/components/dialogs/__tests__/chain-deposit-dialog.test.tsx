@@ -25,6 +25,10 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 import en from '@/i18n/locales/en.json'
 import { api } from '@/lib/api'
+import {
+  DEFAULT_CURRENCY_CONFIG,
+  useSystemConfigStore,
+} from '@/stores/system-config-store'
 
 import type { ChainDepositNetwork } from '../../../types'
 import { ChainDepositDialog } from '../chain-deposit-dialog'
@@ -115,4 +119,40 @@ it('without TRON from the service the dialog shows no tabs and refuses TRON', as
   expect(
     screen.getByText(/TRON \(TRC-20\) included, are not supported/)
   ).toBeVisible()
+})
+
+it('opened for an amount, the dialog names the coins to send and the bonus', async () => {
+  useSystemConfigStore.getState().setConfig({
+    currency: {
+      ...DEFAULT_CURRENCY_CONFIG,
+      quotaDisplayType: 'CUSTOM',
+      customCurrencySymbol: '₽',
+      customCurrencyExchangeRate: 82,
+    },
+  })
+  vi.spyOn(api, 'post').mockResolvedValue({
+    data: {
+      success: true,
+      data: { user_id: 1, address: EVM, networks: [bsc] },
+    },
+  })
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <I18nextProvider i18n={i18n}>
+        <ChainDepositDialog
+          open
+          onOpenChange={vi.fn()}
+          amount={10000}
+          bonusTiers={{ '10000': 0.02 }}
+        />
+      </I18nextProvider>
+    </QueryClientProvider>
+  )
+  expect(
+    await screen.findByText('Send 121.96 USDT or USDC to get ₽ 10,000')
+  ).toBeVisible()
+  expect(screen.getByText('Plus a 2% bonus: ₽ 200')).toBeVisible()
+  useSystemConfigStore
+    .getState()
+    .setConfig({ currency: { ...DEFAULT_CURRENCY_CONFIG } })
 })

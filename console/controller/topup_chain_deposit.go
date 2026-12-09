@@ -319,7 +319,7 @@ func chainDepositCreditedNotice(total model.ChainDepositTotal, result *model.Cha
 			"网络：" + model.ChainDepositNetworkName(total.Network),
 			"币种：" + total.Token,
 			"金额：" + result.Dollars.String() + " USD",
-			"到账额度：" + logger.FormatQuota(result.Quota),
+			fmt.Sprintf("到账额度：%s（赠送 %s）", logger.FormatQuota(result.Quota), logger.FormatQuota(result.BonusQuota)),
 			"订单：" + result.TopUp.TradeNo,
 		}, "\n"),
 	}

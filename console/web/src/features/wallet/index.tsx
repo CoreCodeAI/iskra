@@ -16,6 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import { useQueryClient } from '@tanstack/react-query'
 import {
   lazy,
   Suspense,
@@ -33,11 +34,12 @@ import { useSystemConfig } from '@/hooks/use-system-config'
 import { getSelf } from '@/lib/api'
 
 import { AffiliateRewardsCard } from './components/affiliate-rewards-card'
-import { ChainDepositCard } from './components/chain-deposit-card'
+import { ChainTopupSection } from './components/chain-topup-section'
 import { BillingHistoryDialog } from './components/dialogs/billing-history-dialog'
 import { CreemConfirmDialog } from './components/dialogs/creem-confirm-dialog'
 import { PaymentConfirmDialog } from './components/dialogs/payment-confirm-dialog'
 import { TransferDialog } from './components/dialogs/transfer-dialog'
+import { RecentCreditsCard } from './components/recent-credits-card'
 import { RechargeFormCard } from './components/recharge-form-card'
 import { SubscriptionPlansCard } from './components/subscription-plans-card'
 import { WalletStatsCard } from './components/wallet-stats-card'
@@ -56,6 +58,7 @@ import {
   getMinTopupAmount,
   dispatchSelectedPayment,
 } from './lib'
+import { recentCreditsQueryOptions } from './lib/recent-credits'
 import type {
   UserWalletData,
   PaymentMethod,
@@ -91,6 +94,8 @@ export function Wallet(props: WalletProps) {
   const [transferDialogOpen, setTransferDialogOpen] = useState(false)
   const [billingDialogOpen, setBillingDialogOpen] = useState(false)
   const [chainDepositOpen, setChainDepositOpen] = useState(false)
+  // Iskra: the amount, in the display currency, the deposit was opened for
+  const [chainDepositAmount, setChainDepositAmount] = useState<number>()
   const [redemptionCode, setRedemptionCode] = useState('')
   const [creemDialogOpen, setCreemDialogOpen] = useState(false)
   const [selectedCreemProduct, setSelectedCreemProduct] =
@@ -145,6 +150,15 @@ export function Wallet(props: WalletProps) {
   useEffect(() => {
     fetchUser()
   }, [fetchUser])
+
+  // Iskra: a credit shows in the balance and in the credit history.
+  const queryClient = useQueryClient()
+  const handleChainCredited = useCallback(() => {
+    fetchUser()
+    queryClient.invalidateQueries({
+      queryKey: recentCreditsQueryOptions.queryKey,
+    })
+  }, [fetchUser, queryClient])
 
   useEffect(() => {
     if (props.initialShowHistory) {
@@ -318,9 +332,6 @@ export function Wallet(props: WalletProps) {
                 id='wallet-add-funds'
                 className='flex scroll-mt-4 flex-col gap-4'
               >
-                {topupInfo?.chain_deposit_available && (
-                  <ChainDepositCard onOpen={() => setChainDepositOpen(true)} />
-                )}
                 <RechargeFormCard
                   topupInfo={topupInfo}
                   presetAmounts={presetAmounts}
@@ -351,6 +362,18 @@ export function Wallet(props: WalletProps) {
                   enableWaffoPancakeTopup={
                     topupInfo?.enable_waffo_pancake_topup
                   }
+                  chainTopup={
+                    topupInfo?.chain_deposit_available ? (
+                      <ChainTopupSection
+                        amountOptions={topupInfo.chain_deposit_amount_options}
+                        bonusTiers={topupInfo.chain_deposit_bonus_tiers}
+                        onPay={(amount) => {
+                          setChainDepositAmount(amount)
+                          setChainDepositOpen(true)
+                        }}
+                      />
+                    ) : undefined
+                  }
                 />
               </div>
 
@@ -361,6 +384,8 @@ export function Wallet(props: WalletProps) {
                 onPurchaseSuccess={fetchUser}
               />
             </div>
+
+            <RecentCreditsCard />
 
             <AffiliateRewardsCard
               user={user}
@@ -406,7 +431,9 @@ export function Wallet(props: WalletProps) {
           <ChainDepositDialog
             open={chainDepositOpen}
             onOpenChange={setChainDepositOpen}
-            onCredited={fetchUser}
+            onCredited={handleChainCredited}
+            amount={chainDepositAmount}
+            bonusTiers={topupInfo?.chain_deposit_bonus_tiers}
           />
         </Suspense>
       )}

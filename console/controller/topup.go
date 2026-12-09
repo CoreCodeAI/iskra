@@ -124,6 +124,9 @@ func GetTopUpInfo(c *gin.Context) {
 		"topup_link":              common.TopUpLink,
 		// Iskra: the on-chain deposit address, offered apart from the amount form
 		"chain_deposit_available": canUseChainDeposit(c.GetInt("role")),
+		// Iskra: its preset amounts and bonus tiers, in the display currency
+		"chain_deposit_amount_options": setting.ChainDepositAmountOptions,
+		"chain_deposit_bonus_tiers":    setting.ChainDepositBonusTiers,
 	}
 	common.ApiSuccess(c, data)
 }

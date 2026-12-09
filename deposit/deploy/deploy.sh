@@ -50,14 +50,16 @@ start() {
 docker stop -t 30 iskra-deposit >/dev/null 2>&1 || true
 docker rm iskra-deposit >/dev/null 2>&1 || true
 start "iskra-deposit:$VERSION"
-# Healthy means it logged "serving" and is still running a while later.
+# Healthy means it logged "serving" and is still running a while later. Not
+# grep -q: it exits at the first match, and under pipefail the SIGPIPE that
+# docker logs then gets would fail the check.
 for _ in $(seq 1 60); do
   sleep 5
-  if docker logs iskra-deposit 2>&1 | grep -q '"msg":"serving"'; then break; fi
+  if docker logs iskra-deposit 2>&1 | grep '"msg":"serving"' >/dev/null; then break; fi
   [[ "$(docker inspect --format '{{.State.Restarting}}' iskra-deposit)" == "true" ]] && break
 done
 sleep 10
-if docker logs iskra-deposit 2>&1 | grep -q '"msg":"serving"' && \
+if docker logs iskra-deposit 2>&1 | grep '"msg":"serving"' >/dev/null && \
    [[ "$(docker inspect --format '{{.State.Running}} {{.RestartCount}}' iskra-deposit)" == "true 0" ]]; then
   echo "deploy: iskra-deposit:$VERSION is serving"
   docker logs --tail 15 iskra-deposit 2>&1

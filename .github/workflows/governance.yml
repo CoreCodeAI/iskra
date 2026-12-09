@@ -1,0 +1,44 @@
+name: governance
+
+# Dependency-free checks for Agent Notes, lessons, worktree cleanup and shell syntax.
+# This workflow does not build the site or the console, deploy, or touch a database.
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: iskra-governance-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+
+      - name: Verify Agent Notes and standing documents
+        run: node scripts/verify-agent-notes.mjs
+
+      - name: Verify lessons and worktree cleanup
+        run: |
+          node scripts/lessons.mjs check
+          node --test scripts/lessons.test.mjs scripts/clean-worktrees.test.mjs
+
+      - name: Check shell script syntax
+        run: bash -n deploy/gcp/*.sh scripts/*.sh
+
+      # console/ is upstream New API and carries upstream whitespace; it is not checked here.
+      - name: Reject conflict markers and whitespace errors
+        run: git diff --check $(git hash-object -t tree /dev/null) HEAD -- . ':(exclude)console'

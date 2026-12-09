@@ -23,15 +23,31 @@ export const ISKRA_SOURCE_URL = 'https://github.com/CoreCodeAI/iskra'
 export const NEW_API_URL = 'https://github.com/QuantumNous/new-api'
 
 export function IskraAttribution(props: { className?: string }) {
-  const link = 'hover:text-foreground underline-offset-2 transition-colors hover:underline'
+  const link =
+    'hover:text-foreground underline-offset-2 transition-colors hover:underline'
   return (
-    <p className={cn('text-muted-foreground/70 text-[11px] leading-relaxed', props.className)}>
+    <p
+      className={cn(
+        'text-muted-foreground/70 text-[11px] leading-relaxed',
+        props.className
+      )}
+    >
       Iskra API is based on{' '}
-      <a href={NEW_API_URL} target='_blank' rel='noopener noreferrer' className={link}>
+      <a
+        href={NEW_API_URL}
+        target='_blank'
+        rel='noopener noreferrer'
+        className={link}
+      >
         New API
       </a>
       . Frontend design and development by New API contributors. ·{' '}
-      <a href={ISKRA_SOURCE_URL} target='_blank' rel='noopener noreferrer' className={link}>
+      <a
+        href={ISKRA_SOURCE_URL}
+        target='_blank'
+        rel='noopener noreferrer'
+        className={link}
+      >
         Source code (AGPLv3)
       </a>
     </p>

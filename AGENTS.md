@@ -83,9 +83,14 @@ Run the checks of each part a change touches:
 
 ```sh
 cd web && npm run lint && npm run build
-cd console/web && bun run typecheck && bun run lint && bun run test
+cd console/web && bun run typecheck && bun run test
 cd console && make test        # or `go test` on the touched packages
 ```
+
+`bun run lint` and `bun run format:check` in `console/web` fail on upstream New API files
+that Iskra has not modified. Leave those to upstream. A change must add no failure in a file
+that differs from `vendor/new-api`; the commands that list those failures are in
+[the local-checks lesson](lessons/prove-a-change-with-local-checks.md).
 
 A console image change is followed by `scripts/console-build.sh`, which rewrites the pin in
 `deploy/compose.yaml`; commit the pin with the change.

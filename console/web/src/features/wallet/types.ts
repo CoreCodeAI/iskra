@@ -158,6 +158,10 @@ export interface TopupInfo {
   payment_compliance_terms_version?: string
   /** Iskra: whether the on-chain (USDT/USDC) deposit address is open to this user */
   chain_deposit_available?: boolean
+  /** Iskra: preset amounts of the USDT top-up, in the display currency */
+  chain_deposit_amount_options?: number[]
+  /** Iskra: bonus tiers of the USDT top-up, display amount to fraction */
+  chain_deposit_bonus_tiers?: Record<string, number>
 }
 
 /**

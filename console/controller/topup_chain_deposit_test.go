@@ -430,6 +430,62 @@ func TestChainDepositUnderOneDollarWaitsThenCredits(t *testing.T) {
 	assert.Equal(t, 550000+500000, chainDepositQuota(t, db, user.Id))
 }
 
+func TestChainDepositBonusTierReadsEachCreditInRubles(t *testing.T) {
+	stub, notices, db := setupChainDeposit(t)
+	user := chainDepositTestUser(t, db, "chain_bonus", common.RoleCommonUser)
+	general := operation_setting.GetGeneralSetting()
+	previousType, previousRate, previousTiers := general.QuotaDisplayType, general.CustomCurrencyExchangeRate, setting.ChainDepositBonusTiers
+	t.Cleanup(func() {
+		general.QuotaDisplayType, general.CustomCurrencyExchangeRate, setting.ChainDepositBonusTiers = previousType, previousRate, previousTiers
+	})
+	general.QuotaDisplayType = operation_setting.QuotaDisplayTypeCustom
+	general.CustomCurrencyExchangeRate = 82
+	setting.ChainDepositBonusTiers = map[int]float64{10000: 0.02, 50000: 0.03, 100000: 0.05}
+
+	// 121.95 USDT is 9,999.90 rubles: under the first tier, no bonus.
+	stub.setItems(chainTotal(1, user.Id, "tron", "USDT", 6, "121950000"))
+	require.NoError(t, RunChainDepositPass(context.Background()))
+	assert.Equal(t, 60975000, chainDepositQuota(t, db, user.Id))
+
+	// 121.96 more is 10,000.72 rubles: 2% of its quota on top. The tier is
+	// read per credit, not on the running total.
+	stub.setItems(chainTotal(2, user.Id, "tron", "USDT", 6, "243910000"))
+	require.NoError(t, RunChainDepositPass(context.Background()))
+	assert.Equal(t, 60975000+60980000+1219600, chainDepositQuota(t, db, user.Id))
+
+	// 1,220 more is 100,040 rubles: the 5% tier.
+	stub.setItems(chainTotal(3, user.Id, "tron", "USDT", 6, "1463910000"))
+	require.NoError(t, RunChainDepositPass(context.Background()))
+	assert.Equal(t, 60975000+60980000+1219600+610000000+30500000, chainDepositQuota(t, db, user.Id))
+
+	parts := chainDepositLogParts(t, db, user.Id)
+	require.Len(t, parts, 3)
+	assert.Equal(t, "Online top-up succeeded, amount added: {{quota}}, payment amount: {{amount}}", parts[0].Key)
+	assert.Equal(t, "Online top-up succeeded, amount added: {{quota}} including a bonus of {{bonus}}, payment amount: {{amount}}", parts[1].Key)
+	assert.Equal(t, "121.96 USDT (TRON)", parts[1].Params["amount"])
+	assert.Equal(t, 3, notices.count("链上充值到账"))
+}
+
+func TestChainDepositWalletOptionsRefuseWhatCannotPrice(t *testing.T) {
+	tiers, err := setting.ParseChainDepositBonusTiers(`{"10000":0.02,"100000":0.05}`)
+	require.NoError(t, err)
+	assert.Equal(t, map[int]float64{10000: 0.02, 100000: 0.05}, tiers)
+	empty, err := setting.ParseChainDepositBonusTiers(`{}`)
+	require.NoError(t, err)
+	assert.Empty(t, empty)
+	for _, bad := range []string{``, `null`, `[]`, `{"0":0.1}`, `{"1.5":0.1}`, `{"100":0}`, `{"100":1.5}`, `{"abc":0.1}`} {
+		_, err := setting.ParseChainDepositBonusTiers(bad)
+		assert.Error(t, err, bad)
+	}
+	options, err := setting.ParseChainDepositAmountOptions(`[500,1000]`)
+	require.NoError(t, err)
+	assert.Equal(t, []int{500, 1000}, options)
+	for _, bad := range []string{``, `{}`, `[0]`, `[-5]`, `[1.5]`} {
+		_, err := setting.ParseChainDepositAmountOptions(bad)
+		assert.Error(t, err, bad)
+	}
+}
+
 func TestChainDepositConcurrentPassesCreditOnce(t *testing.T) {
 	stub, notices, db := setupChainDeposit(t)
 	user := chainDepositTestUser(t, db, "chain_race", common.RoleCommonUser)

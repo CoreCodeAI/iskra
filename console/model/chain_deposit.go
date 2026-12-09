@@ -7,6 +7,8 @@ import (
 
 	"github.com/QuantumNous/new-api/common"
 	"github.com/QuantumNous/new-api/logger"
+	"github.com/QuantumNous/new-api/setting"
+	"github.com/QuantumNous/new-api/setting/operation_setting"
 
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
@@ -72,7 +74,9 @@ type ChainDepositResult struct {
 	Credited *big.Int // the credited amount before this total
 	Dollars  decimal.Decimal
 	TopUp    *TopUp
-	Quota    int
+	Quota    int // total quota added, bonus included
+	// BonusQuota is the part of Quota the bonus tiers added.
+	BonusQuota int
 }
 
 // ChainDepositTradeNo names the top-up a credit to this total creates. It is
@@ -100,6 +104,28 @@ func ChainDepositQuota(dollars decimal.Decimal) (int, error) {
 	return quota, nil
 }
 
+// ChainDepositDisplayAmount is dollars in the currency the console shows and
+// the bonus tiers are set in: rubles on Iskra, at the display exchange rate.
+// It is rounded down, so a credit reaches a tier only once it is worth it.
+func ChainDepositDisplayAmount(dollars decimal.Decimal) int64 {
+	rate := 1.0
+	if operation_setting.IsCurrencyDisplay() {
+		rate = operation_setting.GetUsdToCurrencyRate(operation_setting.USDExchangeRate)
+	}
+	return dollars.Mul(decimal.NewFromFloat(rate)).Floor().IntPart()
+}
+
+// ChainDepositBonusQuota is the bonus on a credit of dollars that bought
+// quota: the rate of the credit's tier (setting.ChainDepositBonusTiers) times
+// the quota, rounded down.
+func ChainDepositBonusQuota(dollars decimal.Decimal, quota int) (int, error) {
+	rate := setting.ChainDepositBonusRate(ChainDepositDisplayAmount(dollars))
+	if rate <= 0 {
+		return 0, nil
+	}
+	return common.WalletQuotaFromDecimalStrict(decimal.NewFromInt(int64(quota)).Mul(decimal.NewFromFloat(rate)).Floor())
+}
+
 func parseChainDepositCredited(value string) (*big.Int, error) {
 	credited, ok := new(big.Int).SetString(value, 10)
 	if !ok || credited.Sign() < 0 {
@@ -111,7 +137,7 @@ func parseChainDepositCredited(value string) (*big.Int, error) {
 // CreditChainDeposit applies one total. Under the row's lock it compares the
 // total with what was credited: equal changes nothing, lower credits nothing,
 // under one dollar more waits, and otherwise the whole difference becomes one
-// successful top-up. The row's credited value moves with a conditional update
+// successful top-up, with the bonus of its tier on top. The row's credited value moves with a conditional update
 // in the same transaction as the top-up and the quota, so a server that loses
 // the race changes nothing.
 func CreditChainDeposit(total ChainDepositTotal) (*ChainDepositResult, error) {
@@ -150,6 +176,10 @@ func CreditChainDeposit(total ChainDepositTotal) (*ChainDepositResult, error) {
 		if err != nil {
 			return err
 		}
+		bonus, err := ChainDepositBonusQuota(result.Dollars, quota)
+		if err != nil {
+			return err
+		}
 		credit := tx.Model(&ChainDepositCredit{}).
 			Where("id = ? AND credited = ?", row.Id, row.Credited).
 			Updates(map[string]any{"credited": total.Received.String(), "updated_at": common.GetTimestamp()})
@@ -175,12 +205,13 @@ func CreditChainDeposit(total ChainDepositTotal) (*ChainDepositResult, error) {
 		if err := tx.Create(topUp).Error; err != nil {
 			return err
 		}
-		if err := creditTopUpQuota(tx, total.UserId, quota, nil); err != nil {
+		if err := creditTopUpQuota(tx, total.UserId, quota+bonus, nil); err != nil {
 			return err
 		}
 		result.Outcome = ChainDepositCredits
 		result.TopUp = topUp
-		result.Quota = quota
+		result.Quota = quota + bonus
+		result.BonusQuota = bonus
 		return nil
 	})
 	if err != nil {
@@ -188,10 +219,19 @@ func CreditChainDeposit(total ChainDepositTotal) (*ChainDepositResult, error) {
 	}
 	if result.Outcome == ChainDepositCredits {
 		syncCreditUserQuotaCache(total.UserId, result.Quota, common.LogText("%s topup", PaymentProviderChainDeposit))
-		RecordTopupLog(total.UserId, common.NewMessage("Online top-up succeeded, amount added: {{quota}}, payment amount: {{amount}}", map[string]any{
+		amount := fmt.Sprintf("%s %s (%s)", result.Dollars.String(), ChainDepositTokenName(total.Token), ChainDepositNetworkName(total.Network))
+		message := common.NewMessage("Online top-up succeeded, amount added: {{quota}}, payment amount: {{amount}}", map[string]any{
 			"quota":  logger.FormatQuota(result.Quota),
-			"amount": fmt.Sprintf("%s %s (%s)", result.Dollars.String(), ChainDepositTokenName(total.Token), ChainDepositNetworkName(total.Network)),
-		}), "", PaymentMethodChainDeposit, PaymentProviderChainDeposit)
+			"amount": amount,
+		})
+		if result.BonusQuota > 0 {
+			message = common.NewMessage("Online top-up succeeded, amount added: {{quota}} including a bonus of {{bonus}}, payment amount: {{amount}}", map[string]any{
+				"quota":  logger.FormatQuota(result.Quota),
+				"bonus":  logger.FormatQuota(result.BonusQuota),
+				"amount": amount,
+			})
+		}
+		RecordTopupLog(total.UserId, message, "", PaymentMethodChainDeposit, PaymentProviderChainDeposit)
 	}
 	return result, nil
 }

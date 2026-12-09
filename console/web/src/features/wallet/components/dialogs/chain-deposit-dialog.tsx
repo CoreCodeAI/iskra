@@ -28,6 +28,7 @@ import { Dialog } from '@/components/dialog'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { formatLocalCurrencyAmount } from '@/lib/currency'
 import { handleServerError } from '@/lib/handle-server-error'
 
 import {
@@ -43,6 +44,13 @@ import {
   splitDepositAddress,
   usableChainDepositNetworks,
 } from '../../lib/chain-deposit'
+import {
+  bonusPercent,
+  chainBonusTierFor,
+  chainBonusTiers,
+  coinsForAmount,
+  displayUnitsPerCoin,
+} from '../../lib/chain-topup'
 import { ChainDepositProgress } from './chain-deposit-progress'
 
 // What the server answers to a refused check. The console translates a server
@@ -61,12 +69,17 @@ interface ChainDepositDialogProps {
   onOpenChange: (open: boolean) => void
   /** Called when a transfer may have been credited, to refresh the balance */
   onCredited?: () => void
+  /** Iskra: the amount picked in the wallet, in the display currency */
+  amount?: number
+  /** Iskra: the bonus tiers, display amount to fraction */
+  bonusTiers?: Record<string, number>
 }
 
 /**
  * Iskra (from CoreCode): the customer's own deposit address, the networks and
- * tokens it accepts, and the "I've sent it" button. It asks for no amount:
- * whatever arrives is credited, one dollar of balance per USDT or USDC.
+ * tokens it accepts, and the "I've sent it" button. Whatever arrives is
+ * credited, one dollar of balance per USDT or USDC; the amount picked in the
+ * wallet only says how many coins to send for it and its bonus.
  */
 export function ChainDepositDialog(props: ChainDepositDialogProps) {
   const { t } = useTranslation()
@@ -114,6 +127,13 @@ export function ChainDepositDialog(props: ChainDepositDialogProps) {
   })
 
   const address = addressQuery.data
+
+  const rate = displayUnitsPerCoin()
+  const amount = props.amount && props.amount > 0 ? props.amount : 0
+  const amountTier = chainBonusTierFor(
+    chainBonusTiers(props.bonusTiers),
+    amount
+  )
 
   // While open, the dialog follows the transfers the service has seen.
   const activityQuery = useQuery({
@@ -225,6 +245,25 @@ export function ChainDepositDialog(props: ChainDepositDialogProps) {
             <ChainDepositProgress transfer={transfer} networks={networks} />
           )}
 
+          {amount > 0 && (
+            <div className='rounded-lg border px-3 py-2.5 text-sm'>
+              <div className='font-medium'>
+                {t('Send {{coins}} USDT or USDC to get {{amount}}', {
+                  coins: coinsForAmount(amount, rate),
+                  amount: formatLocalCurrencyAmount(amount),
+                })}
+              </div>
+              {amountTier && (
+                <div className='mt-0.5 text-xs text-green-600'>
+                  {t('Plus a {{percent}}% bonus: {{bonus}}', {
+                    percent: bonusPercent(amountTier.rate),
+                    bonus: formatLocalCurrencyAmount(amount * amountTier.rate),
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+
           {offersTron && (
             <Tabs value={group.key} onValueChange={setSelected}>
               <TabsList className='w-full'>
@@ -326,12 +365,18 @@ export function ChainDepositDialog(props: ChainDepositDialogProps) {
           <ul className='text-muted-foreground list-inside list-disc space-y-1 text-xs'>
             <li>
               {t(
-                'Any amount of at least 1 USD is credited as 1 USD of balance per USDT or USDC. A smaller amount waits until your deposits add up to 1 USD.'
+                'Any amount of at least 1 coin is credited, {{amount}} per USDT or USDC. A smaller amount waits until your deposits add up to 1 coin.',
+                { amount: formatLocalCurrencyAmount(rate) }
               )}
             </li>
             <li>
               {t(
                 'What arrives is counted: when withdrawing from an exchange, add its fee on top.'
+              )}
+            </li>
+            <li>
+              {t(
+                'The bonus is read on each credit: transfers credited apart do not add up to a higher tier.'
               )}
             </li>
             <li>

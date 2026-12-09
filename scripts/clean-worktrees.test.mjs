@@ -135,7 +135,7 @@ test('a repeated --branch adds to the scope instead of replacing it', (t) => {
 
 test('ignored build output does not block removal, and a local env file does', (t) => {
   const { repo, trees } = fixture(t)
-  writeFileSync(join(repo, '.gitignore'), 'node_modules/\n.env\n')
+  writeFileSync(join(repo, '.gitignore'), 'node_modules/\nnext-env.d.ts\n.env\n')
   git(repo, 'add', '.gitignore')
   git(repo, 'commit', '-m', 'ignore')
   git(repo, 'push', 'origin', 'main')
@@ -145,6 +145,8 @@ test('ignored build output does not block removal, and a local env file does', (
   merge(repo, 'fix/built')
   mkdirSync(join(built, 'node_modules'))
   writeFileSync(join(built, 'node_modules', 'pkg.js'), 'x\n')
+  // `next build` writes it beside the app; it is regenerated on the next build.
+  writeFileSync(join(built, 'next-env.d.ts'), '/// <reference types="next" />\n')
 
   const secret = addWorktree(repo, trees, 'fix/secret')
   git(secret, 'commit', '--allow-empty', '-m', 'secret')

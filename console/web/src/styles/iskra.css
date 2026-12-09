@@ -14,7 +14,8 @@
 :root,
 :root.dark {
   color-scheme: dark;
-  --font-ui-sans: 'Manrope Variable', 'Manrope', 'Noto Sans SC', 'PingFang SC',
+  --font-ui-sans:
+    'Manrope Variable', 'Manrope', 'Noto Sans SC', 'PingFang SC',
     'Microsoft YaHei', system-ui, sans-serif;
   --font-body: var(--font-ui-sans);
 
@@ -71,8 +72,16 @@
 
 body {
   background:
-    radial-gradient(1100px 520px at 85% -12%, rgb(255 122 26 / 0.09), transparent 62%),
-    radial-gradient(900px 480px at -10% 110%, rgb(255 61 46 / 0.05), transparent 60%),
+    radial-gradient(
+      1100px 520px at 85% -12%,
+      rgb(255 122 26 / 0.09),
+      transparent 62%
+    ),
+    radial-gradient(
+      900px 480px at -10% 110%,
+      rgb(255 61 46 / 0.05),
+      transparent 60%
+    ),
     var(--background);
   background-attachment: fixed;
 }
@@ -112,11 +121,21 @@ h2,
 
 /* Cards: soft glass like the site's glow cards */
 [data-slot='card'] {
-  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.035), rgb(255 255 255 / 0.01));
+  background-image: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 0.035),
+    rgb(255 255 255 / 0.01)
+  );
 }
 
 .iskra-spark-text {
-  background: linear-gradient(100deg, #fff4dc 0%, #ffc061 22%, #ff7a1a 52%, #ff3d2e 80%);
+  background: linear-gradient(
+    100deg,
+    #fff4dc 0%,
+    #ffc061 22%,
+    #ff7a1a 52%,
+    #ff3d2e 80%
+  );
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;

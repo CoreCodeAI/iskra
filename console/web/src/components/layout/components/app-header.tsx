@@ -16,6 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import { IskraLogo } from '@/components/iskra/iskra-logo'
 import { LanguageSwitcher } from '@/components/language-switcher'
 import { NotificationPopover } from '@/components/notification-popover'
 import { ProfileDropdown } from '@/components/profile-dropdown'
@@ -26,7 +27,6 @@ import { useTopNavLinks } from '@/hooks/use-top-nav-links'
 import { defaultTopNavLinks } from '../config/top-nav.config'
 import type { TopNavLink } from '../types'
 import { Header } from './header'
-import { IskraLogo } from '@/components/iskra/iskra-logo'
 import { TopNav } from './top-nav'
 
 /**
@@ -113,7 +113,10 @@ export function AppHeader({
     <Header>
       <div className='@container/system-brand flex min-w-0 flex-1 items-center gap-1'>
         {/* Iskra API: the brand site is the home page (full page load, served by /web) */}
-        <a href='/' className='flex min-w-0 items-center rounded-md px-1.5 py-1 transition-opacity hover:opacity-85'>
+        <a
+          href='/'
+          className='flex min-w-0 items-center rounded-md px-1.5 py-1 transition-opacity hover:opacity-85'
+        >
           <IskraLogo />
         </a>
       </div>

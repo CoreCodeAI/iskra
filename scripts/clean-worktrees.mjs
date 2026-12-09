@@ -112,7 +112,7 @@ function repositoryContext(repoPath) {
   return { repo: repoPath, slug: originSlug(repoPath), main }
 }
 
-const REGENERABLE = /(^|\/)(node_modules|dist|build|out|target|coverage|\.next|\.turbo|\.cache|\.pnpm-store|__pycache__|\.pytest_cache|\.venv|venv|\.wrangler|\.vercel|\.svelte-kit|\.parcel-cache|\.gradle|\.terraform|\.husky\/_)(\/|$)|\.(pyc|log|tsbuildinfo)$|(^|\/)\.DS_Store$/
+const REGENERABLE = /(^|\/)(node_modules|dist|build|out|target|coverage|\.next|\.turbo|\.cache|\.pnpm-store|__pycache__|\.pytest_cache|\.venv|venv|\.wrangler|\.vercel|\.svelte-kit|\.parcel-cache|\.gradle|\.terraform|\.husky\/_)(\/|$)|\.(pyc|log|tsbuildinfo)$|(^|\/)(\.DS_Store|next-env\.d\.ts)$/
 const LOCAL_ONLY = /(^|\/)\.env[^/]*$|\.(local|pem|key|p12|pfx|crt|keystore|jks|sqlite3?|db)$|(^|\/)(secrets?|credentials?)(\.[^/]*)?$/i
 
 function within(path, dir) {

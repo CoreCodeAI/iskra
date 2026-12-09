@@ -21,7 +21,10 @@ import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 
 /** The spark mark + "ИСКРА·API" wordmark, identical to the marketing site's logo. */
-export function IskraLogo(props: { className?: string; showWordmark?: boolean }) {
+export function IskraLogo(props: {
+  className?: string
+  showWordmark?: boolean
+}) {
   const { i18n } = useTranslation()
   const word = i18n.language?.startsWith('ru') ? 'ИСКРА' : 'ISKRA'
   return (

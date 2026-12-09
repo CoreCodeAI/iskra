@@ -96,6 +96,11 @@ func InitOptionMap() {
 	common.OptionMap["USDExchangeRate"] = strconv.FormatFloat(operation_setting.USDExchangeRate, 'f', -1, 64)
 	common.OptionMap["MinTopUp"] = strconv.Itoa(operation_setting.MinTopUp)
 	common.OptionMap["StripeMinTopUp"] = strconv.Itoa(setting.StripeMinTopUp)
+	// Iskra: on-chain deposit addresses
+	common.OptionMap["ChainDepositEnabled"] = strconv.FormatBool(setting.ChainDepositEnabled)
+	common.OptionMap["ChainDepositAdminOnly"] = strconv.FormatBool(setting.ChainDepositAdminOnly)
+	common.OptionMap["ChainDepositApiUrl"] = setting.ChainDepositApiUrl
+	common.OptionMap["ChainDepositHmacSecret"] = setting.ChainDepositHmacSecret
 	common.OptionMap["StripeApiSecret"] = setting.StripeApiSecret
 	common.OptionMap["StripeWebhookSecret"] = setting.StripeWebhookSecret
 	common.OptionMap["StripePriceId"] = setting.StripePriceId
@@ -559,6 +564,14 @@ func updateOptionMap(key string, value string) (err error) {
 		setting.StripeUnitPrice, _ = strconv.ParseFloat(value, 64)
 	case "StripeMinTopUp":
 		setting.StripeMinTopUp, _ = strconv.Atoi(value)
+	case "ChainDepositEnabled":
+		setting.ChainDepositEnabled = value == "true"
+	case "ChainDepositAdminOnly":
+		setting.ChainDepositAdminOnly = value == "true"
+	case "ChainDepositApiUrl":
+		setting.ChainDepositApiUrl = value
+	case "ChainDepositHmacSecret":
+		setting.ChainDepositHmacSecret = value
 	case "StripePromotionCodesEnabled":
 		setting.StripePromotionCodesEnabled = value == "true"
 	case "CreemApiKey":

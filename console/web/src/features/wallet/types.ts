@@ -156,6 +156,8 @@ export interface TopupInfo {
   payment_compliance_confirmed?: boolean
   /** Current compliance terms version */
   payment_compliance_terms_version?: string
+  /** Iskra: whether the on-chain (USDT/USDC) deposit address is open to this user */
+  chain_deposit_available?: boolean
 }
 
 /**
@@ -287,3 +289,62 @@ export interface BillingHistoryResponse {
 export interface CompleteOrderRequest {
   trade_no: string
 }
+
+// ============================================================================
+// Iskra: on-chain deposit address (USDT/USDC)
+// ============================================================================
+
+/** One token a deposit address accepts on one network */
+export interface ChainDepositToken {
+  symbol: string
+  contract: string
+  decimals: number
+}
+
+/** A network a deposit address accepts, with its tokens */
+export interface ChainDepositNetwork {
+  network: string
+  name: string
+  chain_id: number
+  /** The network's own address, when it is not the user's EVM address (TRON) */
+  address?: string
+  tokens: ChainDepositToken[]
+}
+
+/** The caller's deposit address and what it accepts */
+export interface ChainDepositAddress {
+  user_id: number
+  address: string
+  networks: ChainDepositNetwork[]
+}
+
+export type ChainDepositAddressResponse = ApiResponse<ChainDepositAddress>
+
+/**
+ * How far a transfer has got: confirming at its block, crediting once
+ * confirmed, waiting while what is left to credit is under 1 USD, credited
+ */
+export type ChainDepositStage =
+  | 'confirming'
+  | 'crediting'
+  | 'waiting'
+  | 'credited'
+
+/** One incoming transfer the deposit service saw, newest first */
+export interface ChainDepositTransfer {
+  network: string
+  network_name: string
+  token: string
+  /** Coins sent, as a decimal */
+  amount: string
+  tx_hash: string
+  /** Unix seconds */
+  seen_at: number
+  stage: ChainDepositStage
+  /** What the credit added, in USD of balance, on the transfer it ended at */
+  credited_usd?: number
+}
+
+export type ChainDepositActivityResponse = ApiResponse<{
+  transfers: ChainDepositTransfer[]
+}>

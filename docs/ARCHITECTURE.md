@@ -17,6 +17,7 @@
 |---|---|---|
 | `/`、`/ru`、`/en`、`/zh`、`/_next/*`、`/llms*.txt`、`/robots.txt`、`/sitemap.xml`、图标和分享图 | web | 品牌官网、三语、SEO/GEO、实时价格表 |
 | 其余全部（`/sign-in`、`/dashboard`、`/keys`、`/wallet`、`/pricing`、`/api/*`、`/v1/*` …） | console | 注册登录、API 密钥、充值、用量、管理后台、OpenAI / Anthropic / Gemini 兼容接口 |
+| `/api/deposit/alchemy/*` | deposit（内网 `iskra-deposit:8080`） | Alchemy 的链上转账 webhook，只放行这一条路径 |
 | `api.iskraapi.com` | console | 同一后端，给已有集成和文档用 |
 | `console.iskraapi.com`、`www.iskraapi.com` | — | 301 跳到 `iskraapi.com` 的同一路径 |
 
@@ -55,9 +56,10 @@
 价格换算（`web/src/lib/newapi.ts`）：
 
 - 按 token 计费：`₽/1M 输入 = model_ratio × $2 × 分组倍率 × 汇率`，输出再乘 `completion_ratio`；
-- 按次计费的视频：`₽/秒 = model_price × 分组倍率 × 汇率 ÷ catalog 里的 videoSeconds`；
+- 视频（任务插件按请求的秒数计费，`model_price` 就是每秒价格）：`₽/秒 = model_price × 分组倍率 × 汇率`；
 - 使用计费插件/表达式的模型，以及 New API 不可达时：用 `web/src/config/catalog.ts` 里的备用价；
-- 「经济 / 优先」两档对应 New API 分组 `default` / `priority`，倍数取两组倍率之比。
+- 「经济 / 优先」两档对应 New API 分组 `default` / `priority`，倍数取两组倍率之比；New API 里没有 `priority` 分组时，官网不显示这个切换；
+- 「同行价」是 catalog 里手写的俄罗斯同行锚点价（同型号同规格、含税），不是实时的，每两周按锚点定价表核对并更新 `marketCheckedAt`。
 
 价格每 10 分钟后台刷新一次；构建时 New API 不可达也不影响构建。
 
@@ -73,8 +75,45 @@ scripts/console-build.sh                       # Cloud Build 构建镜像，写�
 → 抽查注册、密钥、对话、视频任务、官网价格表、控制台外观（登录页、侧栏、一个表格页）。
 先读上游的发布说明，尤其是数据库迁移和破坏性变更。
 
+## 用户分组与模型价格
+
+- 所有用户都在 New API 分组 `default`（新注册用户默认就是它，分组倍率 1）。每个渠道除了自己的分组外都要加上
+  `default`，用户才能用到它的模型。只给 Claude Code 用的上游（只在「仅限CC」分组里的渠道）不加。
+- 基础价格写在 `deploy/new-api/pricing.json`，用 `node scripts/newapi-apply-pricing.mjs` 写入 New API
+  （`--dry-run` 先看 ₽ 价格）。每个模型的价格整体替换，重复执行没有副作用；文件里没写的模型不动。
+  定价依据写在文件开头的 `$comment` 里：国产模型按《俄罗斯中转站锚点定价表》，海外模型按官方美元价 1 倍。
+
+## USDT / USDC 充值（链上充值地址）
+
+照搬 CoreCode 的方案：每个用户一个专属 EVM 充值地址（BSC 和 Arbitrum 上是同一个），转多少入账多少，
+每 1 USDT 或 USDC 记 1 美元余额（界面上按 82 ₽ 显示）。不足 1 美元的部分累计到 1 美元再入账。
+
+- **deposit 服务**（`deposit/`，抄自 corecode-deposit）：跑在单独的机器 `iskra-deposit`
+  （内网 `10.240.15.4`），只有它能读助记词。负责发地址、通过 Alchemy webhook 和每 30 分钟一次的对账
+  发现到账，并用第二个节点复核后才上报累计到账额；还负责把币归集到金库
+  `0xB1b68E8a03950Fb22205CC9Fcc7B08cE29253739`。金库地址写死在代码里，改它要重新发版。
+  机器、密钥、Gas 钱包和备份见 `deposit/README.md`，发版用 `deposit/deploy/deploy.sh`。
+- **console**：钱包页的「USDT / USDC 充值」卡片打开充值地址弹窗。后台每 15 秒读一次服务的累计到账，
+  按差额入账：写一条 `top_ups` 记录，支付方式 `chain_deposit`。改动清单见 `console/ISKRA-CHANGES.md`。
+  选项都在「系统设置 → 支付」里，也可以通过 `PUT /api/option/` 改：
+  - `ChainDepositApiUrl` = `http://10.240.15.4:8081`
+  - `ChainDepositHmacSecret` = Secret Manager 里 `iskra-deposit-app-hmac` 的值
+  - `ChainDepositEnabled`：总开关。关掉后不再发新地址，已发的地址照常入账。
+  - `ChainDepositAdminOnly`：只对管理员开放，用来上线前先实测一笔真实充值。
+  - 另外，支付合规条款要先确认，否则这个入口不显示。
+- **通知**：每笔到账和服务告警（Gas 不足、归集失败、两个节点数据不一致等）都发到 root 用户的通知渠道
+  （个人设置 → 通知；默认是邮件），同时写进系统日志。
+- **Gas 钱包** `0xF9E499d5A028e5a91b9fA92028E6Aa903ef419Ed` 用来付归集的手续费：BSC 上要放 BNB，
+  Arbitrum 上要放 ETH。余额不够时只是暂停归集，入账不受影响，同时会告警。
+- **TRON（USDT-TRC20）**：每个用户另有一个 TRON 地址（同一助记词，路径 `m/44'/195'/0'/0/<用户 id>`），
+  只收 USDT。**只入账、不归集**：币一直留在用户的 TRON 地址上，要转进金库得用助记词推出的私钥手动转
+  （TRON 金库地址需另定，EVM 金库地址在 TRON 上不能用）。TRON 没有 Alchemy webhook，靠轮询：用户打开
+  充值弹窗后 30 分钟内每 15 秒读一次，所有地址每 2 小时对账一次。每次读 TronGrid 和 PublicNode
+  两个节点的已固化（不可逆）余额，取较小值入账。由 `deposit/deploy/deposit.env` 里的
+  `DEPOSIT_TRON_NODES` 打开，去掉这一行就关掉 TRON。
+
 ## 新增一个模型到官网价格表
 
-1. 在 New API 后台配置好渠道、模型名和价格；
+1. 在 New API 后台配置好渠道（分组带上 `default`）和模型名，在 `deploy/new-api/pricing.json` 里加上价格并执行上面的脚本；
 2. 在 `web/src/config/catalog.ts` 加一行，`id` 与 New API 里的模型名完全一致；
 3. 部署 web，10 分钟内价格自动同步。

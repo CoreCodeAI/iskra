@@ -16,7 +16,15 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
+import {
+  lazy,
+  Suspense,
+  useState,
+  useEffect,
+  useCallback,
+  useMemo,
+  useRef,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { SectionPageLayout } from '@/components/layout'
@@ -25,6 +33,7 @@ import { useSystemConfig } from '@/hooks/use-system-config'
 import { getSelf } from '@/lib/api'
 
 import { AffiliateRewardsCard } from './components/affiliate-rewards-card'
+import { ChainDepositCard } from './components/chain-deposit-card'
 import { BillingHistoryDialog } from './components/dialogs/billing-history-dialog'
 import { CreemConfirmDialog } from './components/dialogs/creem-confirm-dialog'
 import { PaymentConfirmDialog } from './components/dialogs/payment-confirm-dialog'
@@ -55,6 +64,13 @@ import type {
   WaffoPayMethod,
 } from './types'
 
+// Iskra: the USDT / USDC deposit dialog, loaded when first opened.
+const ChainDepositDialog = lazy(() =>
+  import('./components/dialogs/chain-deposit-dialog').then((module) => ({
+    default: module.ChainDepositDialog,
+  }))
+)
+
 interface WalletProps {
   initialShowHistory?: boolean
 }
@@ -74,6 +90,7 @@ export function Wallet(props: WalletProps) {
   const [confirmDialogOpen, setConfirmDialogOpen] = useState(false)
   const [transferDialogOpen, setTransferDialogOpen] = useState(false)
   const [billingDialogOpen, setBillingDialogOpen] = useState(false)
+  const [chainDepositOpen, setChainDepositOpen] = useState(false)
   const [redemptionCode, setRedemptionCode] = useState('')
   const [creemDialogOpen, setCreemDialogOpen] = useState(false)
   const [selectedCreemProduct, setSelectedCreemProduct] =
@@ -297,7 +314,13 @@ export function Wallet(props: WalletProps) {
                   : 'grid gap-4'
               }
             >
-              <div id='wallet-add-funds' className='scroll-mt-4'>
+              <div
+                id='wallet-add-funds'
+                className='flex scroll-mt-4 flex-col gap-4'
+              >
+                {topupInfo?.chain_deposit_available && (
+                  <ChainDepositCard onOpen={() => setChainDepositOpen(true)} />
+                )}
                 <RechargeFormCard
                   topupInfo={topupInfo}
                   presetAmounts={presetAmounts}
@@ -377,6 +400,16 @@ export function Wallet(props: WalletProps) {
         open={billingDialogOpen}
         onOpenChange={setBillingDialogOpen}
       />
+
+      {chainDepositOpen && (
+        <Suspense fallback={null}>
+          <ChainDepositDialog
+            open={chainDepositOpen}
+            onOpenChange={setChainDepositOpen}
+            onCredited={fetchUser}
+          />
+        </Suspense>
+      )}
 
       <CreemConfirmDialog
         open={creemDialogOpen}

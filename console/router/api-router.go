@@ -124,6 +124,10 @@ func SetApiRouter(router *gin.Engine) {
 				selfRoute.POST("/topup", middleware.CriticalRateLimit(), controller.TopUp)
 				selfRoute.POST("/pay", middleware.CriticalRateLimit(), controller.RequestEpay)
 				selfRoute.POST("/amount", controller.RequestAmount)
+				// Iskra: USDT/USDC through the user's own deposit address
+				selfRoute.POST("/chain-deposit/address", middleware.CriticalRateLimit(), controller.RequestChainDepositAddress)
+				selfRoute.POST("/chain-deposit/check", middleware.CriticalRateLimit(), controller.RequestChainDepositCheck)
+				selfRoute.GET("/chain-deposit/activity", middleware.UserPollRateLimit("chain-deposit-activity", 60, 60), controller.RequestChainDepositActivity)
 				selfRoute.POST("/stripe/pay", middleware.CriticalRateLimit(), controller.RequestStripePay)
 				selfRoute.POST("/stripe/amount", controller.RequestStripeAmount)
 				selfRoute.POST("/creem/pay", middleware.CriticalRateLimit(), controller.RequestCreemPay)

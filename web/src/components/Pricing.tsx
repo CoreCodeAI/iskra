@@ -10,14 +10,16 @@ import { formatNumber } from "@/i18n/text";
 import type { Locale } from "@/i18n/config";
 import type { PriceTable } from "@/lib/newapi";
 import { consoleLinks } from "@/config/site";
+import { marketCheckedAt } from "@/config/catalog";
 
 gsap.registerPlugin(ScrollTrigger);
 
 
 function fmt(locale: Locale, n: number) {
-  return n < 10
-    ? formatNumber(locale, n, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
-    : formatNumber(locale, Math.round(n), { maximumFractionDigits: 0 });
+  if (n < 10) return formatNumber(locale, n, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  // 12.5 ₽ stays 12.5 instead of rounding up to 13; whole prices (16.000004 from ratios) show as 16.
+  if (n < 100) return formatNumber(locale, Math.round(n * 10) / 10, { maximumFractionDigits: 1 });
+  return formatNumber(locale, Math.round(n), { maximumFractionDigits: 0 });
 }
 
 function Num({ value, locale }: { value: number; locale: Locale }) {
@@ -71,7 +73,8 @@ export default function Pricing({ table }: { table: PriceTable }) {
   const [kind, setKind] = useState<"llm" | "video">("llm");
   const [tier, setTier] = useState<"eco" | "prio">("eco");
   const rows = kind === "llm" ? table.llm : table.video;
-  const mult = tier === "prio" ? table.priorityMultiplier : 1;
+  const hasPriority = table.priorityMultiplier !== null;
+  const mult = tier === "prio" && hasPriority ? (table.priorityMultiplier ?? 1) : 1;
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -128,14 +131,16 @@ export default function Pricing({ table }: { table: PriceTable }) {
                 { v: "video", l: t.kindVideo },
               ]}
             />
-            <Seg
-              value={tier}
-              onChange={setTier}
-              options={[
-                { v: "eco", l: t.tierEco },
-                { v: "prio", l: t.tierPrio },
-              ]}
-            />
+            {hasPriority && (
+              <Seg
+                value={tier}
+                onChange={setTier}
+                options={[
+                  { v: "eco", l: t.tierEco },
+                  { v: "prio", l: t.tierPrio },
+                ]}
+              />
+            )}
           </div>
 
           <div className="overflow-x-auto">
@@ -157,7 +162,10 @@ export default function Pricing({ table }: { table: PriceTable }) {
               </thead>
               <tbody>
                 {rows.map((r) => {
-                  const saving = Math.round((1 - (r.ours[r.ours.length - 1] * mult) / r.market[r.market.length - 1]) * 100);
+                  const market = r.market?.prices;
+                  const saving = market
+                    ? Math.round((1 - (r.ours[r.ours.length - 1] * mult) / market[market.length - 1]) * 100)
+                    : null;
                   return (
                     <tr key={r.id} className="price-row group border-b border-line/60 transition-colors hover:bg-white/[0.02]">
                       <td className="py-5 pr-4">
@@ -170,17 +178,28 @@ export default function Pricing({ table }: { table: PriceTable }) {
                           <span className="ml-1 text-[14px] text-muted">₽</span>
                         </td>
                       ))}
-                      <td className="py-5 pr-4 font-mono text-[13px] text-dim line-through decoration-ember/60">
-                        {r.market.map((m) => fmt(locale, m)).join(" / ")} ₽
+                      <td className="py-5 pr-4 font-mono text-[13px] text-dim">
+                        {r.market && market ? (
+                          <>
+                            <div className="line-through decoration-ember/60">
+                              {market.map((m) => fmt(locale, m)).join(" / ")} ₽
+                            </div>
+                            <div className="text-[11px]">{r.market.source}</div>
+                          </>
+                        ) : (
+                          "—"
+                        )}
                       </td>
                       <td className="py-5 text-right">
-                        <span
-                          className={`inline-block rounded-full px-3 py-1 font-mono text-[12px] ${
-                            saving > 0 ? "bg-spark/15 text-spark-2" : "bg-white/5 text-muted"
-                          }`}
-                        >
-                          {saving > 0 ? `−${saving}%` : t.atMarket}
-                        </span>
+                        {saving !== null && (
+                          <span
+                            className={`inline-block rounded-full px-3 py-1 font-mono text-[12px] ${
+                              saving > 0 ? "bg-spark/15 text-spark-2" : "bg-white/5 text-muted"
+                            }`}
+                          >
+                            {saving > 0 ? `−${saving}%` : t.atMarket}
+                          </span>
+                        )}
                       </td>
                     </tr>
                   );
@@ -189,7 +208,7 @@ export default function Pricing({ table }: { table: PriceTable }) {
             </table>
           </div>
           <p className="mt-5 font-mono text-[11px] text-dim">
-            {t.footnote}
+            {t.footnote.replace("{date}", marketCheckedAt)}
           </p>
         </div>
 

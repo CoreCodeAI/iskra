@@ -39,6 +39,8 @@ import type {
   WaffoPaymentResponse,
   WaffoPancakePaymentRequest,
   WaffoPancakePaymentResponse,
+  ChainDepositActivityResponse,
+  ChainDepositAddressResponse,
 } from './types'
 
 // ============================================================================
@@ -244,5 +246,39 @@ export async function completeOrder(
   request: CompleteOrderRequest
 ): Promise<ApiResponse> {
   const res = await api.post('/api/user/topup/complete', request)
+  return res.data
+}
+
+// ============================================================================
+// Iskra: on-chain deposit address (USDT/USDC)
+// ============================================================================
+
+/**
+ * Get, creating it on the first call, the caller's on-chain deposit address
+ */
+export async function getChainDepositAddress(): Promise<ChainDepositAddressResponse> {
+  const res = await api.post('/api/user/chain-deposit/address', undefined, {
+    skipBusinessError: true,
+  } as Record<string, unknown>)
+  return res.data
+}
+
+/**
+ * The caller's transfers of the last day and how far each has got
+ */
+export async function getChainDepositActivity(): Promise<ChainDepositActivityResponse> {
+  const res = await api.get('/api/user/chain-deposit/activity', {
+    skipBusinessError: true,
+  } as Record<string, unknown>)
+  return res.data
+}
+
+/**
+ * Ask the deposit service to read the caller's address now ("I've sent it")
+ */
+export async function checkChainDeposit(): Promise<ApiResponse> {
+  const res = await api.post('/api/user/chain-deposit/check', undefined, {
+    skipBusinessError: true,
+  } as Record<string, unknown>)
   return res.data
 }

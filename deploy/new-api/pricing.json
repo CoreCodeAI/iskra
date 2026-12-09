@@ -1,0 +1,65 @@
+{
+  "$comment": [
+    "Base model prices for New API, managed as code. Applied with scripts/newapi-apply-pricing.mjs (PATCH /api/option/model_pricing; every model's pricing is replaced as a whole, so re-running is idempotent).",
+    "Units are New API's: ModelRatio 1 = $2 per 1M input tokens, CompletionRatio/CacheRatio are multiples of the input price, ModelPrice is USD (video: per second, '-fixed': per request), billing_expr coefficients are USD per 1M tokens. Users see ₽ at general_setting.custom_currency_exchange_rate (RUB_PER_USD = 82), so ₽ = USD × 82.",
+    "Chinese models: list prices from 俄罗斯中转站锚点定价表 (2026-12-08), anchored below ProxyAPI/AITunnel. Models not in that table are scaled from their sibling by the upstream price ratio.",
+    "Western models (Claude, GPT, Gemini, Grok, gpt-image): the official USD list price, 1×, as published by the upstream (usdj.zzshu.cc), including its long-context tiers and cache prices.",
+    "Video: ₽ per second from the anchor table; 480p/Wan 480p at about half the 720p price; seedance-2.5-720p-fixed = one 5–30 s 720p video for the price of 10 s.",
+    "Prices apply to group 'default' (GroupRatio 1). Review the anchor table every two weeks."
+  ],
+  "models": {
+    "deepseek-v4.1-flash": { "ModelRatio": 0.097561, "CompletionRatio": 4, "CacheRatio": 0.02 },
+    "deepseek-flash": { "ModelRatio": 0.097561, "CompletionRatio": 4, "CacheRatio": 0.02 },
+    "deepseek-v4-pro": { "ModelRatio": 0.439024, "CompletionRatio": 3, "CacheRatio": 0.033333 },
+
+    "glm-5.3": { "ModelRatio": 0.762195, "CompletionRatio": 3.52, "CacheRatio": 0.25 },
+    "glm-5.3-prime": { "ModelRatio": 1.52439, "CompletionRatio": 3.52, "CacheRatio": 0.25 },
+    "glm-5.3-flashx": { "ModelRatio": 0.189024, "CompletionRatio": 3.5, "CacheRatio": 0.285 },
+    "glm-5.3-flash": { "ModelRatio": 0.07622, "CompletionRatio": 3.52, "CacheRatio": 0.29 },
+
+    "MiniMax-M4": { "ModelRatio": 0.47561, "CompletionRatio": 3.974359, "CacheRatio": 0.06 },
+    "MiniMax-M3": { "ModelRatio": 0.20122, "CompletionRatio": 4, "CacheRatio": 0.2 },
+    "MiniMax-M3.1-Flash": { "ModelRatio": 0.097561, "CompletionRatio": 4, "CacheRatio": 0.1 },
+
+    "seedance-2.5-720p": { "ModelPrice": 0.292683 },
+    "seedance-2.5-480p": { "ModelPrice": 0.146341 },
+    "seedance-2.5-720p-fixed": { "ModelPrice": 2.926829 },
+    "wan-3.0-720p": { "ModelPrice": 0.115854 },
+    "wan-3.0-480p": { "ModelPrice": 0.060976 },
+
+    "claude-opus-5-5": { "billing_setting.billing_mode": "tiered_expr", "billing_setting.billing_expr": "tier(\"standard\", p * 4 + cr * 0.2 + cc * 5 + cc1h * 8 + c * 20)" },
+    "claude-opus-5": { "billing_setting.billing_mode": "tiered_expr", "billing_setting.billing_expr": "tier(\"standard\", p * 5 + cr * 0.5 + cc * 6.25 + cc1h * 10 + c * 25)" },
+    "claude-opus-4-8": { "billing_setting.billing_mode": "tiered_expr", "billing_setting.billing_expr": "tier(\"standard\", p * 5 + cr * 0.5 + cc * 6.25 + cc1h * 10 + c * 25)" },
+    "claude-opus-4-7": { "billing_setting.billing_mode": "tiered_expr", "billing_setting.billing_expr": "tier(\"standard\", p * 5 + cr * 0.5 + cc * 6.25 + cc1h * 10 + c * 25)" },
+    "claude-opus-4-6": { "billing_setting.billing_mode": "tiered_expr", "billing_setting.billing_expr": "tier(\"standard\", p * 5 + cr * 0.5 + cc * 6.25 + cc1h * 10 + c * 25)" },
+    "claude-sonnet-5-5": { "billing_setting.billing_mode": "tiered_expr", "billing_setting.billing_expr": "tier(\"standard\", p * 2 + cr * 0.1 + cc * 2.5 + cc1h * 4 + c * 10)" },
+    "claude-sonnet-5": { "billing_setting.billing_mode": "tiered_expr", "billing_setting.billing_expr": "tier(\"standard\", p * 2 + cr * 0.2 + cc * 2.5 + cc1h * 4 + c * 10)" },
+    "claude-sonnet-4-6": { "billing_setting.billing_mode": "tiered_expr", "billing_setting.billing_expr": "tier(\"standard\", p * 3 + cr * 0.3 + cc * 3.75 + cc1h * 6 + c * 15)" },
+    "claude-haiku-5-5": { "billing_setting.billing_mode": "tiered_expr", "billing_setting.billing_expr": "len <= 100000 ? tier(\"0_100k\", p * 0.1 + cr * 0.01 + cc * 0.125 + cc1h * 0.2 + c * 0.5) : tier(\"100k_plus\", p * 0.5 + cr * 0.05 + cc * 0.625 + cc1h * 1 + c * 2.5)" },
+    "claude-haiku-4-5": { "billing_setting.billing_mode": "tiered_expr", "billing_setting.billing_expr": "tier(\"standard\", p * 1 + cr * 0.1 + cc * 1.25 + cc1h * 2 + c * 5)" },
+
+    "gpt-6.2-astra": { "billing_setting.billing_mode": "tiered_expr", "billing_setting.billing_expr": "len <= 272000 ? tier(\"0_272k\", p * 8 + cr * 0.4 + cc * 10 + cc12h * 20 + c * 40) : tier(\"272k_plus\", p * 16 + cr * 0.8 + cc * 20 + cc12h * 40 + c * 60)" },
+    "gpt-6.2-sol": { "billing_setting.billing_mode": "tiered_expr", "billing_setting.billing_expr": "len <= 272000 ? tier(\"0_272k\", p * 2 + cr * 0.1 + cc * 2.5 + cc12h * 5 + c * 10) : tier(\"272k_plus\", p * 4 + cr * 0.2 + cc * 5 + cc12h * 10 + c * 15)" },
+    "gpt-6.1-sol": { "billing_setting.billing_mode": "tiered_expr", "billing_setting.billing_expr": "len <= 272000 ? tier(\"0_272k\", p * 2 + cr * 0.1 + cc * 2.5 + cc12h * 5 + c * 10) : tier(\"272k_plus\", p * 4 + cr * 0.2 + cc * 5 + cc12h * 10 + c * 15)" },
+    "gpt-6.1-terra": { "billing_setting.billing_mode": "tiered_expr", "billing_setting.billing_expr": "len <= 272000 ? tier(\"0_272k\", p * 1 + cr * 0.05 + cc * 1.25 + cc12h * 2.5 + c * 5) : tier(\"272k_plus\", p * 2 + cr * 0.1 + cc * 2.5 + cc12h * 5 + c * 7.5)" },
+    "gpt-6-astra": { "billing_setting.billing_mode": "tiered_expr", "billing_setting.billing_expr": "len <= 272000 ? tier(\"standard\", p * 10 + c * 50 + cr * 1 + cc * 12.5 + cc12h * 25) : tier(\"long_context\", p * 20 + c * 75 + cr * 2 + cc * 25 + cc12h * 50)" },
+    "gpt-6-sol": { "billing_setting.billing_mode": "tiered_expr", "billing_setting.billing_expr": "len <= 272000 ? tier(\"0_272k\", p * 2 + cr * 0.2 + cc * 2.5 + c * 10) : tier(\"272k_plus\", p * 4 + cr * 0.4 + cc * 5 + c * 15)" },
+    "gpt-5.6-sol": { "billing_setting.billing_mode": "tiered_expr", "billing_setting.billing_expr": "len <= 272000 ? tier(\"0_272k\", p * 4 + cr * 0.4 + cc * 5 + c * 20) : tier(\"272k_plus\", p * 8 + cr * 0.8 + cc * 10 + c * 30)" },
+    "codex-auto-review": { "billing_setting.billing_mode": "tiered_expr", "billing_setting.billing_expr": "tier(\"standard\", p * 5 + cr * 0.5 + c * 30)" },
+
+    "gemini-4-neon": { "billing_setting.billing_mode": "tiered_expr", "billing_setting.billing_expr": "tier(\"standard\", p * 3 + cr * 0.15 + ai * 3 + c * 15)" },
+    "gemini-4-carbon": { "billing_setting.billing_mode": "tiered_expr", "billing_setting.billing_expr": "tier(\"standard\", p * 4 + cr * 0.2 + ai * 2 + c * 20)" },
+    "gemini-4-hydrogen": { "billing_setting.billing_mode": "tiered_expr", "billing_setting.billing_expr": "tier(\"standard\", p * 1.5 + cr * 0.075 + ai * 1.5 + c * 7.5)" },
+    "gemini-3.8-flash": { "billing_setting.billing_mode": "tiered_expr", "billing_setting.billing_expr": "tier(\"standard\", p * 0.75 + cr * 0.075 + ai * 0.75 + c * 3.75 + cc * 0.5)" },
+
+    "grok-4.7": { "billing_setting.billing_mode": "tiered_expr", "billing_setting.billing_expr": "tier(\"standard\", p * 2 + cr * 0.5 + c * 6)" },
+    "grok-4.6": { "billing_setting.billing_mode": "tiered_expr", "billing_setting.billing_expr": "len <= 200000 ? tier(\"0_200k\", p * 2 + cr * 0.5 + c * 6) : tier(\"200k_plus\", p * 4 + cr * 1 + c * 12)" },
+    "grok-4.5": { "billing_setting.billing_mode": "tiered_expr", "billing_setting.billing_expr": "len <= 200000 ? tier(\"0_200k\", p * 2 + cr * 0.3 + c * 6) : tier(\"200k_plus\", p * 4 + cr * 0.6 + c * 12)" },
+
+    "gpt-image-2": { "billing_setting.billing_mode": "tiered_expr", "billing_setting.billing_expr": "tier(\"standard\", p * 5 + cr * 1.25 + img * 8 + img_cr * 2 + c * 30)" },
+    "gpt-image-2.5-flare": { "billing_setting.billing_mode": "tiered_expr", "billing_setting.billing_expr": "tier(\"standard\", p * 5 + cr * 1.25 + img * 8 + img_cr * 2 + c * 30)" },
+    "gpt-image-2.5-sunburst": { "billing_setting.billing_mode": "tiered_expr", "billing_setting.billing_expr": "tier(\"standard\", p * 5 + cr * 1.25 + img * 8 + img_cr * 2 + c * 30)" },
+    "gpt-image-2.6-flare": { "billing_setting.billing_mode": "tiered_expr", "billing_setting.billing_expr": "tier(\"standard\", p * 5 + cr * 1.25 + img * 8 + img_cr * 2 + c * 30)" },
+    "gpt-image-2.6-sunburst": { "billing_setting.billing_mode": "tiered_expr", "billing_setting.billing_expr": "tier(\"standard\", p * 5 + cr * 1.25 + img * 8 + img_cr * 2 + c * 30)" }
+  }
+}

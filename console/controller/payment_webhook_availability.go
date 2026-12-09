@@ -3,6 +3,7 @@ package controller
 import (
 	"strings"
 
+	"github.com/QuantumNous/new-api/common"
 	"github.com/QuantumNous/new-api/setting"
 	"github.com/QuantumNous/new-api/setting/operation_setting"
 )
@@ -112,4 +113,20 @@ func isEpayWebhookConfigured() bool {
 
 func isEpayWebhookEnabled() bool {
 	return isEpayTopUpEnabled()
+}
+
+// isChainDepositConfigured reports whether the deposit service can be called.
+// Crediting runs whenever it is, even with the method switched off, because
+// addresses already issued keep receiving.
+func isChainDepositConfigured() bool {
+	return strings.TrimSpace(setting.ChainDepositApiUrl) != "" && strings.TrimSpace(setting.ChainDepositHmacSecret) != ""
+}
+
+// canUseChainDeposit reports whether a user with this role may see and use
+// the on-chain deposit method.
+func canUseChainDeposit(role int) bool {
+	if !setting.ChainDepositEnabled || !isChainDepositConfigured() || !isPaymentComplianceConfirmed() {
+		return false
+	}
+	return !setting.ChainDepositAdminOnly || role >= common.RoleAdminUser
 }

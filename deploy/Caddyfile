@@ -32,6 +32,17 @@ www.{$SITE_DOMAIN}, console.{$SITE_DOMAIN} {
 	import security_headers
 	encode zstd gzip
 
+	# Alchemy's address-activity webhooks for the deposit service (deposit/), whose machine
+	# accepts no connection from the internet. Only this path reaches it, and only its webhook
+	# port; each delivery is checked there against the webhook's signing key.
+	handle /api/deposit/alchemy/* {
+		request_body {
+			max_size 1MB
+		}
+		uri strip_prefix /api/deposit
+		reverse_proxy 10.240.15.4:8080
+	}
+
 	@brand path / /ru /ru/* /en /en/* /zh /zh/* /_next/* /llms.txt /llms-full.txt /robots.txt /sitemap.xml /favicon.ico /icon.svg /apple-icon.png /og/*
 	handle @brand {
 		reverse_proxy web:3000

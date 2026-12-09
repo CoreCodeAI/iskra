@@ -52,13 +52,14 @@ const (
 // one dollar, with the decimals their contracts use. A total for any other
 // network, token or decimals is refused rather than priced: a service that
 // misreads a token, or runs on a testnet, cannot mint balance. USDC.e is
-// credited but never listed.
+// credited but never listed. TRON's USDT is Tether's TRC-20 USDT.
 var chainDepositDecimals = map[string]int{
 	"bsc/USDT":        18,
 	"bsc/USDC":        18,
 	"arbitrum/USDT0":  6,
 	"arbitrum/USDC":   6,
 	"arbitrum/USDC.e": 6,
+	"tron/USDT":       6,
 }
 
 // chainDepositKnownToken reports whether the app credits this network's token
@@ -151,9 +152,12 @@ type chainDepositToken struct {
 }
 
 type chainDepositNetwork struct {
-	Network string              `json:"network"`
-	Name    string              `json:"name"`
-	ChainID int64               `json:"chain_id"`
+	Network string `json:"network"`
+	Name    string `json:"name"`
+	ChainID int64  `json:"chain_id"`
+	// Address is set on a network whose address is not the user's EVM
+	// address: TRON.
+	Address string              `json:"address,omitempty"`
 	Tokens  []chainDepositToken `json:"tokens"`
 }
 

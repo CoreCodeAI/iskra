@@ -19,6 +19,7 @@ import (
 
 	"github.com/CoreCodeAI/iskra/deposit/internal/alchemy"
 	"github.com/CoreCodeAI/iskra/deposit/internal/store"
+	"github.com/CoreCodeAI/iskra/deposit/internal/tron"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/common/hexutil"
 )
@@ -117,9 +118,12 @@ type tokenJSON struct {
 }
 
 type networkJSON struct {
-	Network string      `json:"network"`
-	Name    string      `json:"name"`
-	ChainID uint64      `json:"chain_id"`
+	Network string `json:"network"`
+	Name    string `json:"name"`
+	ChainID uint64 `json:"chain_id"`
+	// Address is set on a network whose deposit address is not the user's
+	// EVM address: TRON.
+	Address string      `json:"address,omitempty"`
 	Tokens  []tokenJSON `json:"tokens"`
 }
 
@@ -136,7 +140,21 @@ type totalJSON struct {
 	Time      int64  `json:"time"`
 }
 
-func (s *Service) totalJSON(t store.Total) (totalJSON, bool) {
+func (s *Service) totalJSON(ctx context.Context, t store.Total) (totalJSON, bool) {
+	if t.Network == tron.Network {
+		if s.Tron == nil || t.Token != tron.USDT.Symbol {
+			return totalJSON{}, false
+		}
+		addr, err := s.Store.TronAddressOf(ctx, t.UserID)
+		if err != nil || addr == "" {
+			return totalJSON{}, false
+		}
+		return totalJSON{
+			UserID: t.UserID, Address: addr, Network: t.Network, Token: t.Token,
+			Contract: tron.USDT.Contract, Decimals: tron.USDT.Decimals, Received: t.Received.String(),
+			Block: t.Block, BlockHash: t.BlockHash, Time: t.Time,
+		}, true
+	}
 	n := s.net(t.Network)
 	if n == nil {
 		return totalJSON{}, false
@@ -193,6 +211,15 @@ func (s *Service) handleAddress(w http.ResponseWriter, r *http.Request) {
 		}
 		nets = append(nets, nj)
 	}
+	if s.Tron != nil {
+		// A TRON address that cannot be issued leaves the EVM ones usable.
+		if ta, err := s.issueTron(r.Context(), user); err != nil {
+			s.Log.Error("issuing a TRON address failed", "user", user, "err", err)
+		} else {
+			nets = append(nets, networkJSON{Network: tron.Network, Name: tron.Display, ChainID: tron.ChainID, Address: ta,
+				Tokens: []tokenJSON{{tron.USDT.Symbol, tron.USDT.Contract, tron.USDT.Decimals}}})
+		}
+	}
 	writeJSON(w, http.StatusOK, map[string]any{"user_id": user, "address": addr.Hex(), "networks": nets})
 }
 
@@ -227,6 +254,14 @@ func (s *Service) handleCheck(w http.ResponseWriter, r *http.Request) {
 			s.Log.Warn("check read failed", "network", n.N.Name, "user", user, "err", err)
 		}
 	}
+	if s.Tron != nil {
+		if ta, err := s.Store.TronAddressOf(ctx, user); err == nil && ta != "" {
+			s.markTronHot(user)
+			if err := s.readTron(ctx, []store.Address{{UserID: user, Address: ta}}); err != nil {
+				s.Log.Warn("check read failed", "network", tron.Network, "user", user, "err", err)
+			}
+		}
+	}
 	totals, err := s.Store.TotalsOf(r.Context(), user)
 	if err != nil {
 		errorJSON(w, http.StatusInternalServerError, "reading totals failed")
@@ -234,7 +269,7 @@ func (s *Service) handleCheck(w http.ResponseWriter, r *http.Request) {
 	}
 	out := []totalJSON{}
 	for _, t := range totals {
-		if tj, ok := s.totalJSON(t); ok {
+		if tj, ok := s.totalJSON(r.Context(), t); ok {
 			out = append(out, tj)
 		}
 	}
@@ -265,6 +300,10 @@ func (s *Service) handleActivity(w http.ResponseWriter, r *http.Request) {
 		errorJSON(w, http.StatusBadRequest, err.Error())
 		return
 	}
+	// An open dialog polls here: keep its TRON address read often.
+	if s.Tron != nil {
+		s.markTronHot(user)
+	}
 	transfers, err := s.Store.TransfersOf(r.Context(), user, s.now().Add(-activityWindow), 10)
 	if err != nil {
 		s.Log.Error("reading transfers failed", "user", user, "err", err)
@@ -293,7 +332,7 @@ func (s *Service) handleActivity(w http.ResponseWriter, r *http.Request) {
 	}
 	outTotals := []totalJSON{}
 	for _, t := range totals {
-		if tj, ok := s.totalJSON(t); ok {
+		if tj, ok := s.totalJSON(r.Context(), t); ok {
 			outTotals = append(outTotals, tj)
 		}
 	}
@@ -338,7 +377,7 @@ func (s *Service) handleFeed(w http.ResponseWriter, r *http.Request) {
 		next = it.Seq
 		switch {
 		case it.Total != nil:
-			tj, ok := s.totalJSON(*it.Total)
+			tj, ok := s.totalJSON(r.Context(), *it.Total)
 			if !ok {
 				continue
 			}

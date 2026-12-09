@@ -298,3 +298,6 @@ func (r *rig) alerts() []string {
 }
 
 func tokens(n int64) *big.Int { return new(big.Int).Mul(big.NewInt(n), big.NewInt(1e18)) }
+
+// TronAccount is a key apart from the EVM one, as the real derivation path is.
+func (k keys) TronAccount(i uint32) (common.Address, error) { return k.Address(i + 1_000_000) }

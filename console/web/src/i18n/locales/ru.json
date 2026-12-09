@@ -2982,7 +2982,7 @@
     "footer.columns.related.links.oneApi": "Один API",
     "footer.columns.related.title": "Связанные проекты",
     "footer.defaultCopyright": "Все права защищены.",
-    "footer.new\u0061pi.projectAttributionSuffix": "Все права защищены. Разработано участниками проекта.",
+    "footer.newapi.projectAttributionSuffix": "Все права защищены. Разработано участниками проекта.",
     "For a stronger password": "Чтобы сделать пароль надёжнее",
     "For advanced custom channels this applies only to /v1/responses routes without protocol conversion.": "Для расширенных пользовательских каналов это действует только для маршрутов /v1/responses без преобразования протокола.",
     "For channels added after May 10, 2025, no need to remove \".\" from model names during deployment": "Для каналов, добавленных после 10 мая 2025 г., не нужно удалять \".\" из имён моделей при развёртывании",
@@ -7844,7 +7844,10 @@
     "Send only on BNB Smart Chain (BEP-20) or Arbitrum One. Other networks, TRON (TRC-20) included, are not supported.": "Отправляйте только в сети BNB Smart Chain (BEP-20) или Arbitrum One. Другие сети, включая TRON (TRC-20), не поддерживаются.",
     "Show my deposit address": "Показать мой адрес для пополнения",
     "Top up with USDT / USDC": "Пополнение в USDT / USDC",
-    "Your own deposit address on BNB Smart Chain and Arbitrum. Send any amount; it is credited automatically, 1 USD of balance per coin.": "Ваш личный адрес в BNB Smart Chain и Arbitrum. Отправьте любую сумму — она зачислится автоматически, 1 USD баланса за монету.",
+    "Your own deposit addresses on BNB Smart Chain, Arbitrum and TRON. Send any amount; it is credited automatically, 1 USD of balance per coin.": "Ваши личные адреса для пополнения в BNB Smart Chain, Arbitrum и TRON. Отправьте любую сумму — она зачислится автоматически, 1 USD баланса за монету.",
+    "Send only USDT on TRON (TRC-20) to this address. Other networks and tokens are not supported.": "Отправляйте на этот адрес только USDT в сети TRON (TRC-20). Другие сети и токены не поддерживаются.",
+    "Send only on BNB Smart Chain (BEP-20) or Arbitrum One to this address. For TRON (TRC-20), use the TRON address.": "Отправляйте на этот адрес только через BNB Smart Chain (BEP-20) или Arbitrum One. Для TRON (TRC-20) используйте адрес TRON.",
+    "TRON transfers do not appear in this window. They are usually credited within two minutes of reaching the chain. If not, press the button below.": "Переводы TRON не отображаются в этом окне. Обычно они зачисляются в течение двух минут после поступления в сеть. Если нет, нажмите кнопку ниже.",
     "Your transfer appears at the top of this window within seconds of reaching the chain and is usually credited within a minute. If it does not appear, press the button below.": "Перевод появится вверху этого окна через несколько секунд после попадания в блокчейн и обычно зачисляется в течение минуты. Если он не появился, нажмите кнопку ниже."
   }
 }

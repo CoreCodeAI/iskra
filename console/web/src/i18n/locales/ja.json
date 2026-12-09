@@ -2982,7 +2982,7 @@
     "footer.columns.related.links.oneApi": "1つのAPI",
     "footer.columns.related.title": "関連プロジェクト",
     "footer.defaultCopyright": "すべての権利を留保します。",
-    "footer.new\u0061pi.projectAttributionSuffix": "すべての権利を留保します。プロジェクトコントリビューターにより設計・開発されています。",
+    "footer.newapi.projectAttributionSuffix": "すべての権利を留保します。プロジェクトコントリビューターにより設計・開発されています。",
     "For a stronger password": "より強いパスワードにするには",
     "For advanced custom channels this applies only to /v1/responses routes without protocol conversion.": "高度なカスタムチャネルでは、プロトコル変換を行わない /v1/responses ルートにのみ適用されます。",
     "For channels added after May 10, 2025, no need to remove \".\" from model names during deployment": "2025 年 5 月 10 日以降に追加されたチャネルの場合、デプロイ時にモデル名から「.」を削除する必要はありません",
@@ -7844,7 +7844,10 @@
     "Send only on BNB Smart Chain (BEP-20) or Arbitrum One. Other networks, TRON (TRC-20) included, are not supported.": "送金は BNB Smart Chain（BEP-20）または Arbitrum One のみです。TRON（TRC-20）を含むその他のネットワークには対応していません。",
     "Show my deposit address": "入金アドレスを表示",
     "Top up with USDT / USDC": "USDT / USDC で入金",
-    "Your own deposit address on BNB Smart Chain and Arbitrum. Send any amount; it is credited automatically, 1 USD of balance per coin.": "BNB Smart Chain と Arbitrum のあなた専用の入金アドレスです。金額は自由で、自動的に入金されます（1 枚につき 1 USD の残高）。",
+    "Your own deposit addresses on BNB Smart Chain, Arbitrum and TRON. Send any amount; it is credited automatically, 1 USD of balance per coin.": "BNB Smart Chain、Arbitrum、TRON のあなた専用の入金アドレスです。金額は自由で、着金すると自動で反映されます（1 コインにつき 1 USD の残高）。",
+    "Send only USDT on TRON (TRC-20) to this address. Other networks and tokens are not supported.": "このアドレスには TRON（TRC-20）の USDT のみを送金してください。その他のネットワークやトークンには対応していません。",
+    "Send only on BNB Smart Chain (BEP-20) or Arbitrum One to this address. For TRON (TRC-20), use the TRON address.": "このアドレスには BNB Smart Chain（BEP-20）または Arbitrum One でのみ送金してください。TRON（TRC-20）の場合は TRON アドレスを使用してください。",
+    "TRON transfers do not appear in this window. They are usually credited within two minutes of reaching the chain. If not, press the button below.": "TRON の送金はこのウィンドウには表示されません。通常、チェーンに届いてから 2 分以内に反映されます。反映されない場合は、下のボタンを押してください。",
     "Your transfer appears at the top of this window within seconds of reaching the chain and is usually credited within a minute. If it does not appear, press the button below.": "送金はチェーンに届いて数秒でこのウィンドウの上部に表示され、通常 1 分以内に入金されます。表示されない場合は下のボタンを押してください。"
   }
 }

@@ -306,6 +306,8 @@ export interface ChainDepositNetwork {
   network: string
   name: string
   chain_id: number
+  /** The network's own address, when it is not the user's EVM address (TRON) */
+  address?: string
   tokens: ChainDepositToken[]
 }
 

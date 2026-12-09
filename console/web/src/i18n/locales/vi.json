@@ -2982,7 +2982,7 @@
     "footer.columns.related.links.oneApi": "One API",
     "footer.columns.related.title": "Các Dự Án Liên Quan",
     "footer.defaultCopyright": "Bản quyền được bảo lưu.",
-    "footer.new\u0061pi.projectAttributionSuffix": "Bản quyền được bảo lưu. Được thiết kế và phát triển bởi các cộng tác viên dự án.",
+    "footer.newapi.projectAttributionSuffix": "Bản quyền được bảo lưu. Được thiết kế và phát triển bởi các cộng tác viên dự án.",
     "For a stronger password": "Để mật khẩu mạnh hơn",
     "For advanced custom channels this applies only to /v1/responses routes without protocol conversion.": "Với kênh tùy chỉnh nâng cao, thiết lập này chỉ áp dụng cho các route /v1/responses không chuyển đổi giao thức.",
     "For channels added after May 10, 2025, no need to remove \".\" from model names during deployment": "Đối với các kênh được thêm sau ngày 10 tháng 5 năm 2025, không cần loại bỏ \".\" khỏi tên mô hình trong quá trình triển khai",
@@ -7844,7 +7844,10 @@
     "Send only on BNB Smart Chain (BEP-20) or Arbitrum One. Other networks, TRON (TRC-20) included, are not supported.": "Chỉ gửi qua BNB Smart Chain (BEP-20) hoặc Arbitrum One. Các mạng khác, kể cả TRON (TRC-20), không được hỗ trợ.",
     "Show my deposit address": "Xem địa chỉ nạp tiền của tôi",
     "Top up with USDT / USDC": "Nạp tiền bằng USDT / USDC",
-    "Your own deposit address on BNB Smart Chain and Arbitrum. Send any amount; it is credited automatically, 1 USD of balance per coin.": "Địa chỉ nạp tiền riêng của bạn trên BNB Smart Chain và Arbitrum. Gửi bất kỳ số tiền nào; tiền được ghi có tự động, 1 USD số dư cho mỗi đồng.",
+    "Your own deposit addresses on BNB Smart Chain, Arbitrum and TRON. Send any amount; it is credited automatically, 1 USD of balance per coin.": "Địa chỉ nạp tiền riêng của bạn trên BNB Smart Chain, Arbitrum và TRON. Gửi bất kỳ số tiền nào; số tiền được ghi có tự động, 1 USD số dư cho mỗi đồng.",
+    "Send only USDT on TRON (TRC-20) to this address. Other networks and tokens are not supported.": "Chỉ gửi USDT trên TRON (TRC-20) đến địa chỉ này. Các mạng và token khác không được hỗ trợ.",
+    "Send only on BNB Smart Chain (BEP-20) or Arbitrum One to this address. For TRON (TRC-20), use the TRON address.": "Chỉ gửi đến địa chỉ này qua BNB Smart Chain (BEP-20) hoặc Arbitrum One. Với TRON (TRC-20), hãy dùng địa chỉ TRON.",
+    "TRON transfers do not appear in this window. They are usually credited within two minutes of reaching the chain. If not, press the button below.": "Giao dịch TRON không hiển thị trong cửa sổ này. Chúng thường được ghi có trong vòng hai phút sau khi lên chuỗi. Nếu không, hãy nhấn nút bên dưới.",
     "Your transfer appears at the top of this window within seconds of reaching the chain and is usually credited within a minute. If it does not appear, press the button below.": "Giao dịch của bạn hiện ở đầu cửa sổ này vài giây sau khi lên chuỗi và thường được ghi có trong vòng một phút. Nếu không thấy, hãy nhấn nút bên dưới."
   }
 }

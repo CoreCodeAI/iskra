@@ -27,6 +27,7 @@ import { CopyButton } from '@/components/copy-button'
 import { Dialog } from '@/components/dialog'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { handleServerError } from '@/lib/handle-server-error'
 
 import {
@@ -36,6 +37,7 @@ import {
   isApiSuccess,
 } from '../../api'
 import {
+  chainDepositAddressGroups,
   chainDepositTokenUrl,
   shownChainDepositTransfer,
   splitDepositAddress,
@@ -148,7 +150,26 @@ export function ChainDepositDialog(props: ChainDepositDialogProps) {
   }, [activityQuery.data, onCredited])
 
   const networks = usableChainDepositNetworks(address?.networks)
-  const addressParts = address ? splitDepositAddress(address.address) : null
+  // The EVM address, and TRON's own when the service offers TRON.
+  const groups = chainDepositAddressGroups(address)
+  const [selected, setSelected] = useState('evm')
+  const group = groups.find((item) => item.key === selected) ?? groups[0]
+  const isTron = !!group && group.key !== 'evm'
+  const offersTron = groups.length > 1
+  const addressParts = group ? splitDepositAddress(group.address) : null
+
+  let warning = t(
+    'Send only on BNB Smart Chain (BEP-20) or Arbitrum One. Other networks, TRON (TRC-20) included, are not supported.'
+  )
+  if (isTron) {
+    warning = t(
+      'Send only USDT on TRON (TRC-20) to this address. Other networks and tokens are not supported.'
+    )
+  } else if (offersTron) {
+    warning = t(
+      'Send only on BNB Smart Chain (BEP-20) or Arbitrum One to this address. For TRON (TRC-20), use the TRON address.'
+    )
+  }
 
   return (
     <Dialog
@@ -198,15 +219,27 @@ export function ChainDepositDialog(props: ChainDepositDialogProps) {
         </div>
       )}
 
-      {address && (
+      {address && group && (
         <div className='space-y-4 py-2'>
           {transfer && (
             <ChainDepositProgress transfer={transfer} networks={networks} />
           )}
 
+          {offersTron && (
+            <Tabs value={group.key} onValueChange={setSelected}>
+              <TabsList className='w-full'>
+                {groups.map((item) => (
+                  <TabsTrigger key={item.key} value={item.key}>
+                    {item.key === 'evm' ? 'BSC · Arbitrum' : 'TRON'}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </Tabs>
+          )}
+
           <div className='flex flex-col items-center gap-3'>
             <div className='rounded-lg bg-white p-3'>
-              <QRCodeSVG value={address.address} size={160} />
+              <QRCodeSVG value={group.address} size={160} />
             </div>
             <code className='bg-muted w-full rounded-md px-3 py-2 text-center font-mono text-sm break-all sm:text-base'>
               <span className='text-primary font-semibold'>
@@ -220,7 +253,7 @@ export function ChainDepositDialog(props: ChainDepositDialogProps) {
               </span>
             </code>
             <CopyButton
-              value={address.address}
+              value={group.address}
               variant='outline'
               size='sm'
               tooltip={t('Copy address')}
@@ -233,11 +266,7 @@ export function ChainDepositDialog(props: ChainDepositDialogProps) {
           <Alert variant='destructive'>
             <AlertDescription>
               <ul className='list-inside list-disc space-y-1'>
-                <li>
-                  {t(
-                    'Send only on BNB Smart Chain (BEP-20) or Arbitrum One. Other networks, TRON (TRC-20) included, are not supported.'
-                  )}
-                </li>
+                <li>{warning}</li>
                 <li>
                   {t(
                     'Send only the tokens listed below. Tokens on other chains are not credited automatically.'
@@ -248,7 +277,7 @@ export function ChainDepositDialog(props: ChainDepositDialogProps) {
           </Alert>
 
           <div className='divide-y rounded-lg border text-sm'>
-            {networks.map((network) => (
+            {group.networks.map((network) => (
               <div
                 key={network.network}
                 className='flex items-center justify-between gap-2 px-3 py-2'
@@ -306,9 +335,13 @@ export function ChainDepositDialog(props: ChainDepositDialogProps) {
               )}
             </li>
             <li>
-              {t(
-                'Your transfer appears at the top of this window within seconds of reaching the chain and is usually credited within a minute. If it does not appear, press the button below.'
-              )}
+              {isTron
+                ? t(
+                    'TRON transfers do not appear in this window. They are usually credited within two minutes of reaching the chain. If not, press the button below.'
+                  )
+                : t(
+                    'Your transfer appears at the top of this window within seconds of reaching the chain and is usually credited within a minute. If it does not appear, press the button below.'
+                  )}
             </li>
           </ul>
         </div>

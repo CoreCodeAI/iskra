@@ -1,6 +1,6 @@
 // Package hd derives deposit addresses from a BIP-39 mnemonic along BIP-32
 // paths m/44'/60'/0'/0/<index>, the path every EVM wallet uses for its
-// accounts. Only private derivation is implemented: the service holds the
+// accounts, and m/44'/195'/0'/0/<index>, TRON's (SLIP-44 coin 195). Only private derivation is implemented: the service holds the
 // mnemonic and never needs to derive from an extended public key.
 package hd
 
@@ -154,8 +154,9 @@ func (x *key) path(indexes ...uint32) (*key, error) {
 	return cur, nil
 }
 
-// Deriver holds the extended key at m/44'/60'/0'/0 and derives the account
-// at /<index> below it. The mnemonic and seed are not kept.
+// Deriver holds the extended keys at m/44'/60'/0'/0 and m/44'/195'/0'/0 and
+// derives the account at /<index> below each. The mnemonic and seed are not
+// kept.
 //
 // Clearing is best effort: the byte slices this package owns are zeroed, but
 // Go copies key material into strings, big.Ints, hash states and
@@ -163,10 +164,11 @@ func (x *key) path(indexes ...uint32) (*key, error) {
 // and swap is the process's and the machine's job.
 type Deriver struct {
 	account *key
+	tron    *key
 }
 
-// NewDeriver validates the mnemonic and keeps only m/44'/60'/0'/0. The
-// caller should clear the mnemonic afterwards.
+// NewDeriver validates the mnemonic and keeps only m/44'/60'/0'/0 and
+// m/44'/195'/0'/0. The caller should clear the mnemonic afterwards.
 func NewDeriver(mnemonic []byte) (*Deriver, error) {
 	if err := ValidateMnemonic(mnemonic); err != nil {
 		return nil, err
@@ -185,7 +187,12 @@ func NewDeriver(mnemonic []byte) (*Deriver, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Deriver{account: account}, nil
+	tron, err := m.path(44+Hardened, 195+Hardened, 0+Hardened, 0)
+	if err != nil {
+		account.wipe()
+		return nil, err
+	}
+	return &Deriver{account: account, tron: tron}, nil
 }
 
 // Close zeroes the extended key; the Deriver derives nothing afterwards.
@@ -193,6 +200,10 @@ func (d *Deriver) Close() {
 	if d.account != nil {
 		d.account.wipe()
 		d.account = nil
+	}
+	if d.tron != nil {
+		d.tron.wipe()
+		d.tron = nil
 	}
 }
 
@@ -216,6 +227,28 @@ func (d *Deriver) PrivateKey(index uint32) (*ecdsa.PrivateKey, error) {
 // Address returns the EVM address at m/44'/60'/0'/0/<index>.
 func (d *Deriver) Address(index uint32) (common.Address, error) {
 	priv, err := d.PrivateKey(index)
+	if err != nil {
+		return common.Address{}, err
+	}
+	return crypto.PubkeyToAddress(priv.PublicKey), nil
+}
+
+// TronAccount returns the 20-byte account hash at m/44'/195'/0'/0/<index>;
+// tron.Encode makes it a TRON address. Only the address is derived: TRON
+// deposits are never swept, so their keys are never needed.
+func (d *Deriver) TronAccount(index uint32) (common.Address, error) {
+	if index >= Hardened {
+		return common.Address{}, fmt.Errorf("index %d is not below 2^31", index)
+	}
+	if d.tron == nil {
+		return common.Address{}, errors.New("deriver is closed")
+	}
+	c, err := d.tron.child(index)
+	if err != nil {
+		return common.Address{}, err
+	}
+	defer c.wipe()
+	priv, err := crypto.ToECDSA(c.k)
 	if err != nil {
 		return common.Address{}, err
 	}

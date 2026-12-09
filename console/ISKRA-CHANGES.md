@@ -33,6 +33,9 @@ coin, and swept to the treasury.
   `components/dialogs/chain-deposit-dialog.tsx`, `components/dialogs/chain-deposit-progress.tsx`,
   `lib/chain-deposit.ts` (+ test) (all new), `api.ts`, `types.ts`, `index.tsx`; strings in the
   seven locale files.
+- TRON: the service may list a `tron` network with its own `address`; `tron/USDT` (6 decimals)
+  is in the credit allow-list, and the dialog switches between the EVM and TRON addresses
+  (`components/dialogs/__tests__/chain-deposit-dialog.test.tsx`).
 
 ### Brand
 

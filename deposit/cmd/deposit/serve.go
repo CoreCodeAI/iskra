@@ -20,6 +20,7 @@ import (
 	"github.com/CoreCodeAI/iskra/deposit/internal/secret"
 	"github.com/CoreCodeAI/iskra/deposit/internal/service"
 	"github.com/CoreCodeAI/iskra/deposit/internal/store"
+	"github.com/CoreCodeAI/iskra/deposit/internal/tron"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/crypto"
 )
@@ -36,6 +37,7 @@ import (
 //	DEPOSIT_HOOK_URL                           the public webhook URL, to which the network's name is appended
 //	DEPOSIT_API_ADDR, DEPOSIT_WEBHOOK_ADDR     listen addresses (default :8081 and :8080)
 //	DEPOSIT_SWEEP                              "off" stops sweeping; anything else sweeps
+//	DEPOSIT_TRON_NODES                         two https TRON nodes, main then check (unset: no TRON)
 func serve(ctx context.Context, getenv func(string) string) error {
 	log := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelInfo}))
 	ctx, stop := signal.NotifyContext(ctx, syscall.SIGINT, syscall.SIGTERM)
@@ -106,6 +108,11 @@ func serve(ctx context.Context, getenv func(string) string) error {
 		}
 	}
 
+	tronNet, err := tronNodes(getenv("DEPOSIT_TRON_NODES"), testnet)
+	if err != nil {
+		return err
+	}
+
 	path := getenv("DEPOSIT_DB")
 	if path == "" {
 		return errors.New("DEPOSIT_DB is required")
@@ -117,7 +124,7 @@ func serve(ctx context.Context, getenv func(string) string) error {
 	defer db.Close()
 
 	svc := service.New(service.Config{
-		Store: db, Keys: deriver, GasKey: gasKey, Nets: nets, HMACKey: hmacKey,
+		Store: db, Keys: deriver, GasKey: gasKey, Nets: nets, Tron: tronNet, HMACKey: hmacKey,
 		Notify: notify, HookURL: hookURL, Sweep: getenv("DEPOSIT_SWEEP") != "off", Log: log,
 		BackupDir: filepath.Join(filepath.Dir(path), "backups"),
 	})
@@ -134,7 +141,7 @@ func serve(ctx context.Context, getenv func(string) string) error {
 		go func() { errs <- srv.Serve(ln) }()
 	}
 	log.Info("serving", "version", Version, "networks", getenv("DEPOSIT_NETWORKS"), "treasury", chain.Treasury.Hex(),
-		"gas_wallet", crypto.PubkeyToAddress(gasKey.PublicKey).Hex(), "sweep", getenv("DEPOSIT_SWEEP") != "off", "webhooks", notify != nil)
+		"gas_wallet", crypto.PubkeyToAddress(gasKey.PublicKey).Hex(), "sweep", getenv("DEPOSIT_SWEEP") != "off", "webhooks", notify != nil, "tron", tronNet != nil)
 	done := make(chan struct{})
 	go func() { svc.Run(ctx); close(done) }()
 	select {
@@ -150,6 +157,33 @@ func serve(ctx context.Context, getenv func(string) string) error {
 	}
 	<-done
 	return nil
+}
+
+// tronNodes is TRON on the two node URLs in v, "main,check"; empty v is no
+// TRON. TRON is read on mainnet only.
+func tronNodes(v string, testnet bool) (*service.TronNet, error) {
+	if strings.TrimSpace(v) == "" {
+		return nil, nil
+	}
+	if testnet {
+		return nil, errors.New("DEPOSIT_TRON_NODES is for mainnet; the networks are testnets")
+	}
+	urls := strings.Split(v, ",")
+	if len(urls) != 2 {
+		return nil, errors.New("DEPOSIT_TRON_NODES must name two nodes: main,check")
+	}
+	main, err := tron.NewClient(strings.TrimSpace(urls[0]))
+	if err != nil {
+		return nil, err
+	}
+	check, err := tron.NewClient(strings.TrimSpace(urls[1]))
+	if err != nil {
+		return nil, err
+	}
+	if strings.TrimSpace(urls[0]) == strings.TrimSpace(urls[1]) {
+		return nil, errors.New("DEPOSIT_TRON_NODES names one node twice")
+	}
+	return &service.TronNet{Main: main, Check: check}, nil
 }
 
 func or(a, b string) string {

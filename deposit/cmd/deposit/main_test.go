@@ -30,9 +30,27 @@ func TestAddressCommand(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := "0\t0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266\n1\t0x70997970C51812dc3A010C7d01b50e0d17dc79C8\n"
+	want := "0\t0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266\tTWer2Ygk5TEheHp3TPuYeqxmB6SsGZmaL6\n" +
+		"1\t0x70997970C51812dc3A010C7d01b50e0d17dc79C8\tTPjjvMwjPoDC32V2dGDYTkLH4E5LAtBZ6C\n"
 	if out.String() != want {
 		t.Fatalf("got %q", out.String())
+	}
+}
+
+func TestTronNodes(t *testing.T) {
+	if n, err := tronNodes("", false); n != nil || err != nil {
+		t.Fatalf("unset: %v %v", n, err)
+	}
+	if n, err := tronNodes("https://api.trongrid.io, https://tron-rpc.publicnode.com", false); n == nil || err != nil {
+		t.Fatalf("two nodes: %v", err)
+	}
+	for _, bad := range []string{"https://api.trongrid.io", "https://a.io,https://a.io", "http://a.io,https://b.io", "https://a.io,https://b.io,https://c.io"} {
+		if _, err := tronNodes(bad, false); err == nil {
+			t.Errorf("%q accepted", bad)
+		}
+	}
+	if _, err := tronNodes("https://a.io,https://b.io", true); err == nil {
+		t.Error("TRON accepted beside testnets")
 	}
 }
 

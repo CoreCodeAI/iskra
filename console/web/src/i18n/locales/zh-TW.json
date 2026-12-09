@@ -2982,7 +2982,7 @@
     "footer.columns.related.links.oneApi": "One API",
     "footer.columns.related.title": "相關項目",
     "footer.defaultCopyright": "版權所有。",
-    "footer.new\u0061pi.projectAttributionSuffix": "版權所有，由項目貢獻者設計與開發。",
+    "footer.newapi.projectAttributionSuffix": "版權所有，由項目貢獻者設計與開發。",
     "For a stronger password": "讓密碼更強",
     "For advanced custom channels this applies only to /v1/responses routes without protocol conversion.": "進階自訂渠道僅對 /v1/responses 且不做協定轉換的路由生效。",
     "For channels added after May 10, 2025, no need to remove \".\" from model names during deployment": "對於 2025 年 5 月 10 日之後新增的渠道，在部署時無需從模型名稱中移除 \".\"",
@@ -7844,7 +7844,10 @@
     "Send only on BNB Smart Chain (BEP-20) or Arbitrum One. Other networks, TRON (TRC-20) included, are not supported.": "只能透過 BNB Smart Chain（BEP-20）或 Arbitrum One 轉帳。不支援其他網路，包括 TRON（TRC-20）。",
     "Show my deposit address": "查看我的儲值地址",
     "Top up with USDT / USDC": "USDT / USDC 儲值",
-    "Your own deposit address on BNB Smart Chain and Arbitrum. Send any amount; it is credited automatically, 1 USD of balance per coin.": "你專屬的 BNB Smart Chain 與 Arbitrum 儲值地址。金額不限，到帳後自動入帳，每枚幣計 1 USD 餘額。",
+    "Your own deposit addresses on BNB Smart Chain, Arbitrum and TRON. Send any amount; it is credited automatically, 1 USD of balance per coin.": "你專屬的 BNB Smart Chain、Arbitrum 和 TRON 充值地址。金額不限，到帳後自動入帳，每枚幣計 1 USD 餘額。",
+    "Send only USDT on TRON (TRC-20) to this address. Other networks and tokens are not supported.": "此地址只接收 TRON（TRC-20）網路上的 USDT。不支援其他網路和幣種。",
+    "Send only on BNB Smart Chain (BEP-20) or Arbitrum One to this address. For TRON (TRC-20), use the TRON address.": "此地址只能透過 BNB Smart Chain（BEP-20）或 Arbitrum One 轉帳。TRON（TRC-20）請使用 TRON 地址。",
+    "TRON transfers do not appear in this window. They are usually credited within two minutes of reaching the chain. If not, press the button below.": "TRON 轉帳不會顯示在此視窗中，通常在上鏈後兩分鐘內入帳。如未到帳，請點擊下方按鈕。",
     "Your transfer appears at the top of this window within seconds of reaching the chain and is usually credited within a minute. If it does not appear, press the button below.": "轉帳上鏈後幾秒內會顯示在本視窗頂部，通常一分鐘內入帳。如果沒有顯示，請點下方按鈕。"
   }
 }

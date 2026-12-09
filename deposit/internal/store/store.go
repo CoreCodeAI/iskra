@@ -22,6 +22,10 @@ CREATE TABLE IF NOT EXISTS addresses (
 	address    TEXT NOT NULL UNIQUE,
 	created_at INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS tron_addresses (
+	user_id INTEGER PRIMARY KEY,
+	address TEXT NOT NULL UNIQUE
+);
 CREATE TABLE IF NOT EXISTS webhooks (
 	network     TEXT PRIMARY KEY,
 	id          TEXT NOT NULL,
@@ -197,6 +201,41 @@ func (s *Store) AddressOf(ctx context.Context, userID uint32) (string, error) {
 // Addresses lists every issued address in user order.
 func (s *Store) Addresses(ctx context.Context) ([]Address, error) {
 	return s.addresses(ctx, `SELECT user_id, address FROM addresses ORDER BY user_id`)
+}
+
+// IssueTronAddress records a user's TRON address, or checks the one already
+// recorded: a different one is an error, as for IssueAddress.
+func (s *Store) IssueTronAddress(ctx context.Context, userID uint32, address string) (created bool, err error) {
+	res, err := s.db.ExecContext(ctx, `INSERT OR IGNORE INTO tron_addresses (user_id, address) VALUES (?, ?)`, userID, address)
+	if err != nil {
+		return false, err
+	}
+	if n, _ := res.RowsAffected(); n == 1 {
+		return true, nil
+	}
+	have, err := s.TronAddressOf(ctx, userID)
+	if err != nil {
+		return false, err
+	}
+	if have != address {
+		return false, fmt.Errorf("user %d already has TRON address %s, not %s", userID, have, address)
+	}
+	return false, nil
+}
+
+// TronAddressOf returns a user's TRON address, or "" if none was issued.
+func (s *Store) TronAddressOf(ctx context.Context, userID uint32) (string, error) {
+	var a string
+	err := s.db.QueryRowContext(ctx, `SELECT address FROM tron_addresses WHERE user_id = ?`, userID).Scan(&a)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", nil
+	}
+	return a, err
+}
+
+// TronAddresses lists every issued TRON address in user order.
+func (s *Store) TronAddresses(ctx context.Context) ([]Address, error) {
+	return s.addresses(ctx, `SELECT user_id, address FROM tron_addresses ORDER BY user_id`)
 }
 
 // UserOf returns the user an address was issued to.

@@ -8,6 +8,8 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+
+	"github.com/CoreCodeAI/iskra/deposit/internal/tron"
 )
 
 func mustHex(t *testing.T, s string) []byte {
@@ -169,6 +171,41 @@ func TestAddresses(t *testing.T) {
 	d.Close()
 	if _, err := d.Address(0); err == nil {
 		t.Error("a closed deriver derived")
+	}
+}
+
+// TRON accounts at m/44'/195'/0'/0/<index>, as TronWeb 6
+// (TronWeb.fromMnemonic) derives them.
+func TestTronAccounts(t *testing.T) {
+	for _, c := range []struct {
+		mnemonic string
+		want     map[uint32]string
+	}{
+		{"test test test test test test test test test test test junk", map[uint32]string{
+			0: "TWer2Ygk5TEheHp3TPuYeqxmB6SsGZmaL6", 1: "TPjjvMwjPoDC32V2dGDYTkLH4E5LAtBZ6C", 42: "TNEFJVzpMyfh7nNwFWpc25U46DDUSjPcb9"}},
+		{"abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about", map[uint32]string{
+			0: "TUEZSdKsoDHQMeZwihtdoBiN46zxhGWYdH", 1: "TSeJkUh4Qv67VNFwY8LaAxERygNdy6NQZK", 42: "TEnzFm6jmsVnizS7RSuBr7H6zzn4e7H7Pb"}},
+	} {
+		d, err := NewDeriver([]byte(c.mnemonic))
+		if err != nil {
+			t.Fatal(err)
+		}
+		for i, w := range c.want {
+			a, err := d.TronAccount(i)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := tron.Encode(a); got != w {
+				t.Errorf("index %d: %s, want %s", i, got, w)
+			}
+		}
+		if _, err := d.TronAccount(Hardened); err == nil {
+			t.Error("a hardened index was accepted")
+		}
+		d.Close()
+		if _, err := d.TronAccount(0); err == nil {
+			t.Error("a closed deriver derived")
+		}
 	}
 }
 

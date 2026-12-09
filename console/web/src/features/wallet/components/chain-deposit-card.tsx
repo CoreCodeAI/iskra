@@ -24,7 +24,11 @@ import { TitledCard } from '@/components/ui/titled-card'
 
 // The networks the deposit service watches; the dialog lists the exact tokens
 // it answers.
-const NETWORKS = ['BNB Smart Chain', 'Arbitrum One'] as const
+const NETWORKS = [
+  { name: 'BNB Smart Chain', tokens: 'USDT, USDC' },
+  { name: 'Arbitrum One', tokens: 'USDT, USDC' },
+  { name: 'TRON', tokens: 'USDT' },
+] as const
 
 interface ChainDepositCardProps {
   onOpen: () => void
@@ -40,15 +44,15 @@ export function ChainDepositCard(props: ChainDepositCardProps) {
     <TitledCard
       title={t('Top up with USDT / USDC')}
       description={t(
-        'Your own deposit address on BNB Smart Chain and Arbitrum. Send any amount; it is credited automatically, 1 USD of balance per coin.'
+        'Your own deposit addresses on BNB Smart Chain, Arbitrum and TRON. Send any amount; it is credited automatically, 1 USD of balance per coin.'
       )}
       icon={<Coins className='size-4' aria-hidden='true' />}
     >
       <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
         <div className='flex flex-wrap gap-1.5 text-xs'>
           {NETWORKS.map((network) => (
-            <span key={network} className='rounded-md border px-2 py-1'>
-              {network} · USDT, USDC
+            <span key={network.name} className='rounded-md border px-2 py-1'>
+              {network.name} · {network.tokens}
             </span>
           ))}
         </div>

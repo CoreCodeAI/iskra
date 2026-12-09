@@ -12,13 +12,16 @@ its firewall and its secrets are in README.md.
 
 - `cmd/deposit/` — the command: configuration, the seed check, the subcommands.
 - `internal/hd/` — BIP-39 mnemonic validation and seed, BIP-32 private derivation along
-  `m/44'/60'/0'/0/<index>`. `english.txt` is BIP-39's word list, unchanged.
+  `m/44'/60'/0'/0/<index>`, and TRON's `m/44'/195'/0'/0/<index>`. `english.txt` is BIP-39's word list, unchanged.
 - `internal/chain/` — the networks and tokens (`networks.go`), the JSON-RPC client
   (`rpc.go`), balances at a confirmed block through Multicall3 (`balances.go`).
 - `internal/chain/tx.go` — nonces, receipts, gas, EIP-155 signing.
 - `internal/store/` — the SQLite state: addresses, totals, sweeps, gas top-ups, alerts.
 - `internal/service/` — reads and totals (`read.go`), sweeping and the gas rule (`sweep.go`),
   the app API and the webhook (`http.go`), the loops (`service.go`).
+- `internal/tron/` — TRON addresses (Base58Check) and USDT-TRC20 balances at the solidified
+  block over a node's HTTP API. Read-only.
+- `internal/service/tron.go` — TRON reads: credit-only, the smaller of two nodes' balances.
 - `internal/alchemy/` — Alchemy's webhook API and delivery signatures.
 - `internal/secret/` — Secret Manager over REST with the machine's service account.
 - `deploy/` — the release image, the machine's env, and `deploy.sh`.
@@ -56,6 +59,9 @@ The tests reach no network. To read live chains, see the README.
   before reading the records.
 - **Sweeps go to `chain.Treasury` only**, a committed constant. Gas top-ups are the shortfall
   of `estimate × 1.3 × gas price` against the address's own balance, never more.
+- **TRON is credit-only.** Its total is its balance, which is right only while nothing moves
+  coins off a TRON address. Adding a TRON sweep means recording sweeps and counting them into
+  `received` first, as on the EVM networks.
 - **Amounts are `*big.Int` in base units.** An 18-decimal coin passes `int64` at about 9 dollars.
 - **Derivation changes need vectors.** A change under `internal/hd/` keeps the BIP-32 and BIP-39
   published vectors, the Hardhat addresses and `testdata/cast.tsv` passing. Never edit the

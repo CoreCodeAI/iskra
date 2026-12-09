@@ -41,6 +41,8 @@ type Chain interface {
 type Keys interface {
 	Address(index uint32) (common.Address, error)
 	PrivateKey(index uint32) (*ecdsa.PrivateKey, error)
+	// TronAccount is the account hash of the user's TRON address.
+	TronAccount(index uint32) (common.Address, error)
 }
 
 // Net is one network with its two providers.
@@ -64,7 +66,9 @@ type Config struct {
 	Notify *alchemy.Notify
 	// HookURL is the public webhook URL; the network's name is appended.
 	HookURL string
-	// Sweep turns sweeping on.
+	// Tron watches TRON USDT, credited and never swept; nil leaves TRON out.
+	Tron *TronNet
+	// Sweep turns sweeping on. It never applies to TRON.
 	Sweep bool
 	// BackupDir receives an hourly copy of the database; empty turns the
 	// copies off.
@@ -87,6 +91,7 @@ type Service struct {
 	checked  map[uint32]time.Time
 	failures map[string]int
 	backoff  map[string]time.Time // network → no dirty reads before
+	tronHot  map[uint32]time.Time // user → when their dialog last asked
 }
 
 // New returns a service for a configuration.
@@ -104,6 +109,7 @@ func New(c Config) *Service {
 		checked:  map[uint32]time.Time{},
 		failures: map[string]int{},
 		backoff:  map[string]time.Time{},
+		tronHot:  map[uint32]time.Time{},
 	}
 	if c.GasKey != nil {
 		s.gasAddr = addressOf(c.GasKey)
@@ -197,6 +203,10 @@ func (s *Service) Run(ctx context.Context) {
 	every(5*time.Second, 5*time.Second, s.readDirty)
 	if s.Notify != nil {
 		every(time.Second, time.Minute, s.syncHooks)
+	}
+	if s.Tron != nil {
+		every(20*time.Second, tronHotEvery, s.readTronHot)
+		every(2*time.Minute, tronReconcileEvery, s.reconcileTron)
 	}
 	if s.Sweep {
 		for _, n := range s.Nets {

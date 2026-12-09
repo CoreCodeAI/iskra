@@ -105,6 +105,12 @@ scripts/console-build.sh                       # Cloud Build 构建镜像，写�
   （个人设置 → 通知；默认是邮件），同时写进系统日志。
 - **Gas 钱包** `0xF9E499d5A028e5a91b9fA92028E6Aa903ef419Ed` 用来付归集的手续费：BSC 上要放 BNB，
   Arbitrum 上要放 ETH。余额不够时只是暂停归集，入账不受影响，同时会告警。
+- **TRON（USDT-TRC20）**：每个用户另有一个 TRON 地址（同一助记词，路径 `m/44'/195'/0'/0/<用户 id>`），
+  只收 USDT。**只入账、不归集**：币一直留在用户的 TRON 地址上，要转进金库得用助记词推出的私钥手动转
+  （TRON 金库地址需另定，EVM 金库地址在 TRON 上不能用）。TRON 没有 Alchemy webhook，靠轮询：用户打开
+  充值弹窗后 30 分钟内每 15 秒读一次，所有地址每 2 小时对账一次。每次读 TronGrid 和 PublicNode
+  两个节点的已固化（不可逆）余额，取较小值入账。由 `deposit/deploy/deposit.env` 里的
+  `DEPOSIT_TRON_NODES` 打开，去掉这一行就关掉 TRON。
 
 ## 新增一个模型到官网价格表
 

@@ -83,7 +83,7 @@ func (s *chainDepositStub) handle(w http.ResponseWriter, r *http.Request) {
 			UserID int `json:"user_id"`
 		}
 		require.NoError(s.t, common.Unmarshal(body, &request))
-		answer = `{"user_id":` + strconv.Itoa(request.UserID) + `,"address":"0xAbC0000000000000000000000000000000000001","networks":[{"network":"bsc","name":"BNB Smart Chain","chain_id":56,"tokens":[{"symbol":"USDT","contract":"0x55d398326f99059fF775485246999027B3197955","decimals":18}]}]}`
+		answer = `{"user_id":` + strconv.Itoa(request.UserID) + `,"address":"0xAbC0000000000000000000000000000000000001","networks":[{"network":"bsc","name":"BNB Smart Chain","chain_id":56,"tokens":[{"symbol":"USDT","contract":"0x55d398326f99059fF775485246999027B3197955","decimals":18}]},{"network":"tron","name":"TRON (TRC-20)","chain_id":728126428,"address":"TWer2Ygk5TEheHp3TPuYeqxmB6SsGZmaL6","tokens":[{"symbol":"USDT","contract":"TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t","decimals":6}]}]}`
 	case r.URL.Path == "/v1/check":
 		if s.checkCode != 0 {
 			w.WriteHeader(s.checkCode)
@@ -310,6 +310,10 @@ func TestChainDepositRequestsAreSignedAndAnswersVerified(t *testing.T) {
 	body := callChainDeposit(RequestChainDepositAddress, admin, "/api/user/chain-deposit/address")
 	require.Equal(t, true, body["success"], "%v", body)
 	assert.Equal(t, "0xAbC0000000000000000000000000000000000001", body["data"].(map[string]any)["address"])
+	networks := body["data"].(map[string]any)["networks"].([]any)
+	require.Len(t, networks, 2)
+	assert.NotContains(t, networks[0].(map[string]any), "address", "an EVM network uses the user's address")
+	assert.Equal(t, "TWer2Ygk5TEheHp3TPuYeqxmB6SsGZmaL6", networks[1].(map[string]any)["address"], "TRON carries its own address")
 
 	require.NoError(t, RunChainDepositPass(context.Background()))
 	stub.mu.Lock()
@@ -366,22 +370,23 @@ func TestChainDepositCreditsEachDifferenceOnce(t *testing.T) {
 	// The service now reports 20 dollars: only the 7.5 added is credited.
 	// Arbitrum's USDT0 is a separate total and is named USDT.
 	stub.setItems(chainTotal(1, user.Id, "bsc", "USDT", 18, "12500000000000000000"), chainTotal(2, user.Id, "bsc", "USDT", 18, "20000000000000000000"),
-		chainTotal(3, user.Id, "arbitrum", "USDT0", 6, "3250000"))
+		chainTotal(3, user.Id, "arbitrum", "USDT0", 6, "3250000"), chainTotal(4, user.Id, "tron", "USDT", 6, "2000000"))
 	require.NoError(t, RunChainDepositPass(context.Background()))
-	assert.Len(t, chainDepositTopUps(t, db, user.Id), 3)
-	assert.Equal(t, 6250000+3750000+1625000, chainDepositQuota(t, db, user.Id))
+	assert.Len(t, chainDepositTopUps(t, db, user.Id), 4)
+	assert.Equal(t, 6250000+3750000+1625000+1000000, chainDepositQuota(t, db, user.Id))
 	parts := chainDepositLogParts(t, db, user.Id)
-	require.Len(t, parts, 3)
+	require.Len(t, parts, 4)
 	assert.Equal(t, "Online top-up succeeded, amount added: {{quota}}, payment amount: {{amount}}", parts[1].Key)
 	assert.Equal(t, "7.5 USDT (BNB Smart Chain)", parts[1].Params["amount"])
 	assert.Equal(t, "3.25 USDT (Arbitrum One)", parts[2].Params["amount"])
+	assert.Equal(t, "2 USDT (TRON)", parts[3].Params["amount"])
 
 	// The same totals again, as after a lost cursor or a replayed page,
 	// credit nothing.
 	require.NoError(t, db.Model(&model.ChainDepositCursor{}).Where("1 = 1").Update("last_seq", 0).Error)
 	require.NoError(t, RunChainDepositPass(context.Background()))
-	assert.Len(t, chainDepositTopUps(t, db, user.Id), 3)
-	assert.Equal(t, 3, notices.count("链上充值到账"))
+	assert.Len(t, chainDepositTopUps(t, db, user.Id), 4)
+	assert.Equal(t, 4, notices.count("链上充值到账"))
 
 	// 20 dollars is 2e19 base units, past int64; every digit is kept.
 	_, err := applyChainDepositTotal(chainDepositItemFor(user.Id, "bsc", "USDT", 18, "20000000000000000001"))
@@ -461,9 +466,12 @@ func TestChainDepositRefusesTotalsOutsideTheMainnetTokens(t *testing.T) {
 		chainTotal(3, user.Id, "bsc-testnet", "USDT", 18, "5000000000000000000"),
 		chainTotal(4, 987654, "bsc", "USDT", 18, "5000000000000000000"),
 		chainTotal(5, user.Id, "arbitrum", "USDC.e", 6, "2000000"),
+		// TRON's USDT has 6 decimals, and TRON takes no USDC.
+		chainTotal(6, user.Id, "tron", "USDT", 18, "5000000000000000000"),
+		chainTotal(7, user.Id, "tron", "USDC", 6, "5000000"),
 	)
 	require.NoError(t, RunChainDepositPass(context.Background()))
-	assert.Equal(t, 3, notices.count("无法处理的累计数据"))
+	assert.Equal(t, 5, notices.count("无法处理的累计数据"))
 	assert.Equal(t, 1, notices.count("未能入账"), "an unknown user is reported, not retried")
 	assert.Equal(t, 2*500000, chainDepositQuota(t, db, user.Id), "USDC.e is credited like USDC")
 }

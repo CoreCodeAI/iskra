@@ -15,6 +15,15 @@ cumulative received totals and alerts; the service watches the addresses through
 webhooks and a 30-minute reconciliation, confirms every read with a second provider, and
 sweeps balances of 1 or more of a token into the treasury.
 
+Each customer also gets a TRON address for Tether's TRC-20 USDT, derived from the same seed at
+`m/44'/195'/0'/0/<user id>` (the path TronLink and TronWeb use). TRON is credit-only: nothing
+sweeps it, so a TRON address's received total is its balance, and the coins stay on the
+address until someone moves them by hand with the derived key. TRON has no Alchemy webhook:
+an address whose deposit dialog is open is read every 15 s for 30 minutes, and every TRON
+address every 2 hours. Each read asks TronGrid and PublicNode for the balance at their
+solidified (irreversible) state, at a block both have solidified with the same id, and records
+the smaller of the two answers.
+
 ## Commands
 
 ```sh
@@ -24,7 +33,7 @@ deposit balances [-rpc URL] <network> <address>...
 deposit version
 ```
 
-`address` prints each index's address. It reads the seed from Secret Manager or a file and
+`address` prints each index's EVM address, then its TRON address. It reads the seed from Secret Manager or a file and
 refuses it unless index 0 derives `DEPOSIT_ADDRESS0`.
 
 `balances` finds the network's confirmed block, `finalized` on BSC and 20 blocks behind `latest`
@@ -50,13 +59,14 @@ carries `X-Deposit-Signature` over `response \n <the request's signature> \n bod
 
 | Request | Reply |
 |---|---|
-| `POST /v1/addresses {"user_id":n}` | The user's address and the networks and shown tokens; issues it on first call |
-| `POST /v1/check {"user_id":n}` | Reads the user's address now and returns its totals; 404 if never issued, 429 within 10 s |
+| `POST /v1/addresses {"user_id":n}` | The user's address and the networks and shown tokens; issues it on first call. The `tron` network carries its own `address` |
+| `POST /v1/check {"user_id":n}` | Reads the user's addresses now, TRON included, and returns its totals; 404 if never issued, 429 within 10 s |
 | `GET /v1/feed?after=seq&limit=n` | Totals and alerts after `seq`, in order; a total appears at its latest value |
 | `POST /v1/activity {"user_id":n}` | The user's incoming transfers of the last day, newest first, at most 10, and the user's totals |
 
 A total is `{user_id, address, network, token, contract, decimals, received, block, block_hash, time}`;
-`received` is the cumulative amount in base units, as a decimal string.
+`received` is the cumulative amount in base units, as a decimal string. A `tron` total's
+`address` and `contract` are Base58 (`T...`), and its `block_hash` is the TRON block id.
 
 A transfer is `{network, token, contract, decimals, amount, tx_hash, block, seen_at, confirmed}`, as an
 Alchemy webhook reported it. It is shown to the customer while it confirms and is never
@@ -132,8 +142,9 @@ since the copy's hour on the block explorer and compare them with the `sweeps` t
 | `arbitrum` | 42161 | `latest` − 20 blocks | USDT0, USDC (6 decimals); USDC.e credited but not shown |
 | `bsc-testnet` | 97 | `finalized` | the faucet's USDT and USDC (18 decimals) |
 | `arbitrum-sepolia` | 421614 | `latest` − 20 blocks | Circle's test USDC (6 decimals) |
+| `tron` | 728126428 | solidified | Tether's USDT `TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t` (6 decimals); credited, never swept |
 
-Contracts are in `internal/chain/networks.go`.
+Contracts are in `internal/chain/networks.go`, and TRON's in `internal/tron/tron.go`.
 
 ## Configuration
 
@@ -147,6 +158,8 @@ Contracts are in `internal/chain/networks.go`.
 `serve` also needs `DEPOSIT_GAS_KEY_SECRET` with `DEPOSIT_GAS_ADDRESS` (the key must be that
 address's), `DEPOSIT_HMAC_SECRET`, `DEPOSIT_NETWORKS`, `DEPOSIT_DB`, and for webhooks
 `DEPOSIT_ALCHEMY_AUTH_SECRET` with `DEPOSIT_HOOK_URL`. `DEPOSIT_SWEEP=off` stops sweeping.
+`DEPOSIT_TRON_NODES=<main>,<check>` (two https TRON nodes) turns TRON on; unset, no TRON
+address is issued or read.
 `deploy/deposit.env` is the production set.
 
 Secret Manager is read through the metadata server, so outside GCP only `DEPOSIT_SEED_FILE`
@@ -158,5 +171,10 @@ and `-rpc` work.
   contract or chain is not seen.
 - A user id at or above 2^31 has no address.
 - Credit waits for both providers; while the public node is down, nothing is credited.
+- TRON: only USDT-TRC20 is read. TRON coins are not swept; moving them to the treasury is a
+  manual job with the key from the seed, and once anything moves coins off a TRON address its
+  total would fall, so sweeping needs `received = balance + sweeps` first.
+- TRON is read through keyless public nodes, which rate-limit: the 2-hour reconciliation is
+  paced at 20 addresses a second.
 - One token whose `balanceOf` fails, for example while paused, fails every read on its
   network.

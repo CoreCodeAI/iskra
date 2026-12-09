@@ -1,7 +1,7 @@
 // Command deposit is the deposit-address service: it watches the issued
 // addresses, keeps the totals the app credits from, and sweeps into the
 // treasury. Its other commands derive addresses and read confirmed balances
-// by hand.
+// by hand. address prints each index's EVM address, then its TRON one.
 //
 //	deposit serve
 //	deposit address <index>...
@@ -23,6 +23,7 @@ import (
 	"github.com/CoreCodeAI/iskra/deposit/internal/chain"
 	"github.com/CoreCodeAI/iskra/deposit/internal/hd"
 	"github.com/CoreCodeAI/iskra/deposit/internal/secret"
+	"github.com/CoreCodeAI/iskra/deposit/internal/tron"
 	"github.com/ethereum/go-ethereum/common"
 )
 
@@ -133,7 +134,11 @@ func addresses(ctx context.Context, args []string, getenv func(string) string, o
 		if err != nil {
 			return err
 		}
-		fmt.Fprintf(out, "%d\t%s\n", i, a.Hex())
+		t, err := d.TronAccount(i)
+		if err != nil {
+			return err
+		}
+		fmt.Fprintf(out, "%d\t%s\t%s\n", i, a.Hex(), tron.Encode(t))
 	}
 	return nil
 }

@@ -35,7 +35,7 @@ services:
       RUB_PER_USD: ${RUB_PER_USD:-82}
 
   new-api:
-    image: ${REGISTRY:?set REGISTRY in deploy/.env}/console:45b164a@sha256:4f13a15909d86eacf33cc6dbd3a1fcf5e9285a0ed31936d5ab13789729f1a7f8 # console-pin
+    image: ${REGISTRY:?set REGISTRY in deploy/.env}/console:4e6102d@sha256:d6877de61ee9ba3caf27592d00822fbb4c99319f49bc22ef25b47c7239d9e772 # console-pin
     restart: unless-stopped
     command: --log-dir /app/logs
     environment:

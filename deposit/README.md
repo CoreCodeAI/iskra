@@ -111,7 +111,8 @@ since the copy's hour on the block explorer and compare them with the `sweeps` t
   | `iskra-deposit-seed` | BIP-39 mnemonic (24 words); index 0 is `0xaf9E68ae918112c428f2195ea71Deb48a66072F5` |
   | `iskra-deposit-gas-key` | Gas wallet key, address `0xF9E499d5A028e5a91b9fA92028E6Aa903ef419Ed`: BNB on BSC, ETH on Arbitrum |
   | `iskra-deposit-app-hmac` | The HMAC key New API and the service sign with (New API's `ChainDepositHmacSecret`) |
-  | `corecode-deposit-alchemy-api-key`, `corecode-deposit-alchemy-auth-token` | Shared with CoreCode: one Alchemy account, separate webhooks |
+  | `iskra-deposit-alchemy-api-key` | Alchemy API key of the app "Iskra" (`kvv2c54sybbmlson`, account Sseason1991); BNB Smart Chain Mainnet and Arbitrum Mainnet must stay enabled on it |
+  | `iskra-deposit-alchemy-auth-token` | That account's webhook (Notify) auth token; the service creates and fills its two webhooks itself |
 
   `deploy/create.sh` made the resources; `deploy/keys.sh` generated the seed and the gas key on
   the machine with Foundry's `cast`, wrote them straight to Secret Manager, printed only the

@@ -29,15 +29,13 @@ exists g compute firewall-rules describe iskra-deposit-from-app ||
   g compute firewall-rules create iskra-deposit-from-app --network "$VPC" --direction INGRESS \
     --source-ranges "$APP_IP/32" --target-tags iskra-deposit --allow tcp:8080,tcp:8081
 
-for s in seed gas-key app-hmac; do
+for s in seed gas-key app-hmac alchemy-api-key alchemy-auth-token; do
   exists g secrets describe "iskra-deposit-$s" ||
     g secrets create "iskra-deposit-$s" --replication-policy user-managed --locations "$REGION" --labels component=iskra-deposit
   g secrets add-iam-policy-binding "iskra-deposit-$s" --member "serviceAccount:$SA" --role roles/secretmanager.secretAccessor >/dev/null
 done
-# Alchemy is shared with corecode-deposit: read its key and auth token.
-for s in corecode-deposit-alchemy-api-key corecode-deposit-alchemy-auth-token; do
-  g secrets add-iam-policy-binding "$s" --member "serviceAccount:$SA" --role roles/secretmanager.secretAccessor >/dev/null
-done
+# The Alchemy API key and auth token are copied from the dashboard into
+# iskra-deposit-alchemy-api-key / -auth-token with `gcloud secrets versions add --data-file=-`.
 if [[ -z "$(g secrets versions list iskra-deposit-app-hmac --format='value(name)' --limit 1)" ]]; then
   openssl rand -hex 32 | tr -d '\n' | g secrets versions add iskra-deposit-app-hmac --data-file=- >/dev/null
 fi

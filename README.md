@@ -31,6 +31,7 @@ cp deploy/.env.example deploy/.env   # fill in domain + secrets
 cd deploy && docker compose up -d --build
 # first start: create the root user in the console, issue an access token, then
 node ../scripts/newapi-apply-options.mjs
+node ../scripts/newapi-apply-pricing.mjs   # model prices from deploy/new-api/pricing.json
 ```
 
 On GCP (europe-north1): `deploy/gcp/create.sh` (VM + IP + firewall), `deploy/gcp/cloudsql.sh`

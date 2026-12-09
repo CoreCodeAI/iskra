@@ -55,9 +55,10 @@
 价格换算（`web/src/lib/newapi.ts`）：
 
 - 按 token 计费：`₽/1M 输入 = model_ratio × $2 × 分组倍率 × 汇率`，输出再乘 `completion_ratio`；
-- 按次计费的视频：`₽/秒 = model_price × 分组倍率 × 汇率 ÷ catalog 里的 videoSeconds`；
+- 视频（任务插件按请求的秒数计费，`model_price` 就是每秒价格）：`₽/秒 = model_price × 分组倍率 × 汇率`；
 - 使用计费插件/表达式的模型，以及 New API 不可达时：用 `web/src/config/catalog.ts` 里的备用价；
-- 「经济 / 优先」两档对应 New API 分组 `default` / `priority`，倍数取两组倍率之比。
+- 「经济 / 优先」两档对应 New API 分组 `default` / `priority`，倍数取两组倍率之比；New API 里没有 `priority` 分组时，官网不显示这个切换；
+- 「同行价」是 catalog 里手写的俄罗斯同行锚点价（同型号同规格、含税），不是实时的，每两周按锚点定价表核对并更新 `marketCheckedAt`。
 
 价格每 10 分钟后台刷新一次；构建时 New API 不可达也不影响构建。
 
@@ -73,8 +74,16 @@ scripts/console-build.sh                       # Cloud Build 构建镜像，写�
 → 抽查注册、密钥、对话、视频任务、官网价格表、控制台外观（登录页、侧栏、一个表格页）。
 先读上游的发布说明，尤其是数据库迁移和破坏性变更。
 
+## 用户分组与模型价格
+
+- 所有用户都在 New API 分组 `default`（新注册用户默认就是它，分组倍率 1）。每个渠道除了自己的分组外都要加上
+  `default`，用户才能用到它的模型。只给 Claude Code 用的上游（只在「仅限CC」分组里的渠道）不加。
+- 基础价格写在 `deploy/new-api/pricing.json`，用 `node scripts/newapi-apply-pricing.mjs` 写入 New API
+  （`--dry-run` 先看 ₽ 价格）。每个模型的价格整体替换，重复执行没有副作用；文件里没写的模型不动。
+  定价依据写在文件开头的 `$comment` 里：国产模型按《俄罗斯中转站锚点定价表》，海外模型按官方美元价 1 倍。
+
 ## 新增一个模型到官网价格表
 
-1. 在 New API 后台配置好渠道、模型名和价格；
+1. 在 New API 后台配置好渠道（分组带上 `default`）和模型名，在 `deploy/new-api/pricing.json` 里加上价格并执行上面的脚本；
 2. 在 `web/src/config/catalog.ts` 加一行，`id` 与 New API 里的模型名完全一致；
 3. 部署 web，10 分钟内价格自动同步。

@@ -1,6 +1,6 @@
 import "server-only";
 import { cacheLife } from "next/cache";
-import { catalog, pricingGroups, FALLBACK_PRIORITY_MULTIPLIER, type CatalogEntry } from "@/config/catalog";
+import { catalog, pricingGroups, type CatalogEntry } from "@/config/catalog";
 
 /**
  * Read-only bridge to New API's *public* endpoints (`/api/status`, `/api/pricing`).
@@ -44,14 +44,16 @@ export type PriceRow = {
   vendor: string;
   /** ₽, economy tier. llm: [in, out] per 1M tokens; video: [per second]. */
   ours: number[];
-  market: number[];
+  /** Named Russian competitor's price for the same model and spec, when there is one. */
+  market?: { prices: number[]; source: string };
   live: boolean;
 };
 
 export type PriceTable = {
   llm: PriceRow[];
   video: PriceRow[];
-  priorityMultiplier: number;
+  /** Priority ÷ economy group ratio; null when New API has no priority group (switch hidden). */
+  priorityMultiplier: number | null;
   /** true when at least one price came from New API. */
   live: boolean;
 };
@@ -84,8 +86,9 @@ function livePrice(entry: CatalogEntry, item: NewApiPricingItem | undefined, gro
     const input = item.model_ratio * USD_PER_1M_AT_RATIO_1 * groupRatio * rate;
     return [input, input * (item.completion_ratio || 1)];
   }
-  if (entry.kind === "video" && item.quota_type === 1 && item.model_price > 0 && entry.videoSeconds) {
-    return [(item.model_price * groupRatio * rate) / entry.videoSeconds];
+  // Video task plugins bill ModelPrice per second of the requested duration.
+  if (entry.kind === "video" && item.quota_type === 1 && item.model_price > 0) {
+    return [item.model_price * groupRatio * rate];
   }
   return null;
 }
@@ -122,7 +125,7 @@ export async function getPriceTable(): Promise<PriceTable> {
   return {
     llm,
     video,
-    priorityMultiplier: prio && eco > 0 ? prio / eco : FALLBACK_PRIORITY_MULTIPLIER,
+    priorityMultiplier: prio && eco > 0 ? prio / eco : null,
     live: [...llm, ...video].some((r) => r.live),
   };
 }

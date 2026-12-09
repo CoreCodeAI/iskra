@@ -268,3 +268,10 @@ func SearchRateLimit() func(c *gin.Context) {
 	}
 	return userRateLimitFactory(common.SearchRateLimitNum, common.SearchRateLimitDuration, "SR")
 }
+
+// UserPollRateLimit bounds how often one signed-in user may poll an endpoint:
+// at most maxRequestNum requests per duration seconds under scope. Iskra: the
+// wallet's on-chain deposit dialog polls its transfers every few seconds.
+func UserPollRateLimit(scope string, maxRequestNum int, duration int64) func(c *gin.Context) {
+	return userRateLimitFactory(maxRequestNum, duration, "UP:"+scope)
+}

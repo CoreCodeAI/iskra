@@ -26,6 +26,8 @@ const (
 	SystemTaskTypeAsyncTaskPoll  = "async_task_poll"
 	SystemTaskTypeChannelBalance = "channel_balance"
 	SystemTaskTypeCleanup        = "system_task_cleanup"
+	// Iskra: credits on-chain deposits from the deposit service's feed
+	SystemTaskTypeChainDeposit = "chain_deposit"
 
 	systemTaskCleanupBatchSize = 500
 )

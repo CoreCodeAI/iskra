@@ -294,3 +294,15 @@ func sendGotifyNotify(gotifyUrl string, gotifyToken string, priority int, data d
 
 	return nil
 }
+
+// NotifyChainDepositWatchers sends an on-chain deposit notice (a credit, or an
+// alert from the deposit service) to the root user through their notification
+// channel, and writes it to the system log either way. Iskra addition.
+func NotifyChainDepositWatchers(subject string, content string) {
+	common.SysLog(common.LogText("chain deposit notice: %s: %s", subject, content))
+	notifyAdmins("chain_deposit", func(role int, _ dto.UserSetting) bool {
+		return role == common.RoleRootUser
+	}, func(string) (string, string) {
+		return subject, content
+	})
+}

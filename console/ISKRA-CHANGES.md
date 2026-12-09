@@ -9,7 +9,34 @@ Running service: https://iskraapi.com — source: https://github.com/CoreCodeAI/
 
 ## Changes (2026-12)
 
-Frontend only (`web/`); the Go backend is unmodified.
+### USDT / USDC top-ups through per-user deposit addresses
+
+Ported from CoreCode's New API fork. Each user gets an EVM deposit address from the deposit
+service (`../deposit`); whatever USDT or USDC reaches it is credited, one dollar of balance per
+coin, and swept to the treasury.
+
+- Backend: `controller/topup_chain_deposit.go` (new: signed calls to the service, address,
+  "I've sent it" check, transfer activity, the feed pass that credits),
+  `model/chain_deposit.go` (new: tables `chain_deposit_credits` and `chain_deposit_cursors`,
+  the credit transaction), `setting/payment_chain_deposit.go` (new: options
+  `ChainDepositEnabled`, `ChainDepositAdminOnly`, `ChainDepositApiUrl`,
+  `ChainDepositHmacSecret`), wired in `model/option.go`, `model/main.go` (migration),
+  `model/topup.go` (payment method `chain_deposit`), `model/system_task.go` and
+  `controller/system_task_handlers.go` (a 15-second crediting task),
+  `controller/topup.go` (`chain_deposit_available` in the top-up info),
+  `controller/payment_webhook_availability.go`, `router/api-router.go`,
+  `middleware/access_token_routes.go`, `middleware/rate-limit.go` (`UserPollRateLimit`),
+  `service/user_notify.go` (credits and alerts go to the root user's notification channel).
+- Tests: `controller/topup_chain_deposit_test.go` (new; `CHAIN_DEPOSIT_TEST_DSN` runs it on
+  MySQL or PostgreSQL).
+- Frontend: `features/wallet/components/chain-deposit-card.tsx`,
+  `components/dialogs/chain-deposit-dialog.tsx`, `components/dialogs/chain-deposit-progress.tsx`,
+  `lib/chain-deposit.ts` (+ test) (all new), `api.ts`, `types.ts`, `index.tsx`; strings in the
+  seven locale files.
+
+### Brand
+
+Frontend only (`web/`).
 
 - `web/src/styles/iskra.css` (new): Iskra palette, Manrope / Unbounded typefaces,
   spark-gradient primary buttons, glass cards. Imported from `styles/index.css`.

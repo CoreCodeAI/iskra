@@ -17,6 +17,7 @@
 |---|---|---|
 | `/`、`/ru`、`/en`、`/zh`、`/_next/*`、`/llms*.txt`、`/robots.txt`、`/sitemap.xml`、图标和分享图 | web | 品牌官网、三语、SEO/GEO、实时价格表 |
 | 其余全部（`/sign-in`、`/dashboard`、`/keys`、`/wallet`、`/pricing`、`/api/*`、`/v1/*` …） | console | 注册登录、API 密钥、充值、用量、管理后台、OpenAI / Anthropic / Gemini 兼容接口 |
+| `/api/deposit/alchemy/*` | deposit（内网 `iskra-deposit:8080`） | Alchemy 的链上转账 webhook，只放行这一条路径 |
 | `api.iskraapi.com` | console | 同一后端，给已有集成和文档用 |
 | `console.iskraapi.com`、`www.iskraapi.com` | — | 301 跳到 `iskraapi.com` 的同一路径 |
 
@@ -81,6 +82,29 @@ scripts/console-build.sh                       # Cloud Build 构建镜像，写�
 - 基础价格写在 `deploy/new-api/pricing.json`，用 `node scripts/newapi-apply-pricing.mjs` 写入 New API
   （`--dry-run` 先看 ₽ 价格）。每个模型的价格整体替换，重复执行没有副作用；文件里没写的模型不动。
   定价依据写在文件开头的 `$comment` 里：国产模型按《俄罗斯中转站锚点定价表》，海外模型按官方美元价 1 倍。
+
+## USDT / USDC 充值（链上充值地址）
+
+照搬 CoreCode 的方案：每个用户一个专属 EVM 充值地址（BSC 和 Arbitrum 上是同一个），转多少入账多少，
+每 1 USDT 或 USDC 记 1 美元余额（界面上按 82 ₽ 显示）。不足 1 美元的部分累计到 1 美元再入账。
+
+- **deposit 服务**（`deposit/`，抄自 corecode-deposit）：跑在单独的机器 `iskra-deposit`
+  （内网 `10.240.15.4`），只有它能读助记词。负责发地址、通过 Alchemy webhook 和每 30 分钟一次的对账
+  发现到账，并用第二个节点复核后才上报累计到账额；还负责把币归集到金库
+  `0xB1b68E8a03950Fb22205CC9Fcc7B08cE29253739`。金库地址写死在代码里，改它要重新发版。
+  机器、密钥、Gas 钱包和备份见 `deposit/README.md`，发版用 `deposit/deploy/deploy.sh`。
+- **console**：钱包页的「USDT / USDC 充值」卡片打开充值地址弹窗。后台每 15 秒读一次服务的累计到账，
+  按差额入账：写一条 `top_ups` 记录，支付方式 `chain_deposit`。改动清单见 `console/ISKRA-CHANGES.md`。
+  选项都在「系统设置 → 支付」里，也可以通过 `PUT /api/option/` 改：
+  - `ChainDepositApiUrl` = `http://10.240.15.4:8081`
+  - `ChainDepositHmacSecret` = Secret Manager 里 `iskra-deposit-app-hmac` 的值
+  - `ChainDepositEnabled`：总开关。关掉后不再发新地址，已发的地址照常入账。
+  - `ChainDepositAdminOnly`：只对管理员开放，用来上线前先实测一笔真实充值。
+  - 另外，支付合规条款要先确认，否则这个入口不显示。
+- **通知**：每笔到账和服务告警（Gas 不足、归集失败、两个节点数据不一致等）都发到 root 用户的通知渠道
+  （个人设置 → 通知；默认是邮件），同时写进系统日志。
+- **Gas 钱包** `0xF9E499d5A028e5a91b9fA92028E6Aa903ef419Ed` 用来付归集的手续费：BSC 上要放 BNB，
+  Arbitrum 上要放 ETH。余额不够时只是暂停归集，入账不受影响，同时会告警。
 
 ## 新增一个模型到官网价格表
 

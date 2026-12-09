@@ -31,6 +31,8 @@ const (
 	PaymentMethodWaffo        = "waffo"
 	PaymentMethodWaffoPancake = "waffo_pancake"
 	PaymentMethodBalance      = "balance"
+	// Iskra: USDT/USDC sent to the user's own deposit address
+	PaymentMethodChainDeposit = "chain_deposit"
 )
 
 const (
@@ -40,6 +42,7 @@ const (
 	PaymentProviderWaffo        = "waffo"
 	PaymentProviderWaffoPancake = "waffo_pancake"
 	PaymentProviderBalance      = "balance"
+	PaymentProviderChainDeposit = "chain_deposit"
 )
 
 var (

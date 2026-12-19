@@ -168,23 +168,23 @@
     },
     "gpt-image-2": {
       "billing_setting.billing_mode": "tiered_expr",
-      "billing_setting.billing_expr": "tier(\"standard\", p * 5 + cr * 1.25 + img * 8 + img_cr * 2 + c * 30)"
+      "billing_setting.billing_expr": "tier(\"image\", fixed(0.15365854)) * image_count * ((param(\"size\") == \"1024x1024\" || param(\"size\") == \"1024x768\" || param(\"size\") == \"768x1024\" || param(\"size\") == \"1024x576\" || param(\"size\") == \"576x1024\" || param(\"size\") == \"1024x640\" || param(\"size\") == \"640x1024\" || param(\"size\") == \"512x512\" || param(\"size\") == \"256x256\" || param(\"size\") == \"1k\" || param(\"size\") == \"1K\") ? 0.5 : 1) * ((param(\"size\") == \"3840x2160\" || param(\"size\") == \"2160x3840\" || param(\"size\") == \"3840x3840\" || param(\"size\") == \"4096x4096\" || param(\"size\") == \"4096x2304\" || param(\"size\") == \"2304x4096\" || param(\"size\") == \"2560x1440\" || param(\"size\") == \"1440x2560\" || param(\"size\") == \"2560x2560\" || param(\"size\") == \"4k\" || param(\"size\") == \"4K\") ? 1.5 : 1)"
     },
     "gpt-image-2.5-flare": {
       "billing_setting.billing_mode": "tiered_expr",
-      "billing_setting.billing_expr": "tier(\"standard\", p * 5 + cr * 1.25 + img * 8 + img_cr * 2 + c * 30)"
+      "billing_setting.billing_expr": "tier(\"image\", fixed(0.15365854)) * image_count * ((param(\"size\") == \"1024x1024\" || param(\"size\") == \"1024x768\" || param(\"size\") == \"768x1024\" || param(\"size\") == \"1024x576\" || param(\"size\") == \"576x1024\" || param(\"size\") == \"1024x640\" || param(\"size\") == \"640x1024\" || param(\"size\") == \"512x512\" || param(\"size\") == \"256x256\" || param(\"size\") == \"1k\" || param(\"size\") == \"1K\") ? 0.5 : 1) * ((param(\"size\") == \"3840x2160\" || param(\"size\") == \"2160x3840\" || param(\"size\") == \"3840x3840\" || param(\"size\") == \"4096x4096\" || param(\"size\") == \"4096x2304\" || param(\"size\") == \"2304x4096\" || param(\"size\") == \"2560x1440\" || param(\"size\") == \"1440x2560\" || param(\"size\") == \"2560x2560\" || param(\"size\") == \"4k\" || param(\"size\") == \"4K\") ? 1.5 : 1)"
     },
     "gpt-image-2.5-sunburst": {
       "billing_setting.billing_mode": "tiered_expr",
-      "billing_setting.billing_expr": "tier(\"standard\", p * 5 + cr * 1.25 + img * 8 + img_cr * 2 + c * 30)"
+      "billing_setting.billing_expr": "tier(\"image\", fixed(0.15365854)) * image_count * ((param(\"size\") == \"1024x1024\" || param(\"size\") == \"1024x768\" || param(\"size\") == \"768x1024\" || param(\"size\") == \"1024x576\" || param(\"size\") == \"576x1024\" || param(\"size\") == \"1024x640\" || param(\"size\") == \"640x1024\" || param(\"size\") == \"512x512\" || param(\"size\") == \"256x256\" || param(\"size\") == \"1k\" || param(\"size\") == \"1K\") ? 0.5 : 1) * ((param(\"size\") == \"3840x2160\" || param(\"size\") == \"2160x3840\" || param(\"size\") == \"3840x3840\" || param(\"size\") == \"4096x4096\" || param(\"size\") == \"4096x2304\" || param(\"size\") == \"2304x4096\" || param(\"size\") == \"2560x1440\" || param(\"size\") == \"1440x2560\" || param(\"size\") == \"2560x2560\" || param(\"size\") == \"4k\" || param(\"size\") == \"4K\") ? 1.5 : 1)"
     },
     "gpt-image-2.6-flare": {
       "billing_setting.billing_mode": "tiered_expr",
-      "billing_setting.billing_expr": "tier(\"standard\", p * 5 + cr * 1.25 + img * 8 + img_cr * 2 + c * 30)"
+      "billing_setting.billing_expr": "tier(\"image\", fixed(0.15365854)) * image_count * ((param(\"size\") == \"1024x1024\" || param(\"size\") == \"1024x768\" || param(\"size\") == \"768x1024\" || param(\"size\") == \"1024x576\" || param(\"size\") == \"576x1024\" || param(\"size\") == \"1024x640\" || param(\"size\") == \"640x1024\" || param(\"size\") == \"512x512\" || param(\"size\") == \"256x256\" || param(\"size\") == \"1k\" || param(\"size\") == \"1K\") ? 0.5 : 1) * ((param(\"size\") == \"3840x2160\" || param(\"size\") == \"2160x3840\" || param(\"size\") == \"3840x3840\" || param(\"size\") == \"4096x4096\" || param(\"size\") == \"4096x2304\" || param(\"size\") == \"2304x4096\" || param(\"size\") == \"2560x1440\" || param(\"size\") == \"1440x2560\" || param(\"size\") == \"2560x2560\" || param(\"size\") == \"4k\" || param(\"size\") == \"4K\") ? 1.5 : 1)"
     },
     "gpt-image-2.6-sunburst": {
       "billing_setting.billing_mode": "tiered_expr",
-      "billing_setting.billing_expr": "tier(\"standard\", p * 5 + cr * 1.25 + img * 8 + img_cr * 2 + c * 30)"
+      "billing_setting.billing_expr": "tier(\"image\", fixed(0.15365854)) * image_count * ((param(\"size\") == \"1024x1024\" || param(\"size\") == \"1024x768\" || param(\"size\") == \"768x1024\" || param(\"size\") == \"1024x576\" || param(\"size\") == \"576x1024\" || param(\"size\") == \"1024x640\" || param(\"size\") == \"640x1024\" || param(\"size\") == \"512x512\" || param(\"size\") == \"256x256\" || param(\"size\") == \"1k\" || param(\"size\") == \"1K\") ? 0.5 : 1) * ((param(\"size\") == \"3840x2160\" || param(\"size\") == \"2160x3840\" || param(\"size\") == \"3840x3840\" || param(\"size\") == \"4096x4096\" || param(\"size\") == \"4096x2304\" || param(\"size\") == \"2304x4096\" || param(\"size\") == \"2560x1440\" || param(\"size\") == \"1440x2560\" || param(\"size\") == \"2560x2560\" || param(\"size\") == \"4k\" || param(\"size\") == \"4K\") ? 1.5 : 1)"
     },
     "grok-4.5": {
       "billing_setting.billing_mode": "tiered_expr",

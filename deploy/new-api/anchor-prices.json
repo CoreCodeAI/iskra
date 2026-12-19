@@ -6,7 +6,8 @@
     "`group` is the group the survey priced against. For the Claude, GPT and DeepSeek families that is the group its section heading names, which is not always the dearest one that serves the model: Claude is priced against 可外接 at 2.05, so 满血自建号池 at 2.1 lands 2.4% above the table's figure. Every other family here sells through exactly one group, so there is no choice to make.",
     "`in`/`out` are RUB per 1M tokens. Cache terms are not priced here: they are fixed multiples of the input price, so they scale with it.",
     "`perSecond` is RUB per second of video; `perCall` is RUB for one call whatever its length (the '-fixed' models, whose upstream also charges per call).",
-    "Not anchored, and why: five models pricing.json carries but no Iskra channel serves (claude-haiku-4-5, claude-opus-4-5, claude-sonnet-4-5, gemini-3.8-flash, grok-imagine-image), which have no group to be priced against. The gpt-image models were held back on 2026-12-19 over a suspected loss; that rested on a miscomputed comparison with CoreCode and they are anchored now. What survives is that they bill per token with no size multiplier while CoreCode bills per image with one - a shape, not a price (see docs/pricing/2026-12-19-russian-anchors-part-2.md section 5).",
+    "`perImage` is RUB for one 2K image, the shape CoreCode uses for gpt-image: charged per picture, halved for a 1K size and multiplied by 1.5 for a 4K one, with any other size paying the base. The base is the largest one that keeps every size under half its ProxyAPI equivalent, which is the 1K size (see docs/pricing/2026-12-20-gpt-image-per-image.md).",
+    "Not anchored, and why: five models pricing.json carries but no Iskra channel serves (claude-haiku-4-5, claude-opus-4-5, claude-sonnet-4-5, gemini-3.8-flash, grok-imagine-image), which have no group to be priced against.",
     "Re-check every two weeks: Russian resellers move often, and ProxyAPI's Seedance promotion ends 2026-12-31."
   ],
   "checked": "2026-12-19",
@@ -156,28 +157,23 @@
     },
     "gpt-image-2": {
       "group": "GPT生图1-4K",
-      "in": 410,
-      "out": 2460
+      "perImage": 12.6
     },
     "gpt-image-2.5-flare": {
       "group": "GPT生图1-4K",
-      "in": 410,
-      "out": 2460
+      "perImage": 12.6
     },
     "gpt-image-2.5-sunburst": {
       "group": "GPT生图1-4K",
-      "in": 410,
-      "out": 2460
+      "perImage": 12.6
     },
     "gpt-image-2.6-flare": {
       "group": "GPT生图1-4K",
-      "in": 410,
-      "out": 2460
+      "perImage": 12.6
     },
     "gpt-image-2.6-sunburst": {
       "group": "GPT生图1-4K",
-      "in": 410,
-      "out": 2460
+      "perImage": 12.6
     },
     "gemini-4-neon": {
       "group": "Gemini-Ultra",

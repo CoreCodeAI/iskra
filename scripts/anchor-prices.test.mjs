@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { applyAnchors, coefficient, priceModel, scaleExpr, setSeconds } from "./anchor-prices.mjs";
+import { applyAnchors, coefficient, imageExpr, priceModel, scaleExpr, setSeconds } from "./anchor-prices.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => JSON.parse(readFileSync(join(root, p), "utf8"));
@@ -178,6 +178,11 @@ test("the shipped files agree: every anchor lands on its ruble price", () => {
       assert.ok(Math.abs(got - want) < 0.01, `${name}: ${got} ₽, anchored at ${want}`);
       continue;
     }
+    if (anchor.perImage !== undefined) {
+      const got = Number(expr.match(/fixed\((\d+(?:\.\d+)?)\)/)[1]) * perUsd;
+      assert.ok(Math.abs(got - anchor.perImage) < 0.01, `${name}: ${got} ₽, anchored at ${anchor.perImage}`);
+      continue;
+    }
     const input = p.ModelRatio !== undefined
       ? p.ModelRatio * 2 * perUsd
       : coefficient(expr, "p") * perUsd;
@@ -240,4 +245,69 @@ test("every anchored group is one New API offers", () => {
     assert.ok(anchor.group in options.GroupRatio, `${name}: ${anchor.group} has no ratio`);
     assert.ok(anchor.group in options.UserUsableGroups, `${name}: ${anchor.group} is not on sale`);
   }
+});
+
+// CoreCode's own gpt-image expression, read out of its production options on 2026-12-20
+// (`billing_setting.billing_expr`, identical for all five models). Iskra bills image models
+// the same way, so its expression must differ from this one in the base price and nothing
+// else: a size CoreCode halves and Iskra does not would charge two customers of the same
+// upstream differently for the same picture.
+const CORECODE_IMAGE_EXPR =
+  'tier("image", fixed(0.32)) * image_count' +
+  ' * ((param("size") == "1024x1024" || param("size") == "1024x768" || param("size") == "768x1024"' +
+  ' || param("size") == "1024x576" || param("size") == "576x1024" || param("size") == "1024x640"' +
+  ' || param("size") == "640x1024" || param("size") == "512x512" || param("size") == "256x256"' +
+  ' || param("size") == "1k" || param("size") == "1K") ? 0.5 : 1)' +
+  ' * ((param("size") == "3840x2160" || param("size") == "2160x3840" || param("size") == "3840x3840"' +
+  ' || param("size") == "4096x4096" || param("size") == "4096x2304" || param("size") == "2304x4096"' +
+  ' || param("size") == "2560x1440" || param("size") == "1440x2560" || param("size") == "2560x2560"' +
+  ' || param("size") == "4k" || param("size") == "4K") ? 1.5 : 1)';
+
+const withoutBase = (expr) => expr.replace(/fixed\([0-9.]+\)/, "fixed(B)");
+
+test("an image model is billed by the picture, in the shape CoreCode uses", () => {
+  assert.equal(withoutBase(imageExpr(0.32)), withoutBase(CORECODE_IMAGE_EXPR));
+  assert.equal(imageExpr(0.32), CORECODE_IMAGE_EXPR, "and at the same base, the same expression");
+});
+
+test("every shipped image model matches CoreCode's shape apart from its base", () => {
+  const anchors = read("deploy/new-api/anchor-prices.json").models;
+  const priced = read("deploy/new-api/pricing.json").models;
+  const imaged = Object.entries(anchors).filter(([, a]) => a.perImage !== undefined);
+  assert.ok(imaged.length > 0, "no model is anchored per image; this test would prove nothing");
+  for (const [name] of imaged) {
+    assert.equal(priced[name]["billing_setting.billing_mode"], "tiered_expr", name);
+    assert.equal(withoutBase(priced[name]["billing_setting.billing_expr"]), withoutBase(CORECODE_IMAGE_EXPR), name);
+  }
+});
+
+test("a per-image anchor is the price of one 2K image, halved at 1K and 1.5x at 4K", () => {
+  // 12.6 ₽ for a 2K picture in a group priced at its own ratio: the expression stores the
+  // base in credit units, and the multipliers are read back as the rubles each size costs.
+  const next = priceModel("gpt-image-2", { perImage: 12.6 }, {}, 82);
+  const base = Number(next["billing_setting.billing_expr"].match(/fixed\(([0-9.]+)\)/)[1]);
+  assert.ok(Math.abs(base * 82 - 12.6) < 0.01, `2K: ${base * 82} ₽`);
+  assert.ok(Math.abs(base * 0.5 * 82 - 6.3) < 0.01, `1K: ${base * 0.5 * 82} ₽`);
+  assert.ok(Math.abs(base * 1.5 * 82 - 18.9) < 0.01, `4K: ${base * 1.5 * 82} ₽`);
+});
+
+test("switching a model to per-image drops the per-token ratios it carried", () => {
+  // The five gpt-image models billed `p * 5 + c * 30` through ModelRatio-shaped siblings.
+  // Leaving a ModelRatio behind would have the board quote a per-token price for a model
+  // that charges per picture, and whatever reads the plain fields would believe it.
+  const next = priceModel(
+    "gpt-image-2",
+    { perImage: 12.6 },
+    { ModelRatio: 2.5, CompletionRatio: 6, "billing_setting.billing_expr": 'tier("standard", p * 5 + c * 30)' },
+    82
+  );
+  assert.equal(next.ModelRatio, undefined);
+  assert.equal(next.CompletionRatio, undefined);
+  assert.match(next["billing_setting.billing_expr"], /^tier\("image", fixed\(/);
+});
+
+test("repricing an image model is a fixed point", () => {
+  const once = priceModel("gpt-image-2", { perImage: 12.6 }, {}, 82);
+  const twice = priceModel("gpt-image-2", { perImage: 12.6 }, once, 82);
+  assert.deepEqual(twice, once);
 });

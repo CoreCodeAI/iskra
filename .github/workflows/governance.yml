@@ -36,6 +36,11 @@ jobs:
           node scripts/lessons.mjs check
           node --test scripts/lessons.test.mjs scripts/clean-worktrees.test.mjs
 
+      - name: Verify prices still match the rubles they were agreed at
+        run: |
+          node scripts/anchor-prices.mjs --check
+          node --test scripts/anchor-prices.test.mjs
+
       - name: Check shell script syntax
         run: bash -n deploy/gcp/*.sh scripts/*.sh
 

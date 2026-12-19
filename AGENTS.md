@@ -75,6 +75,8 @@ Governance checks use the Node standard library and run in CI
 node scripts/verify-agent-notes.mjs
 node scripts/lessons.mjs check
 node --test scripts/lessons.test.mjs scripts/clean-worktrees.test.mjs
+node scripts/anchor-prices.mjs --check
+node --test scripts/anchor-prices.test.mjs
 bash -n deploy/gcp/*.sh scripts/*.sh
 git diff --check
 ```

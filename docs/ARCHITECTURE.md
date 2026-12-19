@@ -111,14 +111,23 @@ cd console/web && bun install && bun run test  # 测试
 - 分组名和说明写在 `deploy/new-api/options.json` 的 `GroupRatio`、`UserUsableGroups`，
   用 `node scripts/newapi-apply-options.mjs` 写入（`--dry-run` 先看）。分组名必须和 CoreCode
   `GET /api/option/` 里存的一模一样（有的名字带全角空格和混用括号），照抄，不要手打。
-- **分组倍率是 Iskra 自己定的**，现在是从 CoreCode 搬过来的占位值，等待按俄罗斯市场重调。
+- **分组倍率是 Iskra 自己定的**，写在 `deploy/new-api/options.json` 的 `GroupRatio`，和 CoreCode 一致：
+  同一个模型在各分组之间的差价由它决定，别处不复制一份。
 - `default` 不是可选分组，和 CoreCode 一样：没有渠道挂 `default`，所以密钥必须指定分组。
 - 渠道由 `corecode-infra` 的 `scripts/sync-iskra-channels.py` 从 CoreCode 同步，不要手改；
   改了下次同步会被覆盖。它只同步渠道，不碰分组倍率和模型价格。
-- 基础价格写在 `deploy/new-api/pricing.json`，用 `node scripts/newapi-apply-pricing.mjs` 写入 New API
-  （`--dry-run` 先看 ₽ 价格）。每个模型的价格整体替换，重复执行没有副作用；文件里没写的模型不动。
-  定价依据写在文件开头的 `$comment` 里：国产模型按《俄罗斯中转站锚点定价表》，海外模型按官方美元价 1 倍；
-  同步带进来的新模型先用 CoreCode 的价占位，也记在 `$comment` 里。
+- **价格用卢布定，不用美元。** 决定写在 `deploy/new-api/anchor-prices.json`：每个模型一个卢布价，
+  外加它是按哪个分组定的（竞品表各节标题点名的那个：Claude 可外接、GPT 普通组、GPT UltraFast、
+  DeepSeek 官Key、视频组）。出处是 [`docs/pricing/2026-12-19-russian-anchors.md`](pricing/2026-12-19-russian-anchors.md)，
+  每两周复核一次。
+- `node scripts/anchor-prices.mjs` 按 `GroupRatio` 和汇率把卢布换算成 New API 要的美元底价，
+  写进 `deploy/new-api/pricing.json`；`--check` 验两者没走偏，CI 会跑。**不要手改 `pricing.json` 里
+  被锚定的那些模型**，改 `anchor-prices.json` 再重新生成。手算这步出过事：价格板曾按汇率 7.3 生成，
+  而站点按 82 显示，每个价格都只有真实卢布价的九分之一。
+- `node scripts/newapi-apply-pricing.mjs` 把 `pricing.json` 写入 New API（`--dry-run` 先看 ₽ 价格）。
+  每个模型整体替换，重复执行没有副作用；文件里没写的模型不动。
+- 竞品表没覆盖的模型（Gemini、Grok、GLM、MiniMax、gpt-image、`wan-3.0-*`、`seedance-2.5-720p-fixed`）
+  在 `anchor-prices.json` 里没有条目，仍用 `pricing.json` 里的旧价，多数还是 CoreCode 的占位值。
 
 ## USDT / USDC 充值（链上充值地址）
 
@@ -160,7 +169,9 @@ cd console/web && bun install && bun run test  # 测试
 
 1. 在 `corecode-app` 那边配好渠道和模型；
 2. 在 `corecode-infra` 跑 `python3 scripts/sync-iskra-channels.py`（先看计划，再 `--apply`）；
-3. 在 `deploy/new-api/pricing.json` 里给新模型加价格，跑 `node scripts/newapi-apply-pricing.mjs`。
+3. 给新模型定价：有竞品锚点就写进 `deploy/new-api/anchor-prices.json` 再跑
+   `node scripts/anchor-prices.mjs`，没有就直接写 `deploy/new-api/pricing.json`；
+   然后跑 `node scripts/newapi-apply-pricing.mjs`。
    **不要漏这步**：没写价格的模型按 New API 的默认倍率 37.5 计费。
 
 价格页自己会列出来，不需要改官网。

@@ -1,12 +1,10 @@
 {
   "$comment": [
-    "Base model prices for New API, managed as code. Applied with scripts/newapi-apply-pricing.mjs (PATCH /api/option/model_pricing; every model's pricing is replaced as a whole, so re-running is idempotent).",
-    "Units are New API's: ModelRatio 1 = $2 per 1M input tokens, CompletionRatio/CacheRatio are multiples of the input price, ModelPrice is USD (video: per second, '-fixed': per request), billing_expr coefficients are USD per 1M tokens. Users see ₽ at general_setting.custom_currency_exchange_rate (RUB_PER_USD = 82), so ₽ = USD × 82.",
-    "Chinese models: list prices from 俄罗斯中转站锚点定价表 (2026-12-08), anchored below ProxyAPI/AITunnel. Models not in that table are scaled from their sibling by the upstream price ratio.",
-    "Western models (Claude, GPT, Gemini, Grok, gpt-image): the official USD list price, 1×, as published by the upstream (usdj.zzshu.cc), including its long-context tiers and cache prices.",
-    "Video: ₽ per second from the anchor table; 480p/Wan 480p at about half the 720p price; seedance-2.5-720p-fixed = one 5–30 s 720p video for the price of 10 s.",
-    "Prices apply to group 'default' (GroupRatio 1). Review the anchor table every two weeks.",
-    "Models the channel sync (corecode-infra's scripts/sync-iskra-channels.py) brought in, priced at CoreCode's figures as a placeholder so none of them falls back to New API's default ratio of 37.5. These are not Russian anchor prices and are expected to be retuned: claude-fable-5-2, claude-opus-4-5, claude-sonnet-4-5, gpt-6.3-astra, grok-imagine-image, seedance-2.0-fast-480p, seedance-2.0-fast-720p, seedance-2.0-mini-480p, seedance-2.0-mini-720p, wan-happy-1080p, wan-happy-480p, wan-happy-720p, wan-happy-prime-1080p, wan-happy-prime-480p, wan-happy-prime-720p."
+    "Base model prices for New API, in USD. GENERATED for every model listed in anchor-prices.json: run `node scripts/anchor-prices.mjs` rather than editing those by hand, and `--check` (which CI runs) proves the two still agree.",
+    "Prices are decided in rubles, against one named group, in deploy/new-api/anchor-prices.json; its source is docs/pricing/2026-12-19-russian-anchors.md, re-checked every two weeks. New API charges base x GroupRatio and shows RUB = USD x RUB_PER_USD, so the base stored here is the ruble price divided by both.",
+    "Units are New API's: ModelRatio 1 = $2 per 1M input tokens, CompletionRatio/CacheRatio are multiples of the input price, ModelPrice is USD (video: per second, '-fixed': per request), billing_expr coefficients are USD per 1M tokens.",
+    "Models with no anchor entry are not generated and are edited here directly. They are the ones the Russian survey does not cover - Gemini, Grok, GLM, MiniMax, gpt-image, wan-3.0-*, seedance-2.5-720p-fixed - and most still carry CoreCode's figure as a placeholder rather than a Russian one.",
+    "A model with no price at all bills at New API's default ratio of 37.5, so never leave one out."
   ],
   "models": {
     "MiniMax-M3": {
@@ -25,12 +23,12 @@
       "CacheRatio": 0.06
     },
     "claude-fable-5-2": {
-      "ModelRatio": 6,
+      "ModelRatio": 2.58179655,
       "CompletionRatio": 5,
       "CacheRatio": 0.025,
       "CreateCacheRatio": 1.25,
       "billing_setting.billing_mode": "tiered_expr",
-      "billing_setting.billing_expr": "tier(\"base\", p * 8 + c * 40 + cr * 0.2 + cc * 10 + cc1h * 16)"
+      "billing_setting.billing_expr": "tier(\"base\", p * 5.1635931 + c * 25.8179655 + cr * 0.12908983 + cc * 6.45449137 + cc1h * 10.3271862)"
     },
     "claude-haiku-4-5": {
       "billing_setting.billing_mode": "tiered_expr",
@@ -38,7 +36,7 @@
     },
     "claude-haiku-5-5": {
       "billing_setting.billing_mode": "tiered_expr",
-      "billing_setting.billing_expr": "len <= 100000 ? tier(\"0_100k\", p * 0.1 + cr * 0.01 + cc * 0.125 + cc1h * 0.2 + c * 0.5) : tier(\"100k_plus\", p * 0.5 + cr * 0.05 + cc * 0.625 + cc1h * 1 + c * 2.5)"
+      "billing_setting.billing_expr": "len <= 100000 ? tier(\"0_100k\", p * 0.0892326 + cr * 0.00892326 + cc * 0.11154075 + cc1h * 0.1784652 + c * 0.446163) : tier(\"100k_plus\", p * 0.446163 + cr * 0.0446163 + cc * 0.55770375 + cc1h * 0.892326 + c * 2.23081499)"
     },
     "claude-opus-4-5": {
       "billing_setting.billing_mode": "tiered_expr",
@@ -46,23 +44,23 @@
     },
     "claude-opus-4-6": {
       "billing_setting.billing_mode": "tiered_expr",
-      "billing_setting.billing_expr": "tier(\"standard\", p * 5 + cr * 0.5 + cc * 6.25 + cc1h * 10 + c * 25)"
+      "billing_setting.billing_expr": "tier(\"standard\", p * 4.5092207 + cr * 0.45092207 + cc * 5.63652588 + cc1h * 9.0184414 + c * 22.54312909)"
     },
     "claude-opus-4-7": {
       "billing_setting.billing_mode": "tiered_expr",
-      "billing_setting.billing_expr": "tier(\"standard\", p * 5 + cr * 0.5 + cc * 6.25 + cc1h * 10 + c * 25)"
+      "billing_setting.billing_expr": "tier(\"standard\", p * 4.5092207 + cr * 0.45092207 + cc * 5.63652588 + cc1h * 9.0184414 + c * 22.54312909)"
     },
     "claude-opus-4-8": {
       "billing_setting.billing_mode": "tiered_expr",
-      "billing_setting.billing_expr": "tier(\"standard\", p * 5 + cr * 0.5 + cc * 6.25 + cc1h * 10 + c * 25)"
+      "billing_setting.billing_expr": "tier(\"standard\", p * 4.5092207 + cr * 0.45092207 + cc * 5.63652588 + cc1h * 9.0184414 + c * 22.54312909)"
     },
     "claude-opus-5": {
       "billing_setting.billing_mode": "tiered_expr",
-      "billing_setting.billing_expr": "tier(\"standard\", p * 5 + cr * 0.5 + cc * 6.25 + cc1h * 10 + c * 25)"
+      "billing_setting.billing_expr": "tier(\"standard\", p * 4.5092207 + cr * 0.45092207 + cc * 5.63652588 + cc1h * 9.0184414 + c * 22.54312909)"
     },
     "claude-opus-5-5": {
       "billing_setting.billing_mode": "tiered_expr",
-      "billing_setting.billing_expr": "tier(\"standard\", p * 4 + cr * 0.2 + cc * 5 + cc1h * 8 + c * 20)"
+      "billing_setting.billing_expr": "tier(\"standard\", p * 2.58179655 + cr * 0.12908983 + cc * 3.22724569 + cc1h * 5.1635931 + c * 12.90898275)"
     },
     "claude-sonnet-4-5": {
       "billing_setting.billing_mode": "tiered_expr",
@@ -70,32 +68,32 @@
     },
     "claude-sonnet-4-6": {
       "billing_setting.billing_mode": "tiered_expr",
-      "billing_setting.billing_expr": "tier(\"standard\", p * 3 + cr * 0.3 + cc * 3.75 + cc1h * 6 + c * 15)"
+      "billing_setting.billing_expr": "tier(\"standard\", p * 2.30220107 + cr * 0.23022011 + cc * 2.87775134 + cc1h * 4.60440214 + c * 11.49910767)"
     },
     "claude-sonnet-5": {
       "billing_setting.billing_mode": "tiered_expr",
-      "billing_setting.billing_expr": "tier(\"standard\", p * 2 + cr * 0.2 + cc * 2.5 + cc1h * 4 + c * 10)"
+      "billing_setting.billing_expr": "tier(\"standard\", p * 1.78465199 + cr * 0.1784652 + cc * 2.23081499 + cc1h * 3.56930399 + c * 9.01249256)"
     },
     "claude-sonnet-5-5": {
       "billing_setting.billing_mode": "tiered_expr",
-      "billing_setting.billing_expr": "tier(\"standard\", p * 2 + cr * 0.1 + cc * 2.5 + cc1h * 4 + c * 10)"
+      "billing_setting.billing_expr": "tier(\"standard\", p * 1.48720999 + cr * 0.0743605 + cc * 1.85901249 + cc1h * 2.97441999 + c * 7.43604997)"
     },
     "codex-auto-review": {
       "billing_setting.billing_mode": "tiered_expr",
       "billing_setting.billing_expr": "tier(\"standard\", p * 5 + cr * 0.5 + c * 30)"
     },
     "deepseek-flash": {
-      "ModelRatio": 0.097561,
+      "ModelRatio": 0.09756098,
       "CompletionRatio": 4,
       "CacheRatio": 0.02
     },
     "deepseek-v4-pro": {
-      "ModelRatio": 0.439024,
+      "ModelRatio": 0.43902439,
       "CompletionRatio": 3,
       "CacheRatio": 0.033333
     },
     "deepseek-v4.1-flash": {
-      "ModelRatio": 0.097561,
+      "ModelRatio": 0.09756098,
       "CompletionRatio": 4,
       "CacheRatio": 0.02
     },
@@ -205,25 +203,25 @@
     },
     "seedance-2.0-fast-480p": {
       "billing_setting.billing_mode": "tiered_expr",
-      "billing_setting.billing_expr": "tier(\"base\", u(\"seconds\") * 0.24)"
+      "billing_setting.billing_expr": "tier(\"base\", u(\"seconds\") * 0.0702439)"
     },
     "seedance-2.0-fast-720p": {
       "billing_setting.billing_mode": "tiered_expr",
-      "billing_setting.billing_expr": "tier(\"base\", u(\"seconds\") * 0.50)"
+      "billing_setting.billing_expr": "tier(\"base\", u(\"seconds\") * 0.1404878)"
     },
     "seedance-2.0-mini-480p": {
       "billing_setting.billing_mode": "tiered_expr",
-      "billing_setting.billing_expr": "tier(\"base\", u(\"seconds\") * 0.15)"
+      "billing_setting.billing_expr": "tier(\"base\", u(\"seconds\") * 0.04682927)"
     },
     "seedance-2.0-mini-720p": {
       "billing_setting.billing_mode": "tiered_expr",
-      "billing_setting.billing_expr": "tier(\"base\", u(\"seconds\") * 0.32)"
+      "billing_setting.billing_expr": "tier(\"base\", u(\"seconds\") * 0.09365854)"
     },
     "seedance-2.5-480p": {
-      "ModelPrice": 0.146341
+      "ModelPrice": 0.13414634
     },
     "seedance-2.5-720p": {
-      "ModelPrice": 0.292683
+      "ModelPrice": 0.29268293
     },
     "seedance-2.5-720p-fixed": {
       "ModelPrice": 2.926829
@@ -236,27 +234,27 @@
     },
     "wan-happy-1080p": {
       "billing_setting.billing_mode": "tiered_expr",
-      "billing_setting.billing_expr": "tier(\"base\", u(\"seconds\") * 1.44)"
+      "billing_setting.billing_expr": "tier(\"base\", u(\"seconds\") * 0.20829268)"
     },
     "wan-happy-480p": {
       "billing_setting.billing_mode": "tiered_expr",
-      "billing_setting.billing_expr": "tier(\"base\", u(\"seconds\") * 0.36)"
+      "billing_setting.billing_expr": "tier(\"base\", u(\"seconds\") * 0.05207317)"
     },
     "wan-happy-720p": {
       "billing_setting.billing_mode": "tiered_expr",
-      "billing_setting.billing_expr": "tier(\"base\", u(\"seconds\") * 0.72)"
+      "billing_setting.billing_expr": "tier(\"base\", u(\"seconds\") * 0.10414634)"
     },
     "wan-happy-prime-1080p": {
       "billing_setting.billing_mode": "tiered_expr",
-      "billing_setting.billing_expr": "tier(\"base\", u(\"seconds\") * 2.30)"
+      "billing_setting.billing_expr": "tier(\"base\", u(\"seconds\") * 0.31231707)"
     },
     "wan-happy-prime-480p": {
       "billing_setting.billing_mode": "tiered_expr",
-      "billing_setting.billing_expr": "tier(\"base\", u(\"seconds\") * 0.58)"
+      "billing_setting.billing_expr": "tier(\"base\", u(\"seconds\") * 0.07817073)"
     },
     "wan-happy-prime-720p": {
       "billing_setting.billing_mode": "tiered_expr",
-      "billing_setting.billing_expr": "tier(\"base\", u(\"seconds\") * 1.15)"
+      "billing_setting.billing_expr": "tier(\"base\", u(\"seconds\") * 0.15621951)"
     }
   }
 }

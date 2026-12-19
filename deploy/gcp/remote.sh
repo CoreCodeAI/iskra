@@ -20,7 +20,32 @@ esac
 until docker info >/dev/null 2>&1; do echo "等待 Docker 安装完成…"; sleep 5; done
 mkdir -p "$DIR"
 caddy_before="$(sha256sum "$DIR/deploy/Caddyfile" 2>/dev/null || true)"
+
+# The install mirrors the release; it does not merge into it. Copying over the
+# old tree only adds and overwrites, so a file the release deleted stayed behind
+# and was still built: on 2026-12-19 a removed web/src/components/Pricing.tsx
+# compiled against the i18n that no longer declares it and failed the build.
+# $DIR holds nothing of the host's but deploy/.env, written here on the first
+# release, and DEPLOYED. Everything else is the commit. Databases are in named
+# Docker volumes, not here. The path stays the same, so the Caddyfile bind mount
+# keeps pointing at a real file.
+keep_env=""
+if [ -f "$DIR/deploy/.env" ]; then
+  keep_env="$(mktemp)"
+  cat "$DIR/deploy/.env" > "$keep_env"
+fi
+# Nothing is removed until the replacement is known to be a release, so a
+# truncated archive leaves the running install alone.
+for required in deploy/compose.yaml deploy/Caddyfile web/package.json; do
+  [ -e "$SRC/$required" ] || { echo "remote: the release has no $required; nothing was installed" >&2; exit 2; }
+done
+find "$DIR" -mindepth 1 -maxdepth 1 ! -name DEPLOYED -exec rm -rf {} +
 cp -a "$SRC/." "$DIR/"
+if [ -n "$keep_env" ]; then
+  cat "$keep_env" > "$DIR/deploy/.env"
+  chmod 600 "$DIR/deploy/.env"
+  rm -f "$keep_env"
+fi
 cd "$DIR/deploy"
 if [ ! -f .env ]; then
   r() { openssl rand -hex 24; }

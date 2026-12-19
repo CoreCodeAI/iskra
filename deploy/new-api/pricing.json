@@ -8,18 +8,18 @@
   ],
   "models": {
     "MiniMax-M3": {
-      "ModelRatio": 0.20122,
+      "ModelRatio": 0.20121951,
       "CompletionRatio": 4,
       "CacheRatio": 0.2
     },
     "MiniMax-M3.1-Flash": {
-      "ModelRatio": 0.097561,
-      "CompletionRatio": 4,
+      "ModelRatio": 0.09146341,
+      "CompletionRatio": 3.85714286,
       "CacheRatio": 0.1
     },
     "MiniMax-M4": {
-      "ModelRatio": 0.47561,
-      "CompletionRatio": 3.974359,
+      "ModelRatio": 0.47560976,
+      "CompletionRatio": 3.97435897,
       "CacheRatio": 0.06
     },
     "claude-fable-5-2": {
@@ -114,22 +114,22 @@
       "billing_setting.billing_expr": "tier(\"standard\", p * 3 + cr * 0.15 + ai * 3 + c * 15)"
     },
     "glm-5.3": {
-      "ModelRatio": 0.762195,
+      "ModelRatio": 0.76219512,
       "CompletionRatio": 3.52,
       "CacheRatio": 0.25
     },
     "glm-5.3-flash": {
-      "ModelRatio": 0.07622,
+      "ModelRatio": 0.07621951,
       "CompletionRatio": 3.52,
       "CacheRatio": 0.29
     },
     "glm-5.3-flashx": {
-      "ModelRatio": 0.189024,
+      "ModelRatio": 0.18902439,
       "CompletionRatio": 3.5,
       "CacheRatio": 0.285
     },
     "glm-5.3-prime": {
-      "ModelRatio": 1.52439,
+      "ModelRatio": 1.52439024,
       "CompletionRatio": 3.52,
       "CacheRatio": 0.25
     },
@@ -224,13 +224,13 @@
       "ModelPrice": 0.29268293
     },
     "seedance-2.5-720p-fixed": {
-      "ModelPrice": 2.926829
+      "ModelPrice": 2.92682927
     },
     "wan-3.0-480p": {
-      "ModelPrice": 0.060976
+      "ModelPrice": 0.05207317
     },
     "wan-3.0-720p": {
-      "ModelPrice": 0.115854
+      "ModelPrice": 0.10414634
     },
     "wan-happy-1080p": {
       "billing_setting.billing_mode": "tiered_expr",

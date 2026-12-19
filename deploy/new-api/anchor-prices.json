@@ -1,54 +1,250 @@
 {
   "$comment": [
-    "Russian competitor anchor prices for Iskra, in ₽, from 俄罗斯竞品锚点定价表 (checked 2026-12-19).",
+    "Russian competitor anchor prices for Iskra, in RUB. Sources: docs/pricing/2026-12-19-russian-anchors.md (39 models) and -part-2.md (the 21 it left out).",
     "This file holds the decision; deploy/new-api/pricing.json holds what New API needs. scripts/anchor-prices.mjs derives the second from the first and `--check` proves they still agree.",
-    "A price is decided in ₽ for one named group. New API charges base × GroupRatio, and shows ₽ = USD × RUB_PER_USD, so the stored base is ₽ ÷ (GroupRatio × RUB_PER_USD). Every other group follows from its own ratio in deploy/new-api/options.json, which is where the ratios live and the only place they are set.",
-    "`group` is the group the pricing table priced against, named in its section heading: Claude 可外接, GPT 普通组, GPT UltraFast, DeepSeek 官Key, and the video groups. It is not always the dearest group that serves the model — Claude 满血自建号池（仅限 CC） is 2.1 against 可外接's 2.05, so it lands 2.4% above the table's figure.",
-    "`in`/`out` are ₽ per 1M tokens. Cache terms are not priced here: they are fixed multiples of the input price (Anthropic's 0.1× read, 1.25× 5m write, 2× 1h write), so they scale with it.",
-    "`perSecond` is ₽ per second of video; `perCall` is ₽ for one call whatever its length.",
-    "Models absent here keep whatever pricing.json says: the table covers 39 of the 60 we serve. Gemini, Grok, GLM, MiniMax, gpt-image, wan-3.0-* and seedance-2.5-720p-fixed have no entry in it.",
-    "Re-check every two weeks: Russian resellers move often, and ProxyAPI's Seedance 2.0 promotion ends 2026-12-31."
+    "A price is decided in RUB for one named group. New API charges base x GroupRatio, and shows RUB = USD x RUB_PER_USD, so the stored base is RUB / (GroupRatio x RUB_PER_USD). Every other group follows from its own ratio in deploy/new-api/options.json, which is where the ratios live and the only place they are set.",
+    "`group` is the group the survey priced against. For the Claude, GPT and DeepSeek families that is the group its section heading names, which is not always the dearest one that serves the model: Claude is priced against 可外接 at 2.05, so 满血自建号池 at 2.1 lands 2.4% above the table's figure. Every other family here sells through exactly one group, so there is no choice to make.",
+    "`in`/`out` are RUB per 1M tokens. Cache terms are not priced here: they are fixed multiples of the input price, so they scale with it.",
+    "`perSecond` is RUB per second of video; `perCall` is RUB for one call whatever its length (the '-fixed' models, whose upstream also charges per call).",
+    "Not anchored, and why: the five gpt-image models, because Iskra bills them per token while CoreCode bills per image with size multipliers, and the per-token rate sits under the OpenAI list price it is derived from - a billing-mode decision, not a price (see -part-2.md section 5). And five models pricing.json carries but no Iskra channel serves (claude-haiku-4-5, claude-opus-4-5, claude-sonnet-4-5, gemini-3.8-flash, grok-imagine-image), which have no group to be priced against.",
+    "Re-check every two weeks: Russian resellers move often, and ProxyAPI's Seedance promotion ends 2026-12-31."
   ],
   "checked": "2026-12-19",
   "models": {
-    "wan-happy-480p": { "group": "WAN3.0", "perSecond": 4.27 },
-    "wan-happy-720p": { "group": "WAN3.0", "perSecond": 8.54 },
-    "wan-happy-1080p": { "group": "WAN3.0", "perSecond": 17.08 },
-    "wan-happy-prime-480p": { "group": "WAN3.0", "perSecond": 6.41 },
-    "wan-happy-prime-720p": { "group": "WAN3.0", "perSecond": 12.81 },
-    "wan-happy-prime-1080p": { "group": "WAN3.0", "perSecond": 25.61 },
-
-    "seedance-2.0-mini-480p": { "group": "Seedance视频", "perSecond": 3.84 },
-    "seedance-2.0-mini-720p": { "group": "Seedance视频", "perSecond": 7.68 },
-    "seedance-2.0-fast-480p": { "group": "Seedance视频", "perSecond": 5.76 },
-    "seedance-2.0-fast-720p": { "group": "Seedance视频", "perSecond": 11.52 },
-    "seedance-2.5-480p": { "group": "Seedance视频", "perSecond": 11 },
-    "seedance-2.5-720p": { "group": "Seedance视频", "perSecond": 24 },
-
-    "claude-haiku-5-5": { "group": "渠道满血Claude(可外接)", "in": 15, "out": 75 },
-    "claude-sonnet-5": { "group": "渠道满血Claude(可外接)", "in": 300, "out": 1515 },
-    "claude-sonnet-5-5": { "group": "渠道满血Claude(可外接)", "in": 250, "out": 1250 },
-    "claude-sonnet-4-6": { "group": "渠道满血Claude(可外接)", "in": 387, "out": 1933 },
-    "claude-opus-5-5": { "group": "渠道满血Claude(可外接)", "in": 434, "out": 2170 },
-    "claude-opus-4-6": { "group": "渠道满血Claude(可外接)", "in": 758, "out": 3789.5 },
-    "claude-opus-5": { "group": "渠道满血Claude(可外接)", "in": 758, "out": 3789.5 },
-    "claude-opus-4-7": { "group": "渠道满血Claude(可外接)", "in": 758, "out": 3789.5 },
-    "claude-opus-4-8": { "group": "渠道满血Claude(可外接)", "in": 758, "out": 3789.5 },
-    "claude-fable-5-2": { "group": "渠道满血Claude(可外接)", "in": 868, "out": 4340 },
-
-    "gpt-6.1-terra": { "group": "GPT", "in": 57.4, "out": 287 },
-    "gpt-6.1-sol": { "group": "GPT", "in": 114.8, "out": 574 },
-    "gpt-6.2-sol": { "group": "GPT", "in": 114.8, "out": 574 },
-    "codex-auto-review": { "group": "GPT", "in": 287, "out": 1722 },
-    "gpt-6.3-astra": { "group": "GPT", "in": 459.2, "out": 2296 },
-    "gpt-6.2-astra": { "group": "GPT", "in": 459.2, "out": 2296 },
-    "gpt-6-astra": { "group": "GPT", "in": 574, "out": 2870 },
-
-    "gpt-6-sol": { "group": "GPT（UltraFast）", "in": 180.4, "out": 902 },
-    "gpt-5.6-sol": { "group": "GPT（UltraFast）", "in": 360.8, "out": 1804 },
-
-    "deepseek-v4.1-flash": { "group": "DeepSeek（官Key）", "in": 11.2, "out": 44.8 },
-    "deepseek-flash": { "group": "DeepSeek（官Key）", "in": 11.2, "out": 44.8 },
-    "deepseek-v4-pro": { "group": "DeepSeek（官Key）", "in": 50.4, "out": 151.2 }
+    "wan-happy-480p": {
+      "group": "WAN3.0",
+      "perSecond": 4.27
+    },
+    "wan-happy-720p": {
+      "group": "WAN3.0",
+      "perSecond": 8.54
+    },
+    "wan-happy-1080p": {
+      "group": "WAN3.0",
+      "perSecond": 17.08
+    },
+    "wan-happy-prime-480p": {
+      "group": "WAN3.0",
+      "perSecond": 6.41
+    },
+    "wan-happy-prime-720p": {
+      "group": "WAN3.0",
+      "perSecond": 12.81
+    },
+    "wan-happy-prime-1080p": {
+      "group": "WAN3.0",
+      "perSecond": 25.61
+    },
+    "seedance-2.0-mini-480p": {
+      "group": "Seedance视频",
+      "perSecond": 3.84
+    },
+    "seedance-2.0-mini-720p": {
+      "group": "Seedance视频",
+      "perSecond": 7.68
+    },
+    "seedance-2.0-fast-480p": {
+      "group": "Seedance视频",
+      "perSecond": 5.76
+    },
+    "seedance-2.0-fast-720p": {
+      "group": "Seedance视频",
+      "perSecond": 11.52
+    },
+    "seedance-2.5-480p": {
+      "group": "Seedance视频",
+      "perSecond": 11
+    },
+    "seedance-2.5-720p": {
+      "group": "Seedance视频",
+      "perSecond": 24
+    },
+    "claude-haiku-5-5": {
+      "group": "渠道满血Claude(可外接)",
+      "in": 15,
+      "out": 75
+    },
+    "claude-sonnet-5": {
+      "group": "渠道满血Claude(可外接)",
+      "in": 300,
+      "out": 1515
+    },
+    "claude-sonnet-5-5": {
+      "group": "渠道满血Claude(可外接)",
+      "in": 250,
+      "out": 1250
+    },
+    "claude-sonnet-4-6": {
+      "group": "渠道满血Claude(可外接)",
+      "in": 387,
+      "out": 1933
+    },
+    "claude-opus-5-5": {
+      "group": "渠道满血Claude(可外接)",
+      "in": 434,
+      "out": 2170
+    },
+    "claude-opus-4-6": {
+      "group": "渠道满血Claude(可外接)",
+      "in": 758,
+      "out": 3789.5
+    },
+    "claude-opus-5": {
+      "group": "渠道满血Claude(可外接)",
+      "in": 758,
+      "out": 3789.5
+    },
+    "claude-opus-4-7": {
+      "group": "渠道满血Claude(可外接)",
+      "in": 758,
+      "out": 3789.5
+    },
+    "claude-opus-4-8": {
+      "group": "渠道满血Claude(可外接)",
+      "in": 758,
+      "out": 3789.5
+    },
+    "claude-fable-5-2": {
+      "group": "渠道满血Claude(可外接)",
+      "in": 868,
+      "out": 4340
+    },
+    "gpt-6.1-terra": {
+      "group": "GPT",
+      "in": 57.4,
+      "out": 287
+    },
+    "gpt-6.1-sol": {
+      "group": "GPT",
+      "in": 114.8,
+      "out": 574
+    },
+    "gpt-6.2-sol": {
+      "group": "GPT",
+      "in": 114.8,
+      "out": 574
+    },
+    "codex-auto-review": {
+      "group": "GPT",
+      "in": 287,
+      "out": 1722
+    },
+    "gpt-6.3-astra": {
+      "group": "GPT",
+      "in": 459.2,
+      "out": 2296
+    },
+    "gpt-6.2-astra": {
+      "group": "GPT",
+      "in": 459.2,
+      "out": 2296
+    },
+    "gpt-6-astra": {
+      "group": "GPT",
+      "in": 574,
+      "out": 2870
+    },
+    "gpt-6-sol": {
+      "group": "GPT（UltraFast）",
+      "in": 180.4,
+      "out": 902
+    },
+    "gpt-5.6-sol": {
+      "group": "GPT（UltraFast）",
+      "in": 360.8,
+      "out": 1804
+    },
+    "gemini-4-neon": {
+      "group": "Gemini-Ultra",
+      "in": 319.8,
+      "out": 1599
+    },
+    "gemini-4-carbon": {
+      "group": "Gemini-Ultra",
+      "in": 426.4,
+      "out": 2132
+    },
+    "gemini-4-hydrogen": {
+      "group": "Gemini-Ultra",
+      "in": 159.9,
+      "out": 799.5
+    },
+    "grok-4.5": {
+      "group": "Grok",
+      "in": 196.8,
+      "out": 590.4
+    },
+    "grok-4.6": {
+      "group": "Grok",
+      "in": 196.8,
+      "out": 590.4
+    },
+    "grok-4.7": {
+      "group": "Grok",
+      "in": 196.8,
+      "out": 590.4
+    },
+    "glm-5.3": {
+      "group": "GLM（官Key）",
+      "in": 87.5,
+      "out": 308
+    },
+    "glm-5.3-prime": {
+      "group": "GLM（官Key）",
+      "in": 175,
+      "out": 616
+    },
+    "glm-5.3-flashx": {
+      "group": "GLM（官Key）",
+      "in": 21.7,
+      "out": 75.95
+    },
+    "glm-5.3-flash": {
+      "group": "GLM（官Key）",
+      "in": 8.75,
+      "out": 30.8
+    },
+    "MiniMax-M4": {
+      "group": "MiniMax（官Key）",
+      "in": 54.6,
+      "out": 217
+    },
+    "MiniMax-M3": {
+      "group": "MiniMax（官Key）",
+      "in": 23.1,
+      "out": 92.4
+    },
+    "MiniMax-M3.1-Flash": {
+      "group": "MiniMax（官Key）",
+      "in": 10.5,
+      "out": 40.5
+    },
+    "wan-3.0-480p": {
+      "group": "WAN3.0",
+      "perSecond": 4.27
+    },
+    "wan-3.0-720p": {
+      "group": "WAN3.0",
+      "perSecond": 8.54
+    },
+    "seedance-2.5-720p-fixed": {
+      "group": "Seedance视频",
+      "perCall": 240
+    },
+    "deepseek-v4.1-flash": {
+      "group": "DeepSeek（官Key）",
+      "in": 11.2,
+      "out": 44.8
+    },
+    "deepseek-flash": {
+      "group": "DeepSeek（官Key）",
+      "in": 11.2,
+      "out": 44.8
+    },
+    "deepseek-v4-pro": {
+      "group": "DeepSeek（官Key）",
+      "in": 50.4,
+      "out": 151.2
+    }
   }
 }

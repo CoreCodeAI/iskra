@@ -4,7 +4,7 @@
   "Logo": "https://${SITE_DOMAIN}/icon.svg",
   "ServerAddress": "https://${SITE_DOMAIN}",
   "HeaderNavModules": {
-    "home": false,
+    "home": true,
     "console": true,
     "pricing": { "enabled": true, "requireAuth": false },
     "rankings": { "enabled": false, "requireAuth": false },
@@ -16,6 +16,53 @@
   "general_setting.custom_currency_symbol": "₽",
   "general_setting.custom_currency_exchange_rate": "${RUB_PER_USD}",
   "general_setting.docs_link": "https://${SITE_DOMAIN}/#api",
+
+  "$comment_rates": "Both rates are ₽ per $1 and must equal the display rate above. Price is what a customer pays for $1 of credit; USDExchangeRate is the reference rate the price board divides by to show a vendor's dollar list price. The board reads every figure as USD × USDExchangeRate, and reads the saving as Price ÷ USDExchangeRate, so a rate left at New API's yuan-era default (7.3) priced the whole board at a ninth of its real figure and claimed a saving no group gives.",
+  "Price": "${RUB_PER_USD}",
+  "USDExchangeRate": "${RUB_PER_USD}",
+
+  "$comment_groups": "The groups are corecode-app's, kept in step by scripts/sync-iskra-channels.py in corecode-infra, which syncs the channels that serve them. The ratios are NOT: Iskra prices in rubles for the Russian market and sets its own. The values below are placeholders carried over from CoreCode so every group bills at something sane; they are expected to be retuned.",
+  "GroupRatio": {
+    "default": 1,
+    "auto": 1,
+    "root": 1,
+    "DeepSeek（官Key）": 0.7,
+    "GLM（官Key）": 0.7,
+    "MiniMax（官Key）": 0.7,
+    "GPT": 0.7,
+    "GPT（UltraFast）": 1.1,
+    "GPT生图1-4K": 1,
+    "Gemini-Ultra": 1.3,
+    "Grok": 1.2,
+    "Seedance视频": 1,
+    "WAN3.0": 1,
+    "Claude(AWS Quick)": 0.33,
+    "Claude Cursor": 1.8,
+    "Claude 满血自建号池（仅限 CC）": 2.1,
+    "渠道满血Claude （仅限CC）": 1.9,
+    "渠道满血Claude(可外接)": 2.05
+  },
+
+  "$comment_usable_groups": "A group a customer may pick, with the text shown beside it on the price board. Russian, like the rest of the console. A group missing here is not offered, however its channels are configured. `default` is deliberately absent, as on corecode-app: no channel serves it, so a key must name the group it buys.",
+  "UserUsableGroups": {
+    "auto": "Авто: группа подбирается по модели, доступны все группы",
+    "DeepSeek（官Key）": "DeepSeek по официальному API",
+    "GLM（官Key）": "GLM (Zhipu) по официальному API",
+    "MiniMax（官Key）": "MiniMax по официальному API; у MiniMax-M3 ввод свыше 512K токенов тарифицируется по длинному контексту",
+    "GPT": "GPT-6.2 / GPT-6.1 / GPT-6: Chat Completions и Responses, работает с Codex, CLI и SDK",
+    "GPT（UltraFast）": "Полная линейка Codex со встроенным ultrafast без доплаты. Дистилляция запрещена",
+    "GPT生图1-4K": "Генерация изображений GPT: 1K, 2K и 4K",
+    "Gemini-Ultra": "Gemini 4 (neon / carbon / hydrogen) и Gemini 3.8 Flash. Рекомендуется в Claude Code; интерфейсов Codex / Responses лучше избегать — кэш почти не попадает",
+    "Grok": "Пул Grok: grok-4.5 / 4.6 / 4.7, совместим с интерфейсом OpenAI",
+    "Seedance视频": "Seedance: seedance-2.5-720p-fixed по фиксированной цене за вызов, seedance-2.5-480p и seedance-2.5-720p — посекундно",
+    "WAN3.0": "WAN 3.0: до 10 изображений, 5 видео и 5 аудио в референсах, 2–30 секунд, тарификация посекундно",
+    "Claude(AWS Quick)": "Канал AWS Quick. Апстрим добавляет системный префикс Coding Assistant (~150K токенов), попадание в кэш около 80%. Подходит для коротких задач и диалогов",
+    "Claude Cursor": "Реверс-прокси аккаунтов Cursor Team",
+    "Claude 满血自建号池（仅限 CC）": "Собственный пул полноценных аккаунтов, высокий кэш, объём ограничен. Только для Claude Code (CLI и десктоп)",
+    "渠道满血Claude （仅限CC）": "Пул полноценных аккаунтов через каналы; кэш и скорость зависят от апстрима. Только для Claude Code",
+    "渠道满血Claude(可外接)": "Пул полноценных аккаунтов через каналы; кэш и скорость зависят от апстрима. Подключается из любого клиента"
+  },
+
   "ChainDepositAmountOptions": [500, 1000, 3000, 10000, 50000, 100000],
   "ChainDepositBonusTiers": { "10000": 0.02, "50000": 0.03, "100000": 0.05 }
 }

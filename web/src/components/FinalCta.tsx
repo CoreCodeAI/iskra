@@ -11,17 +11,17 @@ import { TELEGRAM_URL, consoleLinks } from "@/config/site";
 /** Footer link targets. Labels live in messages/cta.ts; only pages that really exist are listed. */
 const footerColumns = [
   { title: "product", links: ["models", "video", "pricing", "features"] },
-  { title: "developers", links: ["quickstart", "catalog", "keys", "llms"] },
+  { title: "developers", links: ["quickstart", "keys", "llms"] },
   { title: "company", links: ["business", "faq", "telegram"] },
 ] as const;
 
 const footerHref = {
   models: "#models",
   video: "#video",
-  pricing: "#pricing",
+  // The price board is the console's own page; the home page carries no prices.
+  pricing: consoleLinks.pricing,
   features: "#features",
   quickstart: "#api",
-  catalog: consoleLinks.pricing,
   keys: consoleLinks.keys,
   llms: "/llms.txt",
   business: "#business",

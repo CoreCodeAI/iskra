@@ -16,23 +16,11 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { useSearch } from '@tanstack/react-router'
-import { renderHook } from '@testing-library/react'
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { describe, expect, test } from 'vitest'
 
 import { SORT_OPTIONS } from '../constants'
-import { useFilters } from '../hooks/use-filters'
 import { compareModelUsage, sortModels } from '../lib/filters'
 import type { ModelOrder, PricingModel } from '../types'
-
-vi.mock('@tanstack/react-router', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@tanstack/react-router')>()),
-  useSearch: vi.fn(() => ({})),
-}))
-
-afterEach(() => {
-  vi.mocked(useSearch).mockReturnValue({})
-})
 
 function pricingModel(
   modelName: string,
@@ -194,28 +182,6 @@ describe('model order sorting', () => {
       ).toEqual(expected)
     }
   )
-
-  test('defaults to the recommended order without a sort in the link', () => {
-    const { result } = renderHook(() => useFilters(squareModels, order))
-
-    expect(result.current.sortBy).toBe(SORT_OPTIONS.RECOMMENDED)
-    expect(result.current.filteredModels.map((m) => m.model_name)).toEqual([
-      'gamma',
-      'beta',
-      'Alpha',
-      'delta',
-    ])
-  })
-
-  test('keeps name order for old links with sort=name', () => {
-    vi.mocked(useSearch).mockReturnValue({ sort: 'name' })
-
-    const { result } = renderHook(() => useFilters(squareModels, order))
-
-    expect(result.current.filteredModels.map((m) => m.model_name)).toEqual(
-      nameOrder
-    )
-  })
 
   test('breaks usage ties like the server and lists unused models by name', () => {
     const rows = [

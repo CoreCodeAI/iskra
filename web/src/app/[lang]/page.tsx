@@ -5,20 +5,19 @@ import Hero from "@/components/Hero";
 import Models from "@/components/Models";
 import OneLine from "@/components/OneLine";
 import VideoStudio from "@/components/VideoStudio";
-import Pricing from "@/components/Pricing";
 import Features from "@/components/Features";
 import Business from "@/components/Business";
 import Faq from "@/components/Faq";
 import FinalCta from "@/components/FinalCta";
 import { hasLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
-import { getPriceTable } from "@/lib/newapi";
+import { getNavLinks } from "@/lib/nav";
 
 export default async function Home({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   const { common } = getDictionary(lang);
-  const priceTable = await getPriceTable();
+  const navLinks = await getNavLinks();
 
   return (
     <>
@@ -26,13 +25,12 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         {common.skip}
       </a>
       <Experience />
-      <Nav />
+      <Nav links={navLinks} />
       <main className="relative">
         <Hero />
         <Models />
         <OneLine />
         <VideoStudio />
-        <Pricing table={priceTable} />
         <Features />
         <Business />
         <Faq />

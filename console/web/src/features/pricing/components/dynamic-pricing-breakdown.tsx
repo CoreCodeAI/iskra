@@ -44,6 +44,7 @@ import {
   type RequestRuleGroup,
   type RequestRuleTrace,
   type TierCondition,
+  tierDisplayLabel,
 } from '../lib/billing-expr'
 import { formatBillingCondition } from '../lib/billing-expression/condition-display'
 import { compileBillingExpression } from '../lib/billing-expression/parser'
@@ -531,9 +532,9 @@ export function DynamicPricingBreakdown({
                     {!usageSchema && (
                       <Badge
                         variant='secondary'
-                        className='bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300'
+                        className='bg-primary/10 text-primary'
                       >
-                        {tier.label || t('Default')}
+                        {tierDisplayLabel(tier.label, t) || t('Default')}
                       </Badge>
                     )}
                     {isMatched && (
@@ -651,9 +652,9 @@ export function DynamicPricingBreakdown({
                         {!usageSchema && (
                           <Badge
                             variant='secondary'
-                            className='bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300'
+                            className='bg-primary/10 text-primary'
                           >
-                            {tier.label || t('Default')}
+                            {tierDisplayLabel(tier.label, t) || t('Default')}
                           </Badge>
                         )}
                         {isMatched && (

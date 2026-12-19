@@ -56,6 +56,10 @@ import {
   getSuccessRateTextClass,
 } from '@/features/performance-metrics/lib/format'
 import { PluginIcon } from '@/features/task-plugins/components/plugin-icon'
+import { useDocumentTitle } from '@/hooks/use-document-title'
+import { useNoIndex } from '@/hooks/use-no-index'
+import { leadGroups } from '@/lib/group-mark'
+import { groupText } from '@/lib/group-text'
 import { getLobeIcon } from '@/lib/lobe-icon'
 import { requireServerSuccess } from '@/lib/server-error-message'
 import { cn } from '@/lib/utils'
@@ -64,7 +68,11 @@ import { useSystemConfigStore } from '@/stores/system-config-store'
 import { DEFAULT_TOKEN_UNIT } from '../constants'
 import { useBillingTime } from '../hooks/use-billing-time'
 import { usePricingData } from '../hooks/use-pricing-data'
-import type { ParsedTaskTier, ParsedTier } from '../lib/billing-expr'
+import {
+  type ParsedTaskTier,
+  type ParsedTier,
+  tierDisplayLabel,
+} from '../lib/billing-expr'
 import { formatBillingCondition } from '../lib/billing-expression/condition-display'
 import { getTierCachePricingMode } from '../lib/cache-pricing'
 import {
@@ -87,6 +95,12 @@ import {
 } from '../lib/plugin-pricing'
 import { formatFixedPrice, formatGroupPrice } from '../lib/price'
 import {
+  defaultPriceCurrency,
+  priceMoney,
+  readStoredPriceCurrency,
+  type PriceMoney,
+} from '../lib/price-currency'
+import {
   evaluateTaskUsageExamples,
   getTaskEnumFields,
   getTaskNumberFields,
@@ -105,6 +119,7 @@ import type {
   PricingModel,
   TokenUnit,
 } from '../types'
+import { DiscountBadge } from './discount-badge'
 import { DynamicPricingBreakdown } from './dynamic-pricing-breakdown'
 import { ModelBillingModeBadge } from './model-billing-mode-badge'
 import { ModelDetailsApi } from './model-details-api'
@@ -522,8 +537,10 @@ function ModelBackendSignalsSection(props: { model: PricingModel }) {
 function ModelBackendProviderSection(props: { model: PricingModel }) {
   const { t } = useTranslation()
   const model = props.model
-  const groups = normalizeCatalogItems(model.enable_groups)
-  const endpoints = normalizeCatalogItems(model.supported_endpoint_types)
+  const groups = leadGroups(
+    normalizeCatalogItems(model.enable_groups),
+    (g) => g
+  )
   const tags = parseTags(model.tags)
   const cells: React.ReactNode[] = []
 
@@ -544,15 +561,7 @@ function ModelBackendProviderSection(props: { model: PricingModel }) {
   if (groups.length > 0) {
     cells.push(
       <CatalogInfoCell key='groups' label={t('Groups')}>
-        <CatalogPillList items={groups} />
-      </CatalogInfoCell>
-    )
-  }
-
-  if (endpoints.length > 0) {
-    cells.push(
-      <CatalogInfoCell key='endpoints' label={t('Endpoints')}>
-        <CatalogPillList items={endpoints} />
+        <CatalogPillList items={groups.map((group) => groupText(t, group))} />
       </CatalogInfoCell>
     )
   }
@@ -599,7 +608,12 @@ function ModelBackendDetailsSection(props: { model: PricingModel }) {
 // Model header (always visible above the detail sections)
 // ----------------------------------------------------------------------------
 
-function ModelHeader(props: { model: PricingModel }) {
+function ModelHeader(props: {
+  model: PricingModel
+  shareUrl?: string
+  priceRate: number
+  usdExchangeRate: number
+}) {
   const { t } = useTranslation()
   const model = props.model
   const modelIconKey = model.icon || model.vendor_icon
@@ -621,6 +635,20 @@ function ModelHeader(props: { model: PricingModel }) {
           successTooltip={t('Copied!')}
           aria-label={t('Copy model name')}
         />
+        {props.shareUrl && (
+          <CopyButton
+            value={props.shareUrl}
+            variant='outline'
+            size='sm'
+            className='ml-auto h-7 gap-1 px-2 text-xs'
+            iconClassName='size-3'
+            tooltip={t('Copy link to this model')}
+            successTooltip={t('Copied!')}
+            aria-label={t('Copy link to this model')}
+          >
+            {t('Copy link')}
+          </CopyButton>
+        )}
       </div>
       <div className='mt-1 flex flex-wrap items-center gap-1.5 text-xs'>
         {model.vendor_name && (
@@ -628,6 +656,11 @@ function ModelHeader(props: { model: PricingModel }) {
         )}
         <span className='text-muted-foreground/30'>·</span>
         <ModelBillingModeBadge model={model} />
+        <DiscountBadge
+          model={model}
+          priceRate={props.priceRate}
+          usdExchangeRate={props.usdExchangeRate}
+        />
       </div>
       {description && (
         <p className='text-muted-foreground mt-2 text-sm leading-relaxed'>
@@ -1277,9 +1310,11 @@ function ProviderGroupPricingSection(
                                 )
                               }
                               if (tier.conditionText) {
-                                return `${tier.label}: ${formatBillingCondition(tier.conditionText, t, i18n.language) ?? tier.conditionText}`
+                                return `${tierDisplayLabel(tier.label, t)}: ${formatBillingCondition(tier.conditionText, t, i18n.language) ?? tier.conditionText}`
                               }
-                              return tier.label || t('Default')
+                              return (
+                                tierDisplayLabel(tier.label, t) || t('Default')
+                              )
                             },
                           },
                         ]),
@@ -1503,6 +1538,10 @@ export interface ModelDetailsContentProps {
   usdExchangeRate: number
   tokenUnit: TokenUnit
   showRechargePrice?: boolean
+  /** The currency of the Claude Code estimate; CNY when absent. */
+  money?: PriceMoney
+  /** Absolute link to this model's details; shows a "Copy link" button. */
+  shareUrl?: string
 }
 
 export function ModelDetailsContent(props: ModelDetailsContentProps) {
@@ -1527,7 +1566,12 @@ export function ModelDetailsContent(props: ModelDetailsContentProps) {
 
   return (
     <div className='@container/details space-y-4'>
-      <ModelHeader model={props.model} />
+      <ModelHeader
+        model={props.model}
+        shareUrl={props.shareUrl}
+        priceRate={props.priceRate}
+        usdExchangeRate={props.usdExchangeRate}
+      />
 
       <Tabs defaultValue='overview' className='gap-4'>
         <TabsList className='bg-muted/60 grid w-full grid-cols-3 gap-1 rounded-lg p-1 group-data-horizontal/tabs:h-auto'>
@@ -1638,6 +1682,7 @@ export function ModelDetailsDrawer(props: ModelDetailsDrawerProps) {
 export function ModelDetails() {
   const { t } = useTranslation()
   const { modelId } = useParams({ from: '/pricing/$modelId/' })
+  useDocumentTitle(modelId ? `${modelId} · ${t('Model Pricing')}` : undefined)
   const search = useSearch({ from: '/pricing/$modelId/' })
   const navigate = useNavigate()
 
@@ -1651,6 +1696,9 @@ export function ModelDetails() {
     priceRate,
     usdExchangeRate,
   } = usePricingData()
+  const money = priceMoney(readStoredPriceCurrency() ?? defaultPriceCurrency(), {
+    usdExchangeRate,
+  })
 
   const tokenUnit: TokenUnit =
     search.tokenUnit === 'K' ? 'K' : DEFAULT_TOKEN_UNIT
@@ -1659,6 +1707,8 @@ export function ModelDetails() {
     if (!models || !modelId) return null
     return models.find((m) => m.model_name === modelId) || null
   }, [models, modelId])
+  // An unknown model name renders "Model not found" with status 200.
+  useNoIndex(!isLoading && !model)
 
   const handleBack = () => {
     navigate({ to: '/pricing', search })
@@ -1729,6 +1779,8 @@ export function ModelDetails() {
           usdExchangeRate={usdExchangeRate ?? 1}
           tokenUnit={tokenUnit}
           showRechargePrice={search.rechargePrice ?? false}
+          money={money}
+          shareUrl={`${window.location.origin}/pricing/${encodeURIComponent(model.model_name)}`}
           endpointMap={
             (endpointMap as Record<
               string,

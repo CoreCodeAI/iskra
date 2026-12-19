@@ -4,7 +4,7 @@ Russian API gateway to Chinese AI models (Seedance, DeepSeek, GLM, Qwen, Kimi, M
 
 | Path | What |
 |---|---|
-| [`web/`](web) | Marketing site (`iskraapi.com/`, `/en`, `/zh`) — Next.js 16, SEO/GEO, live prices from New API |
+| [`web/`](web) | Marketing site (`iskraapi.com/`, `/en`, `/zh`) — Next.js 16, SEO/GEO. Its menu bar is the console's, read from New API; prices live on the console's `/pricing` |
 | [`console/`](console) | Our fork of [New API](https://github.com/QuantumNous/new-api) (Go backend + React console): accounts, API keys, wallet, billing, routing, admin, relay. Iskra look and feel; changes listed in [console/ISKRA-CHANGES.md](console/ISKRA-CHANGES.md) |
 | [`deploy/`](deploy) | Docker Compose stack, Caddy routing, GCP scripts, New API settings-as-code |
 | [`scripts/`](scripts) | Console image build, upstream update, settings sync |
@@ -22,7 +22,7 @@ One domain: the marketing paths go to `web/`, everything else (`/sign-in`, `/das
 cd web
 npm install
 npm run dev            # http://localhost:3000, /en, /zh
-# optional: live prices from a local New API
+# optional: the console's menu bar from a local New API
 NEWAPI_INTERNAL_URL=http://localhost:3001 npm run dev
 ```
 

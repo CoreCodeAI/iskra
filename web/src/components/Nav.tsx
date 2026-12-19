@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Logo from "./Logo";
@@ -8,27 +9,26 @@ import Magnetic from "./Magnetic";
 import LanguageSwitcher from "./LanguageSwitcher";
 import { useI18n } from "@/i18n/I18nProvider";
 import { consoleLinks } from "@/config/site";
+import type { NavLink } from "@/lib/nav";
 import { localeInfo, localePath, locales } from "@/i18n/config";
 import { rememberLocale } from "./LanguageSwitcher";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const links = [
-  { href: "#models", key: "models" },
-  { href: "#video", key: "video" },
-  { href: "#pricing", key: "pricing" },
-  { href: "#features", key: "features" },
-  { href: "#business", key: "business" },
-  { href: "#faq", key: "faq" },
-] as const;
-
-export default function Nav() {
+/**
+ * The bar the site and the console share. Its links are the console's menu,
+ * read from New API on the server (lib/nav.ts) and passed in, so the site cannot
+ * offer a page the console has turned off. Only the look is ours.
+ *
+ * Every link leaves the home page, so the bar no longer tracks which section is
+ * in view; the reading-progress line stays, because it describes this page.
+ */
+export default function Nav({ links }: { links: NavLink[] }) {
   const ref = useRef<HTMLElement>(null);
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const { dict, locale } = useI18n();
   const c = dict.common;
-  const [active, setActive] = useState("");
   const barRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
@@ -51,35 +51,17 @@ export default function Nav() {
     };
     window.addEventListener("scroll", onScroll, { passive: true });
 
-    // reading progress + highlight the section currently in view
+    // reading progress
     const progress = ScrollTrigger.create({
       start: 0,
       end: "max",
       refreshPriority: -1,
       onUpdate: (self) => gsap.set(barRef.current, { scaleX: self.progress }),
     });
-    const sections = links
-      .map((l) => document.querySelector<HTMLElement>(l.href))
-      .filter((el): el is HTMLElement => !!el)
-      .map((el) =>
-        ScrollTrigger.create({
-          trigger: el,
-          start: "top 50%",
-          end: "bottom 50%",
-          // compute after pinned sections (VideoStudio) have added their spacing
-          refreshPriority: -1,
-          onToggle: (self) => {
-            if (self.isActive) setActive(`#${el.id}`);
-            else setActive((cur) => (cur === `#${el.id}` ? "" : cur));
-          },
-        }),
-      );
-
     return () => {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("iskra:anchor", onAnchor);
       progress.kill();
-      sections.forEach((s) => s.kill());
     };
   }, []);
 
@@ -99,22 +81,21 @@ export default function Nav() {
             className="block h-full w-full origin-left scale-x-0 bg-gradient-to-r from-spark-2 via-spark to-ember shadow-[0_0_8px_rgb(255_122_26/0.8)]"
           />
         </span>
-        <a href="#top" aria-label={c.homeAria} className="shrink-0">
+        <Link href={localePath(locale)} aria-label={c.homeAria} className="shrink-0">
           <Logo />
-        </a>
+        </Link>
         <ul className="hidden items-center gap-8 text-[14px] text-muted xl:flex">
           {links.map((l) => (
-            <li key={l.href}>
+            <li key={l.id}>
               <a
                 href={l.href}
-                aria-current={active === l.href ? "location" : undefined}
-                className={`group relative transition-colors hover:text-ink ${active === l.href ? "text-ink" : ""}`}
+                target={l.external ? "_blank" : undefined}
+                rel={l.external ? "noopener noreferrer" : undefined}
+                className="group relative transition-colors hover:text-ink"
               >
-                {c.nav[l.key]}
+                {c.nav[l.id]}
                 <span
-                  className={`absolute -bottom-1 left-0 h-px w-full bg-spark transition-transform duration-500 ease-out-expo group-hover:origin-left group-hover:scale-x-100 ${
-                    active === l.href ? "origin-left scale-x-100" : "origin-right scale-x-0"
-                  }`}
+                  className="absolute -bottom-1 left-0 h-px w-full origin-right scale-x-0 bg-spark transition-transform duration-500 ease-out-expo group-hover:origin-left group-hover:scale-x-100"
                 />
               </a>
             </li>
@@ -147,9 +128,14 @@ export default function Nav() {
         <div className="mx-auto mt-2 max-w-[1280px] rounded-3xl border border-line bg-bg/90 p-6 backdrop-blur-xl xl:hidden">
           <ul className="flex flex-col gap-4 font-display text-xl">
             {links.map((l) => (
-              <li key={l.href}>
-                <a href={l.href} onClick={() => setOpen(false)}>
-                  {c.nav[l.key]}
+              <li key={l.id}>
+                <a
+                  href={l.href}
+                  target={l.external ? "_blank" : undefined}
+                  rel={l.external ? "noopener noreferrer" : undefined}
+                  onClick={() => setOpen(false)}
+                >
+                  {c.nav[l.id]}
                 </a>
               </li>
             ))}

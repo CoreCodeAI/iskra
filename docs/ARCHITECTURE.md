@@ -15,7 +15,7 @@
 
 | 路径 | 服务 | 内容 |
 |---|---|---|
-| `/`、`/ru`、`/en`、`/zh`、`/_next/*`、`/llms*.txt`、`/robots.txt`、`/sitemap.xml`、图标和分享图 | web | 品牌官网、三语、SEO/GEO、实时价格表 |
+| `/`、`/ru`、`/en`、`/zh`、`/_next/*`、`/llms*.txt`、`/robots.txt`、`/sitemap.xml`、图标和分享图 | web | 品牌官网、三语、SEO/GEO（菜单栏读控制台的 `HeaderNavModules`） |
 | 其余全部（`/sign-in`、`/dashboard`、`/keys`、`/wallet`、`/pricing`、`/api/*`、`/v1/*` …） | console | 注册登录、API 密钥、充值、用量、管理后台、OpenAI / Anthropic / Gemini 兼容接口 |
 | `/api/deposit/alchemy/*` | deposit（内网 `iskra-deposit:8080`） | Alchemy 的链上转账 webhook，只放行这一条路径 |
 | `api.iskraapi.com` | console | 同一后端，给已有集成和文档用 |
@@ -65,20 +65,32 @@ release，填旧提交并勾选 `release_older`，或本地 `DEPLOY_REV=<提交>
 
 | 官网用到的 | 用途 |
 |---|---|
-| `GET /api/status` | 读取 ₽ 汇率（`custom_currency_exchange_rate`） |
-| `GET /api/pricing` | 读取模型倍率/按次价格、分组倍率，换算成 ₽ 显示在价格表 |
-| `/sign-up` `/sign-in` `/dashboard` `/keys` `/wallet` `/pricing` | 官网按钮跳转 |
+| `GET /api/status` 的 `HeaderNavModules`、`docs_link` | 生成官网顶部菜单栏（`web/src/lib/nav.ts`） |
+| `/sign-up` `/sign-in` `/dashboard` `/keys` `/wallet` `/pricing` | 官网按钮和菜单跳转 |
 | `/v1/chat/completions` `/v1/messages` `/v1/video/generations` | 官网代码示例 |
 
-价格换算（`web/src/lib/newapi.ts`）：
+**菜单栏只有一份定义**，在 New API 里。官网读 `HeaderNavModules`，按 New API 自己的顺序
+（home、console、pricing、rankings、docs、about）生成同样的菜单，所以在控制台里开关一个模块，
+两边一起变，官网也不可能给出控制台已经关掉的页面。只有文字是官网自己的（`i18n/messages/common.ts`
+的 `nav`），因为官网有三种语言而控制台没有。读不到或没配 `NEWAPI_INTERNAL_URL` 时退回
+Pricing、Docs、Console 三项，控制台挂掉不会让官网没有导航。菜单每 10 分钟后台刷新一次；
+构建时 New API 不可达也不影响构建。
 
-- 按 token 计费：`₽/1M 输入 = model_ratio × $2 × 分组倍率 × 汇率`，输出再乘 `completion_ratio`；
-- 视频（任务插件按请求的秒数计费，`model_price` 就是每秒价格）：`₽/秒 = model_price × 分组倍率 × 汇率`；
-- 使用计费插件/表达式的模型，以及 New API 不可达时：用 `web/src/config/catalog.ts` 里的备用价；
-- 「经济 / 优先」两档对应 New API 分组 `default` / `priority`，倍数取两组倍率之比；New API 里没有 `priority` 分组时，官网不显示这个切换；
-- 「同行价」是 catalog 里手写的俄罗斯同行锚点价（同型号同规格、含税），不是实时的，每两周按锚点定价表核对并更新 `marketCheckedAt`。
+**官网不显示价格**。价格只有一处，就是控制台的 `/pricing`（见下）；官网上所有价格入口都指向它。
 
-价格每 10 分钟后台刷新一次；构建时 New API 不可达也不影响构建。
+## 价格页
+
+`/pricing` 是从 `corecode-app` 整体搬过来的价格表（两边都是 New API rc.52），布局与它一致：
+官方价和分组价并排，并标出折扣。风格沿用 Iskra 的主题变量，和控制台其余页面一致。
+
+- 货币在 `console/web/src/features/pricing/lib/price-currency.ts`：**卢布**（客户实际支付的货币，
+  任何语言下都是默认）和**美元**（按参考汇率折算，用来对照厂商的美元标价）。
+  CoreCode 那边的人民币/港币换成了这两种。
+- 三个汇率必须一致，都由 `deploy/.env` 的 `RUB_PER_USD` 写入：
+  `general_setting.custom_currency_exchange_rate`（余额显示）、`Price`（充多少卢布得 $1 额度）、
+  `USDExchangeRate`（参考汇率）。价格表把每个数字当作 `USD × USDExchangeRate`，把折扣当作
+  `Price ÷ USDExchangeRate`，所以这三个值一旦不一致，整页价格和折扣都是错的。
+
 
 ## 合并上游新版本
 
@@ -88,16 +100,25 @@ cd console/web && bun install && bun run test  # 测试
 ```
 
 之后：提 PR → 合并前备份 Cloud SQL → 合并（自动构建并部署，见下）→ `node scripts/newapi-apply-options.mjs`
-→ 抽查注册、密钥、对话、视频任务、官网价格表、控制台外观（登录页、侧栏、一个表格页）。
+→ 抽查注册、密钥、对话、视频任务、`/pricing` 价格页、官网菜单栏（确认 `HeaderNavModules` 仍在 `/api/status` 里）、控制台外观（登录页、侧栏、一个表格页）。
 先读上游的发布说明，尤其是数据库迁移和破坏性变更。
 
 ## 用户分组与模型价格
 
-- 所有用户都在 New API 分组 `default`（新注册用户默认就是它，分组倍率 1）。每个渠道除了自己的分组外都要加上
-  `default`，用户才能用到它的模型。只给 Claude Code 用的上游（只在「仅限CC」分组里的渠道）不加。
+**分组跟 `corecode-app` 一致，定价不跟。** 两边接同样的上游，所以分组名和渠道归属以 CoreCode 为准；
+卢布定价是 Iskra 自己的。
+
+- 分组名和说明写在 `deploy/new-api/options.json` 的 `GroupRatio`、`UserUsableGroups`，
+  用 `node scripts/newapi-apply-options.mjs` 写入（`--dry-run` 先看）。分组名必须和 CoreCode
+  `GET /api/option/` 里存的一模一样（有的名字带全角空格和混用括号），照抄，不要手打。
+- **分组倍率是 Iskra 自己定的**，现在是从 CoreCode 搬过来的占位值，等待按俄罗斯市场重调。
+- `default` 不是可选分组，和 CoreCode 一样：没有渠道挂 `default`，所以密钥必须指定分组。
+- 渠道由 `corecode-infra` 的 `scripts/sync-iskra-channels.py` 从 CoreCode 同步，不要手改；
+  改了下次同步会被覆盖。它只同步渠道，不碰分组倍率和模型价格。
 - 基础价格写在 `deploy/new-api/pricing.json`，用 `node scripts/newapi-apply-pricing.mjs` 写入 New API
   （`--dry-run` 先看 ₽ 价格）。每个模型的价格整体替换，重复执行没有副作用；文件里没写的模型不动。
-  定价依据写在文件开头的 `$comment` 里：国产模型按《俄罗斯中转站锚点定价表》，海外模型按官方美元价 1 倍。
+  定价依据写在文件开头的 `$comment` 里：国产模型按《俄罗斯中转站锚点定价表》，海外模型按官方美元价 1 倍；
+  同步带进来的新模型先用 CoreCode 的价占位，也记在 `$comment` 里。
 
 ## USDT / USDC 充值（链上充值地址）
 
@@ -133,8 +154,13 @@ cd console/web && bun install && bun run test  # 测试
   两个节点的已固化（不可逆）余额，取较小值入账。由 `deposit/deploy/deposit.env` 里的
   `DEPOSIT_TRON_NODES` 打开，去掉这一行就关掉 TRON。
 
-## 新增一个模型到官网价格表
+## 新增一个模型
 
-1. 在 New API 后台配置好渠道（分组带上 `default`）和模型名，在 `deploy/new-api/pricing.json` 里加上价格并执行上面的脚本；
-2. 在 `web/src/config/catalog.ts` 加一行，`id` 与 New API 里的模型名完全一致；
-3. 部署 web，10 分钟内价格自动同步。
+模型跟着渠道走，渠道以 CoreCode 为准，所以一般不在 Iskra 这边新增：
+
+1. 在 `corecode-app` 那边配好渠道和模型；
+2. 在 `corecode-infra` 跑 `python3 scripts/sync-iskra-channels.py`（先看计划，再 `--apply`）；
+3. 在 `deploy/new-api/pricing.json` 里给新模型加价格，跑 `node scripts/newapi-apply-pricing.mjs`。
+   **不要漏这步**：没写价格的模型按 New API 的默认倍率 37.5 计费。
+
+价格页自己会列出来，不需要改官网。

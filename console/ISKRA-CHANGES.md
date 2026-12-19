@@ -62,6 +62,35 @@ address with the coins it takes. Each credit earns the bonus of its tier, read i
   `lib/__tests__/chain-topup.test.ts`, `components/__tests__/chain-topup-section.test.tsx`
   and the dialog's test.
 
+### Price board, taken from CoreCode and priced in rubles
+
+`/pricing` is CoreCode's price board in place of upstream's model square: the official price
+and the group price side by side, with the saving named. Both forks are on the same upstream
+release (rc.52), so the feature was taken whole from `corecode-app`.
+
+- Frontend: `features/pricing/` replaced in full. Upstream's `pricing-sidebar.tsx`,
+  `pricing-table.tsx`, `pricing-toolbar.tsx`, `search-bar.tsx`, `model-card-grid.tsx` and
+  `hooks/use-filters.ts` are gone; `price-board.tsx`, `billing-explainer.tsx`,
+  `model-cta.tsx`, `discount-badge.tsx`, `lib/board-rows.ts`, `lib/billing-discount.ts`,
+  `lib/unit-prices.ts`, `lib/price-currency.ts`, `lib/claude-code-estimate.ts`,
+  `lib/group-vendors.ts`, `lib/code-samples.ts` and `hooks/use-pricing-url-state.ts` are new.
+  Five helpers it depends on came with it: `components/group-mark.tsx`, `lib/group-mark.ts`,
+  `lib/group-text.ts`, `lib/document-title.ts`, `hooks/use-document-title.ts`,
+  `hooks/use-no-index.ts`.
+- `routes/pricing/index.tsx` accepts the board's two extra search parameters, `model` and
+  `currency`.
+- Iskra's own changes to what was taken: `lib/price-currency.ts` offers rubles (the default
+  in every language, being what a customer is charged) and dollars at the reference rate, in
+  place of CoreCode's yuan, dollars and Hong Kong dollars, and stores the pick under
+  `iskra:pricing-currency`. `isCnyListed` became `isLocallyListed` and `formatYuan` became
+  `formatRubles`: both test the base currency, not China. CoreCode's Claude Code banner and
+  its ModelTrace fingerprint banner (`model-check-banner.tsx`, which reads a file only
+  corecode-infra writes) are removed.
+- `features/models/__tests__/model-listing.test.tsx` expects the board's titled tier label
+  ("Standard", through `tierDisplayLabel`).
+- Strings: 227 of the board's 228 came from `corecode-app`'s locale files, merged into all
+  seven; the three reworded for rubles were translated here.
+
 ### Brand
 
 Frontend only (`web/`).

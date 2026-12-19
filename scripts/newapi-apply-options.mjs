@@ -36,7 +36,9 @@ function substitute(text) {
 }
 
 const raw = JSON.parse(readFileSync(join(root, "deploy/new-api/options.json"), "utf8"));
-delete raw.$comment;
+// Every "$..." key is a note to the reader, not an option. They are stripped by
+// prefix rather than by name so adding one cannot create a junk option.
+for (const key of Object.keys(raw)) if (key.startsWith("$")) delete raw[key];
 
 /** New API stores every option as a string; objects are JSON-encoded. */
 const options = Object.entries(raw).map(([key, value]) => [
@@ -56,6 +58,37 @@ if (!base || !token) {
   process.exit(1);
 }
 
+/**
+ * Compare a value with what New API stored. A JSON option is compared parsed,
+ * because New API re-serializes it with its own key order and spacing.
+ */
+function sameValue(sent, stored) {
+  if (sent === stored) return true;
+  try {
+    return JSON.stringify(sortDeep(JSON.parse(sent))) === JSON.stringify(sortDeep(JSON.parse(stored)));
+  } catch {
+    return false;
+  }
+}
+
+function sortDeep(value) {
+  if (Array.isArray(value)) return value.map(sortDeep);
+  if (value && typeof value === "object") {
+    return Object.fromEntries(Object.keys(value).sort().map((k) => [k, sortDeep(value[k])]));
+  }
+  return value;
+}
+
+/** Every option as New API now holds it, for the read-back below. */
+async function readOptions() {
+  const res = await fetch(`${base}/api/option/`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok || body.success === false) return null;
+  return Object.fromEntries((body.data ?? []).map((o) => [o.key, o.value]));
+}
+
 let failed = 0;
 for (const [key, value] of options) {
   const res = await fetch(`${base}/api/option/`, {
@@ -70,6 +103,28 @@ for (const [key, value] of options) {
     failed++;
     console.error(`✗ ${key}: HTTP ${res.status} ${body.message ?? ""}`);
   }
+}
+
+// New API saves UserUsableGroups, GroupRatio and friends without validating
+// them, so a PUT that answered success:false can still have changed the live
+// value -- and a PUT that answered success can have stored something else.
+// Read every option back and compare it with what this file asked for.
+const stored = await readOptions();
+if (!stored) {
+  console.error("\n✗ could not read the options back; verify them by hand");
+  failed++;
+} else {
+  for (const [key, value] of options) {
+    // A write-only option (a secret) is not returned; nothing to compare.
+    if (!(key in stored)) continue;
+    if (!sameValue(value, stored[key])) {
+      failed++;
+      console.error(`\n✗ ${key} reads back different`);
+      console.error(`    sent:   ${value.slice(0, 200)}`);
+      console.error(`    stored: ${String(stored[key]).slice(0, 200)}`);
+    }
+  }
+  if (!failed) console.log("\nRead back: every option matches the file.");
 }
 
 const status = await fetch(`${base}/api/status`).then((r) => r.json()).catch(() => null);

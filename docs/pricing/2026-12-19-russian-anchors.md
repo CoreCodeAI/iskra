@@ -155,7 +155,7 @@
 
 - **Seedance 按次 240 ₽/次**：能覆盖多长时长、是否限档，站内说明没写清，先确认；如果 240 ₽ 能跑 30 秒，会低于 BytePlus 官方价，成本要核对。
 - **codex-auto-review**：三家知名站均无同规格报价，无法锚定。
-- **deepseek-flash**：本站与 deepseek-v4.1-flash 同价，暂按别名共用锚点。若实际指向 v4-flash（ProxyAPI 20 / 40、AITUNNEL 18 / 36、RouterAI 10.63 / 21.26），锚点要换，且本站输出价 44.8 会高于 ProxyAPI 的 40。
+- ~~**deepseek-flash**：本站与 deepseek-v4.1-flash 同价，暂按别名共用锚点。若实际指向 v4-flash（ProxyAPI 20 / 40、AITUNNEL 18 / 36、RouterAI 10.63 / 21.26），锚点要换，且本站输出价 44.8 会高于 ProxyAPI 的 40。~~ **已核实（2026-12-20）**：渠道 `model_mapping` 显示它指向 `deepseek-v4.1-flash-1214`，当时的假设成立，锚点不用换。见 [DeepSeek 专项复查](2026-12-20-deepseek-price-review.md)。
 - **Seedance 2.5 的计价单位**：按秒价 12 / 24 与 API 的 `seconds` 用量口径一致；按次固定价 240 ₽/次 是独立型号 `seedance-2.5-720p-fixed`。对外文案写清「按秒 / 按次」两个选项，别混。
 - **ProxyAPI 促销**：Seedance 2.0 mini / fast 到 2026-12-31 前五折（mini 2 / 4，fast 3.5 / 8）；上表用原价。
 - **官方价口径**：Wan 用阿里云百炼北京地域（元/秒）；国际站（新加坡）Prime 是 0.496 / 1.02 / 2.04 元/秒，比北京高约 10–13%。Seedance 用 BytePlus 国际站美元价；火山引擎中国区的 720P 刊例价（mini 0.5、fast 0.7、2.5 1.2 元/秒）只查到 720P，未在表里用。

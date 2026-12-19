@@ -15,7 +15,6 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const dryRun = process.argv.includes("--dry-run");
 
 function loadDotEnv(path) {
   if (!existsSync(path)) return {};
@@ -27,13 +26,10 @@ function loadDotEnv(path) {
   return env;
 }
 
-const env = { ...loadDotEnv(join(root, "deploy/.env")), ...process.env };
-const rub = Number(env.RUB_PER_USD ?? 82);
-const { models } = JSON.parse(readFileSync(join(root, "deploy/new-api/pricing.json"), "utf8"));
-const names = Object.keys(models);
-
 const fmt = (n) => (n >= 100 ? n.toFixed(0) : n >= 10 ? n.toFixed(1) : n.toFixed(2));
-function describe(p) {
+
+/** One model's price in rubles, as an operator reads it before approving the apply. */
+export function describe(p, rub) {
   if (p.ModelPrice !== undefined) return `${fmt(p.ModelPrice * rub)} ₽ per call/second`;
   if (p.ModelRatio !== undefined) {
     const input = p.ModelRatio * 2 * rub;
@@ -41,48 +37,69 @@ function describe(p) {
     const cache = p.CacheRatio !== undefined ? `, cache read ${fmt(input * p.CacheRatio)}` : "";
     return `${fmt(input)} / ${fmt(output)} ₽ per 1M${cache}`;
   }
-  return `expr (USD/1M × ${rub}): ${p["billing_setting.billing_expr"]}`;
+  const expr = p["billing_setting.billing_expr"] ?? "";
+  // An image model's expression is the one place where printing it whole is useless: it names
+  // two dozen sizes and runs past 900 characters, while the figures the operator is approving
+  // are the three sizes' prices. Read those back out of it instead.
+  const image = expr.match(/^tier\("image", fixed\(([0-9.]+)\)\) \* image_count\b/);
+  if (image) {
+    const base = Number(image[1]) * rub;
+    const [small, large] = [...expr.matchAll(/\? ([0-9.]+) : 1\)/g)].map((m) => Number(m[1]));
+    const sizes = [["1K", small], ["2K", 1], ["4K", large]].filter(([, m]) => m !== undefined);
+    return sizes.map(([label, m]) => `${label} ${fmt(base * m)}`).join(" / ") + " ₽ per image";
+  }
+  return `expr (USD/1M × ${rub}): ${expr}`;
 }
 
-if (dryRun) {
-  for (const name of names) console.log(`${name.padEnd(26)} ${describe(models[name])}`);
-  process.exit(0);
-}
+// Only when run: importing this file for `describe` must not read deploy/.env or PATCH a
+// running deployment.
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const env = { ...loadDotEnv(join(root, "deploy/.env")), ...process.env };
+  const rub = Number(env.RUB_PER_USD ?? 82);
+  const { models } = JSON.parse(readFileSync(join(root, "deploy/new-api/pricing.json"), "utf8"));
+  const names = Object.keys(models);
+  const line = (name) => `${name.padEnd(26)} ${describe(models[name], rub)}`;
 
-const base = (env.NEWAPI_URL ?? "").replace(/\/+$/, "");
-const token = env.NEWAPI_ADMIN_TOKEN;
-if (!base || !token) {
-  console.error("Set NEWAPI_URL and NEWAPI_ADMIN_TOKEN (deploy/.env or environment).");
-  process.exit(1);
-}
-const headers = { "Content-Type": "application/json", Authorization: `Bearer ${token}` };
+  if (process.argv.includes("--dry-run")) {
+    for (const name of names) console.log(line(name));
+    process.exit(0);
+  }
 
-async function api(method, path, body) {
-  const res = await fetch(`${base}${path}`, { method, headers, body: body && JSON.stringify(body) });
-  const json = await res.json().catch(() => ({}));
-  if (!res.ok || json.success === false) throw new Error(`${method} ${path}: HTTP ${res.status} ${json.message ?? ""}`);
-  return json.data;
-}
+  const base = (env.NEWAPI_URL ?? "").replace(/\/+$/, "");
+  const token = env.NEWAPI_ADMIN_TOKEN;
+  if (!base || !token) {
+    console.error("Set NEWAPI_URL and NEWAPI_ADMIN_TOKEN (deploy/.env or environment).");
+    process.exit(1);
+  }
+  const headers = { "Content-Type": "application/json", Authorization: `Bearer ${token}` };
 
-const query = names.map((n) => `model=${encodeURIComponent(n)}`).join("&");
-const snapshot = await api("GET", `/api/option/model_pricing?${query}`);
-const versions = new Map(snapshot.entries.map((e) => [e.model_name, e.version]));
-const changes = names.map((name) => ({
-  model_name: name,
-  expected_version: versions.get(name) ?? snapshot.empty_version,
-  pricing: models[name],
-}));
+  const api = async (method, path, body) => {
+    const res = await fetch(`${base}${path}`, { method, headers, body: body && JSON.stringify(body) });
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok || json.success === false) throw new Error(`${method} ${path}: HTTP ${res.status} ${json.message ?? ""}`);
+    return json.data;
+  };
 
-await api("PATCH", "/api/option/model_pricing", { changes });
-for (const name of names) console.log(`✓ ${name.padEnd(26)} ${describe(models[name])}`);
+  const query = names.map((n) => `model=${encodeURIComponent(n)}`).join("&");
+  const snapshot = await api("GET", `/api/option/model_pricing?${query}`);
+  const versions = new Map(snapshot.entries.map((e) => [e.model_name, e.version]));
+  const changes = names.map((name) => ({
+    model_name: name,
+    expected_version: versions.get(name) ?? snapshot.empty_version,
+    pricing: models[name],
+  }));
 
-const issues = await api("GET", "/api/option/model_pricing/issues").catch((e) => {
-  console.error(e.message);
-  return [];
-});
-if (issues?.length) {
-  console.log(`\n${issues.length} pricing issue(s) reported by New API:`);
-  for (const issue of issues) console.log(`  - ${JSON.stringify(issue)}`);
-} else {
-  console.log("\nNew API reports no pricing issues.");
+  await api("PATCH", "/api/option/model_pricing", { changes });
+  for (const name of names) console.log(`✓ ${line(name)}`);
+
+  const issues = await api("GET", "/api/option/model_pricing/issues").catch((e) => {
+    console.error(e.message);
+    return [];
+  });
+  if (issues?.length) {
+    console.log(`\n${issues.length} pricing issue(s) reported by New API:`);
+    for (const issue of issues) console.log(`  - ${JSON.stringify(issue)}`);
+  } else {
+    console.log("\nNew API reports no pricing issues.");
+  }
 }

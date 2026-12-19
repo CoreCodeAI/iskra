@@ -40,6 +40,7 @@ jobs:
         run: |
           node scripts/anchor-prices.mjs --check
           node --test scripts/anchor-prices.test.mjs
+          node --test scripts/newapi-apply-pricing.test.mjs
 
       - name: Check shell script syntax
         run: bash -n deploy/gcp/*.sh scripts/*.sh

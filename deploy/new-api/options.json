@@ -6,8 +6,14 @@
   "HeaderNavModules": {
     "home": true,
     "console": true,
-    "pricing": { "enabled": true, "requireAuth": false },
-    "rankings": { "enabled": false, "requireAuth": false },
+    "pricing": {
+      "enabled": true,
+      "requireAuth": false
+    },
+    "rankings": {
+      "enabled": false,
+      "requireAuth": false
+    },
     "docs": true,
     "about": false
   },
@@ -16,11 +22,9 @@
   "general_setting.custom_currency_symbol": "₽",
   "general_setting.custom_currency_exchange_rate": "${RUB_PER_USD}",
   "general_setting.docs_link": "https://${SITE_DOMAIN}/#api",
-
-  "$comment_rates": "Both rates are ₽ per $1 and must equal the display rate above. Price is what a customer pays for $1 of credit; USDExchangeRate is the reference rate the price board divides by to show a vendor's dollar list price. The board reads every figure as USD × USDExchangeRate, and reads the saving as Price ÷ USDExchangeRate, so a rate left at New API's yuan-era default (7.3) priced the whole board at a ninth of its real figure and claimed a saving no group gives.",
+  "$comment_rates": "Both rates are ₽ per $1 and must equal the display rate above. Price is what a customer pays for $1 of credit; USDExchangeRate is the reference rate the price board divides by to show a vendor's dollar list price. The board reads every figure as USD × USDExchangeRate, and reads the saving as Price ÷ USDExchangeRate, so a rate left at New API's yuan-era default (7.3) priced the whole board at a ninth of its real figure and claimed a saving no group gives. Price is also the only rate that means anything when comparing this deployment's prices with another's: it is what settles a top-up (topUp.Money / Price = credit granted), so a stored USD base is a count of credit units, not a sum of dollars two deployments share. CoreCode's Price is 1 (one yuan per unit) against our 82 (eighty-two rubles per unit), so the same base is worth 6.63x more here. Comparing through USDExchangeRate instead understated us by that factor on 2026-12-19.",
   "Price": "${RUB_PER_USD}",
   "USDExchangeRate": "${RUB_PER_USD}",
-
   "$comment_groups": "The groups are corecode-app's, kept in step by scripts/sync-iskra-channels.py in corecode-infra, which syncs the channels that serve them. The ratios are NOT: Iskra prices in rubles for the Russian market and sets its own. The values below are placeholders carried over from CoreCode so every group bills at something sane; they are expected to be retuned.",
   "GroupRatio": {
     "default": 1,
@@ -42,7 +46,6 @@
     "渠道满血Claude （仅限CC）": 1.9,
     "渠道满血Claude(可外接)": 2.05
   },
-
   "$comment_usable_groups": "A group a customer may pick, with the text shown beside it on the price board. Russian, like the rest of the console. A group missing here is not offered, however its channels are configured. `default` is deliberately absent, as on corecode-app: no channel serves it, so a key must name the group it buys.",
   "UserUsableGroups": {
     "auto": "Авто: группа подбирается по модели, доступны все группы",
@@ -62,7 +65,17 @@
     "渠道满血Claude （仅限CC）": "Пул полноценных аккаунтов через каналы; кэш и скорость зависят от апстрима. Только для Claude Code",
     "渠道满血Claude(可外接)": "Пул полноценных аккаунтов через каналы; кэш и скорость зависят от апстрима. Подключается из любого клиента"
   },
-
-  "ChainDepositAmountOptions": [500, 1000, 3000, 10000, 50000, 100000],
-  "ChainDepositBonusTiers": { "10000": 0.02, "50000": 0.03, "100000": 0.05 }
+  "ChainDepositAmountOptions": [
+    500,
+    1000,
+    3000,
+    10000,
+    50000,
+    100000
+  ],
+  "ChainDepositBonusTiers": {
+    "10000": 0.02,
+    "50000": 0.03,
+    "100000": 0.05
+  }
 }

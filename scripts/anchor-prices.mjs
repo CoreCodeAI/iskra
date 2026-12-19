@@ -43,6 +43,23 @@ export function num(value) {
 
 const TERM = /\b([a-z][a-z0-9_]*)\s*\*\s*(\d+(?:\.\d+)?)/g;
 const SECONDS = /u\("seconds"\)\s*\*\s*(\d+(?:\.\d+)?)/g;
+
+// The sizes CoreCode charges half and one-and-a-half for, and the multipliers it uses.
+// An image model is sold by the picture, and the picture a customer asks for is named by
+// the `size` parameter, which arrives either as a pixel pair or as a shorthand. A size the
+// lists do not name — "auto", which most callers send — falls through both and pays the
+// base price. Copied from CoreCode's own expression so the two boards charge alike; the
+// shape is the contract, the base price is not.
+const SMALL_SIZES = [
+  "1024x1024", "1024x768", "768x1024", "1024x576", "576x1024",
+  "1024x640", "640x1024", "512x512", "256x256", "1k", "1K",
+];
+const LARGE_SIZES = [
+  "3840x2160", "2160x3840", "3840x3840", "4096x4096", "4096x2304",
+  "2304x4096", "2560x1440", "1440x2560", "2560x2560", "4k", "4K",
+];
+const SMALL_MULTIPLIER = 0.5;
+const LARGE_MULTIPLIER = 1.5;
 // A `g` pattern carries lastIndex across calls, so asking it a yes/no question mid-run
 // answers about wherever the previous call stopped. Testing uses its own copy.
 const HAS_SECONDS = new RegExp(SECONDS.source);
@@ -82,6 +99,23 @@ export function setSeconds(expr, usdPerSecond) {
 }
 
 /**
+ * The per-image expression for one image model, at a base price in stored units.
+ *
+ * It is built here rather than scaled from whatever the model carried, because the shape
+ * itself is the change: the model used to bill per token, so there is no base to scale.
+ * `fixed()` makes the price a per-request one, `image_count` charges each picture in a
+ * batch, and the two size tests move the base to the size actually asked for.
+ */
+export function imageExpr(usdPerImage) {
+  const any = (sizes) => sizes.map((s) => `param("size") == "${s}"`).join(" || ");
+  return (
+    `tier("image", fixed(${num(usdPerImage)})) * image_count` +
+    ` * ((${any(SMALL_SIZES)}) ? ${SMALL_MULTIPLIER} : 1)` +
+    ` * ((${any(LARGE_SIZES)}) ? ${LARGE_MULTIPLIER} : 1)`
+  );
+}
+
+/**
  * The pricing.json entry for one model at its anchored ruble price.
  *
  * `perUsd` is what one unit of the stored base costs the customer in rubles: the group's
@@ -89,6 +123,17 @@ export function setSeconds(expr, usdPerSecond) {
  */
 export function priceModel(name, anchor, current, perUsd) {
   const next = structuredClone(current);
+
+  if (anchor.perImage !== undefined) {
+    next["billing_setting.billing_mode"] = "tiered_expr";
+    next["billing_setting.billing_expr"] = imageExpr(anchor.perImage / perUsd);
+    // A per-token model carries ratios that would answer anything reading the plain fields
+    // while the expression bills. An image sold by the picture has no per-token price to
+    // report, so they go rather than sit there contradicting the expression.
+    delete next.ModelRatio;
+    delete next.CompletionRatio;
+    return next;
+  }
 
   if (anchor.perCall !== undefined || anchor.perSecond !== undefined) {
     const rub = anchor.perCall ?? anchor.perSecond;
@@ -161,7 +206,7 @@ export function applyAnchors({ anchors, ratios, models, rubPerUsd }) {
       name,
       group: anchor.group,
       changed: JSON.stringify(priced[name]) !== JSON.stringify(current),
-      rub: anchor.perCall ?? anchor.perSecond ?? `${anchor.in} / ${anchor.out}`,
+      rub: anchor.perCall ?? anchor.perSecond ?? anchor.perImage ?? `${anchor.in} / ${anchor.out}`,
     });
   }
   return { priced, report };

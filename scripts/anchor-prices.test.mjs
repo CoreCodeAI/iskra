@@ -201,13 +201,6 @@ test("every model in pricing.json is anchored, or is a listed exception", () => 
   // it was agreed at, and one with no price at all bills at New API's default ratio of 37.5.
   // Adding a model means anchoring it or saying here why it cannot be.
   const UNANCHORED = {
-    // Billed per token here but per image on CoreCode, at a rate under the list price it
-    // derives from. A billing-mode decision, not a price. See docs/pricing/...-part-2.md.
-    "gpt-image-2": "billing mode undecided",
-    "gpt-image-2.5-flare": "billing mode undecided",
-    "gpt-image-2.5-sunburst": "billing mode undecided",
-    "gpt-image-2.6-flare": "billing mode undecided",
-    "gpt-image-2.6-sunburst": "billing mode undecided",
     // Priced, but no Iskra channel serves them, so they have no group to be priced against.
     "claude-haiku-4-5": "not served",
     "claude-opus-4-5": "not served",
@@ -226,6 +219,17 @@ test("every model in pricing.json is anchored, or is a listed exception", () => 
   for (const name of Object.keys(UNANCHORED)) {
     assert.ok(name in priced, `${name} is listed as an exception but is not in pricing.json`);
     assert.ok(!(name in anchors), `${name} is anchored now; drop it from the exception list`);
+  }
+});
+
+test("every currency rate comes from the one variable, none is hardcoded", () => {
+  // Price settles top-ups, USDExchangeRate is what the price board divides by, and the display
+  // rate is what a customer reads. They are the same number of rubles per dollar, so they are
+  // written from one variable. Pinning one of them to a literal silently reprices the board:
+  // a Price of 90 beside a board built at 82 bills 10% over what the page shows.
+  const options = read("deploy/new-api/options.json");
+  for (const key of ["Price", "USDExchangeRate", "general_setting.custom_currency_exchange_rate"]) {
+    assert.equal(options[key], "${RUB_PER_USD}", `${key} must come from RUB_PER_USD, not a literal`);
   }
 });
 

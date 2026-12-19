@@ -31,12 +31,12 @@ Three models move: `MiniMax-M3.1-Flash` to 10.5 / 40.5 ₽, and `wan-3.0-480p` a
 their anchor and are pinned where they are, which is the point of pinning them: from here the
 generator owns the arithmetic.
 
-**The five gpt-image models are deliberately not anchored.** Iskra bills them per token while
-CoreCode bills per image with size multipliers, and the per-token rate is below the list price
-it derives from (`c * 30`, that is $30 per 1M image output tokens, against OpenAI's $40).
-Anchoring them at today's price would pin a probable loss; changing how they bill is a
-different decision from what to charge, so it is left to the owner with the evidence written
-down.
+**The five gpt-image models were held back at first and are anchored now.** They were left out
+over a suspected loss, which rested on a miscomputed comparison with CoreCode — see the
+correction below. On the right basis they sell at about 259% of CoreCode's price, and at
+410 / 2,460 ₽ they are already under half their ProxyAPI anchor, so anchoring them changes no
+price. What survives is a difference of shape, not of price: they bill per token with no size
+multiplier, where CoreCode bills per image and charges 3x as much for 4K as for 1K.
 
 A test now requires every model in `pricing.json` to be anchored or to appear on a short list
 of exceptions with a reason, so the next model added cannot quietly skip pricing.
@@ -59,18 +59,13 @@ of exceptions with a reason, so the next model added cannot quietly skip pricing
 
 ## Consequences
 
-- 50 of the 60 models in `pricing.json` are now generated from a ruble figure. Of the ten that
-  are not, five are the gpt-image decision above and five have no Iskra channel, so no group to
-  be priced against.
+- 55 of the 60 models in `pricing.json` are now generated from a ruble figure. The five that
+  are not have no Iskra channel, so no group to be priced against.
 - Seven models change in the eighth decimal only: they are now the exact quotient of their
   ruble price rather than a hand-rounded one. No figure moves by as much as a kopeck.
-- Ten models sell below the cheapest of the three well-known resellers. For Gemini and Grok
-  that matches CoreCode's own margin almost exactly, so it is as safe as CoreCode is. For the
-  seven GLM and MiniMax models it does not: they sell at 18–19% of CoreCode's price for the
-  same upstream, and the survey's own rule is to check such a row against cost. That check
-  needs Zhipu's and MiniMax's list prices and is not done.
-- `glm-5.3-prime` is 26% dearer than CoreCode for the same upstream, the only one that way
-  round, which suggests one of the two is set wrong.
+- Ten models sell below the cheapest of the three well-known resellers. That is where the
+  Russian market sits, and against CoreCode they are not cheap at all: see the correction
+  below.
 
 ## Verification
 
@@ -88,3 +83,32 @@ of exceptions with a reason, so the next model added cannot quietly skip pricing
   costs the same whatever its length, so 240 ₽ for a clip of up to 30 seconds keeps a margin
   of 4.8x through the dearest of the three suppliers and 5.5x through the cheapest.
 - Applied to iskraapi.com and read back from the unauthenticated `/api/pricing`.
+
+## Correction, 2026-12-19
+
+This note first claimed that seven GLM and MiniMax models sold at 18–19% of CoreCode's price,
+that `glm-5.3-prime` was the only model dearer than CoreCode, and that gpt-image probably sold
+below cost. **All three were wrong, in the same way.**
+
+The comparison converted CoreCode's prices with its `USDExchangeRate` of 6.8. That option is a
+reference rate shown in the console; it is not what a customer pays. The rate that settles a
+top-up is `Price` — `topUp.Money / Price` is the credit granted
+(`controller/topup_chain_deposit_activity.go`). CoreCode's `Price` is **1**: one yuan buys one
+unit of credit. Iskra's is **82**: eighty-two rubles buy one. So a model's stored USD base is
+not a price in dollars that the two sites share — it is a count of credit units worth 1 CNY on
+one site and about 6.63 CNY on the other.
+
+Corrected, Iskra is dearer than CoreCode almost everywhere, median 428%. Models whose stored
+base is identical on both sites — GPT, Gemini, Grok — land at exactly 663%, which is
+82 ÷ 12.3702 and nothing else. The Russian resellers the survey anchors to are simply more
+expensive than the Chinese ones, so this is the expected shape.
+
+What the corrected figures do show is the opposite end: **three DeepSeek models sell at 65% of
+CoreCode's price**, the only group below it, with `wan-happy` next at 89–96%. Both came from
+the first survey rather than this one. The upstream cost is the same for both sites, so if
+CoreCode's margin on DeepSeek is thin, 65% may be at or under it. Resolving that needs the
+`DeepSeek（官Key）` channel's actual cost, which was not read; it is recorded as an open item.
+
+No price changed as a result of this correction: the prices come from the Russian anchors,
+which never involved CoreCode. What changed is the margin reading, and the gpt-image models
+moving from unanchored to anchored at the price they already had.

@@ -126,8 +126,10 @@ cd console/web && bun install && bun run test  # 测试
   而站点按 82 显示，每个价格都只有真实卢布价的九分之一。
 - `node scripts/newapi-apply-pricing.mjs` 把 `pricing.json` 写入 New API（`--dry-run` 先看 ₽ 价格）。
   每个模型整体替换，重复执行没有副作用；文件里没写的模型不动。
-- 竞品表没覆盖的模型（Gemini、Grok、GLM、MiniMax、gpt-image、`wan-3.0-*`、`seedance-2.5-720p-fixed`）
-  在 `anchor-prices.json` 里没有条目，仍用 `pricing.json` 里的旧价，多数还是 CoreCode 的占位值。
+- 60 个型号里有 50 个由卢布价生成。剩下 10 个没锚定：5 个 gpt-image（计费方式待定，
+  见 [补充表第五节](pricing/2026-12-19-russian-anchors-part-2.md)），
+  以及 5 个有价但 Iskra 没有渠道在卖、因而没有分组可锚的。
+  `scripts/anchor-prices.test.mjs` 会卡住新增的未锚定型号，要么锚定、要么在例外表里写明理由。
 
 ## USDT / USDC 充值（链上充值地址）
 

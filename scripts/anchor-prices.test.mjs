@@ -189,6 +189,46 @@ test("the shipped files agree: every anchor lands on its ruble price", () => {
   }
 });
 
+test("a per-call price is stored whole, not multiplied by a duration", () => {
+  // A '-fixed' model charges its ModelPrice once however long the clip is, because its
+  // upstream does too. Treating it per second would divide the price by the duration.
+  const next = priceModel("seedance-2.5-720p-fixed", { perCall: 240 }, { ModelPrice: 1 }, 82);
+  assert.ok(Math.abs(next.ModelPrice * 82 - 240) < 1e-6);
+});
+
+test("every model in pricing.json is anchored, or is a listed exception", () => {
+  // Guards the gap this file exists to close: a model priced by hand drifts from the rubles
+  // it was agreed at, and one with no price at all bills at New API's default ratio of 37.5.
+  // Adding a model means anchoring it or saying here why it cannot be.
+  const UNANCHORED = {
+    // Billed per token here but per image on CoreCode, at a rate under the list price it
+    // derives from. A billing-mode decision, not a price. See docs/pricing/...-part-2.md.
+    "gpt-image-2": "billing mode undecided",
+    "gpt-image-2.5-flare": "billing mode undecided",
+    "gpt-image-2.5-sunburst": "billing mode undecided",
+    "gpt-image-2.6-flare": "billing mode undecided",
+    "gpt-image-2.6-sunburst": "billing mode undecided",
+    // Priced, but no Iskra channel serves them, so they have no group to be priced against.
+    "claude-haiku-4-5": "not served",
+    "claude-opus-4-5": "not served",
+    "claude-sonnet-4-5": "not served",
+    "gemini-3.8-flash": "not served",
+    "grok-imagine-image": "not served",
+  };
+  const anchors = read("deploy/new-api/anchor-prices.json").models;
+  const priced = read("deploy/new-api/pricing.json").models;
+  for (const name of Object.keys(priced)) {
+    assert.ok(
+      name in anchors || name in UNANCHORED,
+      `${name} is priced but not anchored; anchor it or list it here with a reason`
+    );
+  }
+  for (const name of Object.keys(UNANCHORED)) {
+    assert.ok(name in priced, `${name} is listed as an exception but is not in pricing.json`);
+    assert.ok(!(name in anchors), `${name} is anchored now; drop it from the exception list`);
+  }
+});
+
 test("every anchored group is one New API offers", () => {
   const anchors = read("deploy/new-api/anchor-prices.json").models;
   const options = read("deploy/new-api/options.json");

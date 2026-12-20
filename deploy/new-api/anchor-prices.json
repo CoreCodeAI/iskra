@@ -4,7 +4,7 @@
     "This file holds the decision; deploy/new-api/pricing.json holds what New API needs. scripts/anchor-prices.mjs derives the second from the first and `--check` proves they still agree.",
     "A price is decided in RUB for one named group. New API charges base x GroupRatio, and shows RUB = USD x RUB_PER_USD, so the stored base is RUB / (GroupRatio x RUB_PER_USD). Every other group follows from its own ratio in deploy/new-api/options.json, which is where the ratios live and the only place they are set.",
     "`group` is the group the survey priced against. For the Claude, GPT and DeepSeek families that is the group its section heading names, which is not always the dearest one that serves the model: Claude is priced against 可外接 at 2.05, so 满血自建号池 at 2.1 lands 2.4% above the table's figure. Every other family here sells through exactly one group, so there is no choice to make.",
-    "`in`/`out` are RUB per 1M tokens. Cache terms are not priced here: they are fixed multiples of the input price, so they scale with it.",
+    "`in`/`out` are RUB per 1M tokens. `cache` is RUB per 1M cache-read tokens, and is only set where the cache price was decided on its own; without it a cache read stays a fixed multiple of the input price, which is what most lists do. Cache writes always follow the input price. Set `cache` when a model's traffic is mostly cache reads and the multiple no longer tracks the anchor: DeepSeek's reads are 94-97.5% of its tokens and sat at a fifth of the anchor while input and output were at half (see docs/pricing/2026-12-20-deepseek-price-review.md).",
     "`perSecond` is RUB per second of video; `perCall` is RUB for one call whatever its length (the '-fixed' models, whose upstream also charges per call).",
     "`perImage` is RUB for one 2K image, the shape CoreCode uses for gpt-image: charged per picture, halved for a 1K size and multiplied by 1.5 for a 4K one, with any other size paying the base. The base is the largest one that keeps every size under half its ProxyAPI equivalent, which is the 1K size (see docs/pricing/2026-12-20-gpt-image-per-image.md).",
     "Not anchored, and why: five models pricing.json carries but no Iskra channel serves (claude-haiku-4-5, claude-opus-4-5, claude-sonnet-4-5, gemini-3.8-flash, grok-imagine-image), which have no group to be priced against.",
@@ -254,18 +254,21 @@
     },
     "deepseek-v4.1-flash": {
       "group": "DeepSeek（官Key）",
-      "in": 11.2,
-      "out": 44.8
+      "in": 13,
+      "cache": 0.65,
+      "out": 50
     },
     "deepseek-flash": {
       "group": "DeepSeek（官Key）",
-      "in": 11.2,
-      "out": 44.8
+      "in": 13,
+      "cache": 0.65,
+      "out": 50
     },
     "deepseek-v4-pro": {
       "group": "DeepSeek（官Key）",
-      "in": 50.4,
-      "out": 151.2
+      "in": 110,
+      "cache": 9,
+      "out": 220
     }
   }
 }

@@ -31,7 +31,7 @@ function section(locale: Locale, full: boolean) {
   }
   out.push("", `### API`, "", d.api.sub, "");
   out.push(`- Base URL: \`${API_BASE_URL}\` (OpenAI-compatible; Anthropic \`/v1/messages\` and Gemini formats also accepted)`);
-  out.push(`- Video: \`POST ${API_BASE_URL}/video/generations\`, then poll \`GET ${API_BASE_URL}/video/generations/{task_id}\``);
+  out.push(`- Video: \`POST ${API_BASE_URL}/videos\`, poll \`GET ${API_BASE_URL}/videos/{id}\`, download \`GET ${API_BASE_URL}/videos/{id}/content\`; guide: ${localeUrl(locale, "/docs/video")}`);
   out.push(`- Console (sign-up, API keys, balance): ${CONSOLE_URL}`, "");
   out.push(`### ${d.faq.eyebrow}`, "");
   for (const f of d.faq.items) out.push(`**${f.q}**`, f.a, "");

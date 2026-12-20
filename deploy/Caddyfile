@@ -43,7 +43,7 @@ www.{$SITE_DOMAIN}, console.{$SITE_DOMAIN} {
 		reverse_proxy 10.240.15.4:8080
 	}
 
-	@brand path / /ru /ru/* /en /en/* /zh /zh/* /_next/* /llms.txt /llms-full.txt /robots.txt /sitemap.xml /favicon.ico /icon.svg /apple-icon.png /og/*
+	@brand path / /ru /ru/* /en /en/* /zh /zh/* /docs/* /_next/* /llms.txt /llms-full.txt /robots.txt /sitemap.xml /favicon.ico /icon.svg /apple-icon.png /og/*
 	handle @brand {
 		reverse_proxy web:3000
 	}

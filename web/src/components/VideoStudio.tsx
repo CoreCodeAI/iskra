@@ -8,13 +8,15 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 // WebGL "film": loaded only when the player is about to scroll into view.
 const AuroraFilm = dynamic(() => import("./AuroraFilm"), { ssr: false });
 import { useI18n } from "@/i18n/I18nProvider";
+import { localePath } from "@/i18n/config";
 
 gsap.registerPlugin(ScrollTrigger);
 
 
 export default function VideoStudio() {
   const root = useRef<HTMLElement>(null);
-  const t = useI18n().dict.video;
+  const { dict, locale } = useI18n();
+  const t = dict.video;
   const PROMPT = t.prompt;
   const revealRef = useRef(0);
   const [filmOn, setFilmOn] = useState(false);
@@ -153,6 +155,12 @@ export default function VideoStudio() {
                 </li>
               ))}
             </ol>
+            <a
+              href={localePath(locale, "/docs/video")}
+              className="mt-10 inline-flex items-center gap-2 font-mono text-[13px] text-spark-2 underline decoration-spark-2/40 underline-offset-4 hover:decoration-spark-2"
+            >
+              {t.docsLink} →
+            </a>
           </div>
 
           <div className="vs-window relative [transform-style:preserve-3d] [perspective:1400px]">

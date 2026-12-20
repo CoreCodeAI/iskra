@@ -83,19 +83,19 @@
       "billing_setting.billing_expr": "tier(\"standard\", p * 5 + cr * 0.5 + c * 30)"
     },
     "deepseek-flash": {
-      "ModelRatio": 0.09756098,
-      "CompletionRatio": 4,
-      "CacheRatio": 0.02
+      "ModelRatio": 0.11324042,
+      "CompletionRatio": 3.84615385,
+      "CacheRatio": 0.05
     },
     "deepseek-v4-pro": {
-      "ModelRatio": 0.43902439,
-      "CompletionRatio": 3,
-      "CacheRatio": 0.033333
+      "ModelRatio": 0.95818815,
+      "CompletionRatio": 2,
+      "CacheRatio": 0.08181818
     },
     "deepseek-v4.1-flash": {
-      "ModelRatio": 0.09756098,
-      "CompletionRatio": 4,
-      "CacheRatio": 0.02
+      "ModelRatio": 0.11324042,
+      "CompletionRatio": 3.84615385,
+      "CacheRatio": 0.05
     },
     "gemini-3.8-flash": {
       "billing_setting.billing_mode": "tiered_expr",

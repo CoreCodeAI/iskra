@@ -191,6 +191,12 @@ test("the shipped files agree: every anchor lands on its ruble price", () => {
       : coefficient(expr, "c") * perUsd;
     assert.ok(Math.abs(input - anchor.in) < 0.01, `${name} input: ${input} ₽, anchored at ${anchor.in}`);
     assert.ok(Math.abs(output - anchor.out) < 0.01, `${name} output: ${output} ₽, anchored at ${anchor.out}`);
+    if (anchor.cache !== undefined) {
+      const cache = p.CacheRatio !== undefined
+        ? input * p.CacheRatio
+        : coefficient(expr, "cr") * perUsd;
+      assert.ok(Math.abs(cache - anchor.cache) < 0.01, `${name} cache: ${cache} ₽, anchored at ${anchor.cache}`);
+    }
   }
 });
 
@@ -310,4 +316,67 @@ test("repricing an image model is a fixed point", () => {
   const once = priceModel("gpt-image-2", { perImage: 12.6 }, {}, 82);
   const twice = priceModel("gpt-image-2", { perImage: 12.6 }, once, 82);
   assert.deepEqual(twice, once);
+});
+
+test("a cache anchor prices the cache read on its own, not as a multiple of input", () => {
+  // DeepSeek's traffic is 94-97.5% cache reads. Holding the cache at a fixed fraction of
+  // the input price sold them at a fifth of the anchor while input and output sat at half.
+  const next = priceModel(
+    "deepseek-v4-pro",
+    { in: 110, cache: 9, out: 220 },
+    { ModelRatio: 0.44, CompletionRatio: 3, CacheRatio: 0.033333 },
+    0.7 * 82
+  );
+  const input = next.ModelRatio * 2 * 0.7 * 82;
+  assert.ok(Math.abs(input - 110) < 0.01, `input ${input}`);
+  assert.ok(Math.abs(input * next.CacheRatio - 9) < 0.01, `cache ${input * next.CacheRatio}`);
+  assert.ok(Math.abs(input * next.CompletionRatio - 220) < 0.01, `output ${input * next.CompletionRatio}`);
+});
+
+test("without a cache anchor the cache read stays a multiple of the input price", () => {
+  // Most lists do price a cache read as a fixed fraction, so the old behaviour is the
+  // default and only a model that names `cache` departs from it.
+  const next = priceModel(
+    "some-model",
+    { in: 110, out: 220 },
+    { ModelRatio: 0.44, CompletionRatio: 3, CacheRatio: 0.033333 },
+    0.7 * 82
+  );
+  assert.equal(next.CacheRatio, 0.033333);
+});
+
+test("a cache anchor moves the cr term of an expression, leaving cache writes on input", () => {
+  const expr = 'tier("standard", p * 4 + cr * 0.2 + cc * 5 + c * 20)';
+  // Input halves, output quarters, cache is named outright at 0.1.
+  assert.equal(
+    scaleExpr(expr, 2, 5, 0.1),
+    'tier("standard", p * 2 + cr * 0.1 + cc * 2.5 + c * 5)'
+  );
+  // cc still follows the input price: it went 5 -> 2.5 with p, not with cr.
+});
+
+test("repricing with a cache anchor is a fixed point", () => {
+  const once = scaleExpr('tier("standard", p * 4 + cr * 0.2 + cc * 5 + c * 20)', 2, 5, 0.1);
+  assert.equal(scaleExpr(once, 2, 5, 0.1), once);
+});
+
+test("a cache anchor with nowhere to land is refused", () => {
+  // Silently dropping it would bill a cache read at a price nobody chose, on a model whose
+  // anchor says otherwise.
+  assert.throws(
+    () => priceModel("no-cache-field", { in: 110, cache: 9, out: 220 }, { ModelRatio: 0.44, CompletionRatio: 3 }, 57.4),
+    /needs a CacheRatio or a cr term/
+  );
+});
+
+test("every DeepSeek model is anchored on all three rates", () => {
+  // The gap this closes: input and output were anchored and the cache rate was not, so it
+  // drifted to a fifth of the anchor while nothing failed.
+  const anchors = read("deploy/new-api/anchor-prices.json").models;
+  const deepseek = Object.entries(anchors).filter(([n]) => n.startsWith("deepseek-"));
+  assert.ok(deepseek.length >= 3, "expected the three DeepSeek models to be anchored");
+  for (const [name, a] of deepseek) {
+    assert.ok(a.cache !== undefined, `${name} has no cache anchor; its cache rate would drift`);
+    assert.ok(a.cache < a.in, `${name}: a cache read must be cheaper than fresh input`);
+  }
 });

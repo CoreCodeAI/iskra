@@ -81,12 +81,19 @@ export function coefficient(expr, name) {
  * to within the rounding of the value it is applied to, so each run nudged the last digit
  * (2.97441999 → 2.97442 → …) and --check could never pass twice. A multiple of a real price
  * list is a short number, so rounding it is exact and repricing is a fixed point.
+ *
+ * `newCache` prices the cache read (`cr`) on its own instead, for a model whose anchor names
+ * one. The multiple is the thing being overridden: a reseller's cache discount is not a fixed
+ * fraction of its input price, and holding it at one sold DeepSeek's cache reads — 94% of its
+ * tokens — at a fifth of the anchor while input and output sat at half (2026-12-20). Cache
+ * writes keep following the input price, which is what the lists do.
  */
-export function scaleExpr(expr, newInput, newOutput) {
+export function scaleExpr(expr, newInput, newOutput, newCache) {
   const p0 = coefficient(expr, "p");
   const c0 = coefficient(expr, "c");
   if (p0 === undefined || c0 === undefined) throw new Error("expression has no p and c");
   return expr.replace(TERM, (whole, ident, value) => {
+    if (ident === "cr" && newCache !== undefined) return `cr * ${num(newCache)}`;
     const anchored = ident === "c" ? newOutput : newInput;
     const multiple = Number((Number(value) / (ident === "c" ? c0 : p0)).toFixed(6));
     return `${ident} * ${num(anchored * multiple)}`;
@@ -159,12 +166,23 @@ export function priceModel(name, anchor, current, perUsd) {
   // tiered_expr) while the ratios answer whatever reads the plain fields. They are written
   // together so the two cannot drift: claude-fable-5-2 shipped at ModelRatio 6, which is
   // $12 per 1M, beside an expression charging $8.
+  //
+  // CacheRatio is a fraction of ModelRatio, not a price, so it is the anchored cache price
+  // over the anchored input price. A model that carries no cache field and no `cr` term has
+  // nowhere to put a cache anchor, and is refused below rather than billed at a price nobody
+  // asked for.
+  const expr = next["billing_setting.billing_expr"];
+  if (anchor.cache !== undefined && next.CacheRatio === undefined && coefficient(expr ?? "", "cr") === undefined) {
+    throw new Error(`${name}: a cache anchor needs a CacheRatio or a cr term to land in`);
+  }
   if (next.ModelRatio !== undefined) {
     next.ModelRatio = num(anchor.in / perUsd / 2);
     next.CompletionRatio = num(anchor.out / anchor.in);
+    if (anchor.cache !== undefined && next.CacheRatio !== undefined) {
+      next.CacheRatio = num(anchor.cache / anchor.in);
+    }
   }
 
-  const expr = next["billing_setting.billing_expr"];
   if (!expr) {
     if (next.ModelRatio !== undefined) return next;
     throw new Error(`${name}: no ModelRatio and no expression to price`);
@@ -187,7 +205,12 @@ export function priceModel(name, anchor, current, perUsd) {
       `anchor each tier or price them apart`
     );
   }
-  next["billing_setting.billing_expr"] = scaleExpr(expr, newInput, newOutput);
+  next["billing_setting.billing_expr"] = scaleExpr(
+    expr,
+    newInput,
+    newOutput,
+    anchor.cache === undefined ? undefined : anchor.cache / perUsd
+  );
   return next;
 }
 

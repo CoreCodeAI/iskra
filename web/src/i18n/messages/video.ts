@@ -13,6 +13,7 @@ const ru = {
     { t: "Генерация", d: "Асинхронная задача: очередь, статус и прогресс в реальном времени." },
     { t: "Готово", d: "Webhook на ваш сервер и ссылка на MP4. Сбой — автоматический возврат." },
   ],
+  docsLink: "Документация по видео-API",
 };
 
 export default defineMessages(ru, {
@@ -29,6 +30,7 @@ export default defineMessages(ru, {
       { t: "Generation", d: "An async task: queue, status and progress in real time." },
       { t: "Done", d: "A webhook to your server and an MP4 link. If it fails, you're refunded automatically." },
     ],
+    docsLink: "Video API docs",
   },
   zh: {
     eyebrow: "视频",
@@ -43,5 +45,6 @@ export default defineMessages(ru, {
       { t: "生成", d: "异步任务：队列、状态和进度实时可见。" },
       { t: "完成", d: "Webhook 回调到你的服务器，并附 MP4 链接。生成失败自动退款。" },
     ],
+    docsLink: "视频 API 文档",
   },
 });

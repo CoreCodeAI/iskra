@@ -1,6 +1,6 @@
 import "server-only";
 import { cacheLife } from "next/cache";
-import { CONSOLE_URL } from "@/config/site";
+import { CANVAS_URL, CONSOLE_URL } from "@/config/site";
 
 /**
  * The console's menu bar, read from New API rather than restated here.
@@ -23,6 +23,7 @@ type NavModule = boolean | { enabled?: boolean; requireAuth?: boolean } | undefi
 type HeaderNavModules = {
   home?: NavModule;
   console?: NavModule;
+  canvas?: NavModule;
   pricing?: NavModule;
   rankings?: NavModule;
   docs?: NavModule;
@@ -30,7 +31,7 @@ type HeaderNavModules = {
 };
 
 /** A module key, which is also the key of its label in the `nav` messages. */
-export type NavId = "home" | "console" | "pricing" | "rankings" | "docs" | "about";
+export type NavId = "home" | "console" | "canvas" | "pricing" | "rankings" | "docs" | "about";
 
 export type NavLink = {
   id: NavId;
@@ -48,6 +49,7 @@ const FALLBACK: NavLink[] = [
   { id: "pricing", href: `${CONSOLE_URL}/pricing` },
   { id: "docs", href: "/#api" },
   { id: "console", href: `${CONSOLE_URL}/dashboard` },
+  { id: "canvas", href: `${CANVAS_URL}/`, external: true },
 ];
 
 /** New API treats a missing module as on, and an object as on only when `enabled`. */
@@ -67,6 +69,7 @@ export function buildNavLinks(
   // things in the same places.
   if (isOn(modules.home)) links.push({ id: "home", href: "/" });
   if (isOn(modules.console)) links.push({ id: "console", href: `${CONSOLE_URL}/dashboard` });
+  if (isOn(modules.canvas)) links.push({ id: "canvas", href: `${CANVAS_URL}/`, external: true });
   if (isOn(modules.pricing)) links.push({ id: "pricing", href: `${CONSOLE_URL}/pricing` });
   if (isOn(modules.rankings)) links.push({ id: "rankings", href: `${CONSOLE_URL}/rankings` });
   if (isOn(modules.docs)) {

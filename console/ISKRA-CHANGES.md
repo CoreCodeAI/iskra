@@ -9,6 +9,14 @@ Running service: https://iskraapi.com — source: https://github.com/CoreCodeAI/
 
 ## Changes (2026-12)
 
+### Creation Studio link in the header
+
+- `web/src/hooks/use-top-nav-links.ts`: a «Студия» link after the console link, to
+  `https://canvas.iskraapi.com/` (CoreCodeAI/iskra-canvas), opened as an external link.
+- `web/src/lib/nav-modules.ts`: a `canvas` key in `HeaderNavModules`, on by default; an
+  administrator turns the link off with `canvas: false` in that option.
+- Strings: `Creation Studio` in all seven locale files.
+
 ### USDT / USDC top-ups through per-user deposit addresses
 
 Ported from CoreCode's New API fork. Each user gets an EVM deposit address from the deposit

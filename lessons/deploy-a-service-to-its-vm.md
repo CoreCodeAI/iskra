@@ -6,13 +6,20 @@
   "scope": "workspace",
   "owner": "iskra-maintainers",
   "status": "candidate",
-  "tags": ["deploy", "health-check", "pipefail", "sigpipe", "grep", "shell", "docker", "deposit", "gcp"],
+  "tags": ["deploy", "health-check", "pipefail", "sigpipe", "grep", "shell", "docker", "deposit", "gcp", "caddy", "static-site", "canvas"],
   "events": [{
     "id": "2026-12-09-deposit-health-check-failed-on-sigpipe",
     "date": "2026-12-09",
     "repository": "CoreCodeAI/iskra",
     "evidence": [
       "https://github.com/CoreCodeAI/iskra/commit/1887e566ea5c7ff038e35f244e7c387e011995bd"
+    ]
+  }, {
+    "id": "2026-12-20-canvas-answered-206-to-compressed-requests",
+    "date": "2026-12-20",
+    "repository": "CoreCodeAI/iskra",
+    "evidence": [
+      "https://github.com/CoreCodeAI/iskra/pull/22"
     ]
   }]
 }
@@ -23,7 +30,8 @@
 Writing or changing a deploy or health-check script under `deploy/` or `deposit/deploy/`,
 or any shell script that runs under `set -o pipefail`. Symptoms: a deploy reports the
 service unhealthy while its logs show it serving, or a check passes and fails on the same
-state from run to run.
+state from run to run. Also adding or changing a service that serves static files
+(`deploy/canvas/`), or a page that answers `curl` yet stays blank in a browser.
 
 ## Failure
 
@@ -31,6 +39,11 @@ state from run to run.
   check piped `docker logs` into `grep -q`. `grep -q` exits at the first match; `docker logs`
   then wrote into a closed pipe, died of SIGPIPE, and `pipefail` turned that into a failed
   check, so a serving container was reported unhealthy.
+- **Check a static site the way a browser fetches it.** 2026-12-20: `curl
+  https://canvas.iskraapi.com/` printed the page, but `curl` sends no `Accept-Encoding`. Every
+  browser request reached Caddy 2.10.2's precompressed `file_server` and came back
+  `206 Partial Content` with no Range header sent. Only a header dump with
+  `Accept-Encoding: br` showed it.
 
 ## Correct action
 
@@ -51,6 +64,18 @@ grep -rn --include='*.sh' -e '| *grep -q' deploy deposit scripts
 
 The same applies to `head`, `grep -m` and any reader that stops before end of input.
 
+### Check a static site the way a browser fetches it
+
+Dump the headers of the page and of one hashed asset with compression on, and expect `200`,
+`Content-Encoding: br` and the cache header the Caddyfile sets:
+
+```sh
+curl -sS -o /dev/null -D - -H 'Accept-Encoding: br, gzip' https://canvas.iskraapi.com/
+```
+
+Then load the page in a browser with a fresh profile and wait until its root element has
+content; from a slow link the studio's 2.6 MB chunk takes over 15 s.
+
 ## Prevention
 
 - **Do not end a pipefail pipeline with `grep -q`.** Procedural. `deploy/gcp/cloudsql.sh`
@@ -58,13 +83,21 @@ The same applies to `head`, `grep -m` and any reader that stops before end of in
   exits, so they have not failed, but they are the same pattern. A CI grep for
   `| grep -q` in `*.sh` would make this mechanical.
 
+- **Check a static site the way a browser fetches it.** Procedural. `remote.sh` probes
+  only the console and the site through Caddy, not the studio.
+
 ## Evidence
 
 - `2026-12-09-deposit-health-check-failed-on-sigpipe`: the commit replaces `grep -q` with
   `grep >/dev/null` in both health-check probes of `deposit/deploy/deploy.sh` and explains
   why in a comment. The failing deploy run itself was not recorded.
+- `2026-12-20-canvas-answered-206-to-compressed-requests`: the pull request moves
+  `deploy/canvas/Dockerfile` to Caddy 2.11. On iskra-1, 2.11.9 serving the same files with
+  the same Caddyfile answered `200`.
 
 ## Escalation
 
 - **Do not end a pipefail pipeline with `grep -q`.** A second occurrence adds the grep above
   to `.github/workflows/governance.yml` as a failing step.
+- **Check a static site the way a browser fetches it.** A second occurrence adds a
+  compressed-request probe for each static host to `deploy/gcp/remote.sh`.

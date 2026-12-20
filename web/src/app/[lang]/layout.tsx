@@ -7,6 +7,7 @@ import { getDictionary } from "@/i18n/dictionaries";
 import { hasLocale, hreflangAlternates, localeInfo, localeUrl, locales } from "@/i18n/config";
 import StructuredData from "@/components/StructuredData";
 import LocaleSuggest from "@/components/LocaleSuggest";
+import GoogleAnalytics from "@/components/GoogleAnalytics";
 
 const display = Unbounded({
   variable: "--nf-display",
@@ -99,6 +100,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
           {children}
           <LocaleSuggest />
         </I18nProvider>
+        <GoogleAnalytics />
       </body>
     </html>
   );

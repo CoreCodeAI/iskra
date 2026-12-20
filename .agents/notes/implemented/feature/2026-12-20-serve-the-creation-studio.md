@@ -38,3 +38,6 @@ CoreCode's studio is Chinese-only, connects to corecode.live and prices in dolla
 - `web`: `npm run lint` and `npm run build` exit 0.
 - After the release: `https://canvas.iskraapi.com/` serves the studio's page over HTTPS, and
   both menus link to it.
+- The studio's server runs Caddy 2.11. Behind the edge, Caddy 2.10.2 answered every
+  `Accept-Encoding: br` or `gzip` request for a precompressed file with `206 Partial Content`
+  and no Range header; 2.11.9 serving the same files with the same Caddyfile answers `200`.

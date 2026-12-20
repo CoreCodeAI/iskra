@@ -11,6 +11,9 @@ export const CONSOLE_URL = trim(process.env.NEXT_PUBLIC_CONSOLE_URL ?? "https://
 export const API_URL = trim(process.env.NEXT_PUBLIC_API_URL ?? "https://api.iskraapi.com");
 export const API_BASE_URL = `${API_URL}/v1`;
 
+/** The Creation Studio (CoreCodeAI/iskra-canvas), a separate static site. */
+export const CANVAS_URL = trim(process.env.NEXT_PUBLIC_CANVAS_URL ?? "https://canvas.iskraapi.com");
+
 /** Support / sales chat (also shown as @iskraapi in the FAQ card). */
 export const TELEGRAM_URL = "https://t.me/iskraapi";
 

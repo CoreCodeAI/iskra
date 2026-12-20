@@ -52,6 +52,13 @@ www.{$SITE_DOMAIN}, console.{$SITE_DOMAIN} {
 	}
 }
 
+# The Creation Studio (CoreCodeAI/iskra-canvas): static files only. The browser calls
+# {$SITE_DOMAIN}/v1 and /api/usage/token/ itself with the customer's own key.
+canvas.{$SITE_DOMAIN} {
+	import security_headers
+	reverse_proxy canvas:8080
+}
+
 # Kept so existing integrations and the docs keep working; same backend as /v1 on the main domain.
 api.{$SITE_DOMAIN} {
 	import security_headers

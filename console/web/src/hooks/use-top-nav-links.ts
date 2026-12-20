@@ -72,6 +72,16 @@ export function useTopNavLinks(): TopNavLink[] {
     links.push({ title: t('Console'), href: '/dashboard' })
   }
 
+  // Iskra: the Creation Studio (CoreCodeAI/iskra-canvas) is its own site, so it
+  // opens outside the router like the external docs link.
+  if (modules?.canvas !== false) {
+    links.push({
+      title: t('Creation Studio'),
+      href: 'https://canvas.iskraapi.com/',
+      external: true,
+    })
+  }
+
   // Pricing
   const pricing = modules?.pricing
   if (pricing && typeof pricing === 'object' && pricing.enabled) {

@@ -10,6 +10,7 @@ const ru = {
   nav: {
     home: "Главная",
     console: "Консоль",
+    canvas: "Студия",
     pricing: "Цены",
     rankings: "Рейтинг",
     docs: "Документация",
@@ -34,6 +35,7 @@ export default defineMessages(ru, {
     nav: {
       home: "Home",
       console: "Console",
+      canvas: "Studio",
       pricing: "Pricing",
       rankings: "Rankings",
       docs: "Docs",
@@ -56,6 +58,7 @@ export default defineMessages(ru, {
     nav: {
       home: "首页",
       console: "控制台",
+      canvas: "创作台",
       pricing: "价格",
       rankings: "排行",
       docs: "文档",

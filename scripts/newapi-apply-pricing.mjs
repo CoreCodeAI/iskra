@@ -51,14 +51,38 @@ export function describe(p, rub) {
   return `expr (USD/1M × ${rub}): ${expr}`;
 }
 
+/**
+ * One model's approval line: its price, in the group its anchor was decided against.
+ *
+ * A stored base is multiplied by the customer's group ratio before the exchange rate, so the
+ * base alone is the price only in a group at 1. Reading it at the bare rate overstated every
+ * model in a discounted group — DeepSeek sells at 0.7, where a base previewing as 18.6 ₽
+ * actually charges 13, and 35 of the 55 anchored models were in such a group (2026-12-20).
+ * A model with no anchor has no group to read, and is shown at 1, said so.
+ */
+export function previewLine(name, { models, anchors, ratios, rub }) {
+  const group = anchors[name]?.group;
+  const ratio = group === undefined ? 1 : ratios[group];
+  if (ratio === undefined) throw new Error(`${name}: group ${group} has no ratio`);
+  const where = group === undefined ? "(unanchored, at ratio 1)" : `${group} ${ratio}x`;
+  return `${name.padEnd(26)} ${describe(models[name], ratio * rub).padEnd(46)} ${where}`;
+}
+
 // Only when run: importing this file for `describe` must not read deploy/.env or PATCH a
 // running deployment.
 if (import.meta.url === `file://${process.argv[1]}`) {
   const env = { ...loadDotEnv(join(root, "deploy/.env")), ...process.env };
   const rub = Number(env.RUB_PER_USD ?? 82);
-  const { models } = JSON.parse(readFileSync(join(root, "deploy/new-api/pricing.json"), "utf8"));
+  const read = (p) => JSON.parse(readFileSync(join(root, p), "utf8"));
+  const { models } = read("deploy/new-api/pricing.json");
   const names = Object.keys(models);
-  const line = (name) => `${name.padEnd(26)} ${describe(models[name], rub)}`;
+  const board = {
+    models,
+    anchors: read("deploy/new-api/anchor-prices.json").models,
+    ratios: read("deploy/new-api/options.json").GroupRatio,
+    rub,
+  };
+  const line = (name) => previewLine(name, board);
 
   if (process.argv.includes("--dry-run")) {
     for (const name of names) console.log(line(name));

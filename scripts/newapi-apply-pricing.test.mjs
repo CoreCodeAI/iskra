@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { describe } from "./newapi-apply-pricing.mjs";
+import { describe, previewLine } from "./newapi-apply-pricing.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => JSON.parse(readFileSync(join(root, p), "utf8"));
@@ -59,4 +59,47 @@ test("every model in the shipped board previews as something an operator can pri
     // their rubles in coefficients an operator can read off directly.
     assert.match(text, /\b(p|u\("seconds"\))\s*\*/, `${name} previews as an unreadable expression: ${text}`);
   }
+});
+
+test("the preview is read at the group's ratio, not at the bare base", () => {
+  // A stored base is multiplied by the group ratio before the exchange rate. Previewing at
+  // the bare rate overstated every model in a discounted group: DeepSeek at 0.7 read 18.6 ₽
+  // where the customer pays 13, and 35 of the 55 anchored models were in such a group.
+  const p = { ModelRatio: 0.11324042, CompletionRatio: 3.84615385, CacheRatio: 0.05 };
+  assert.equal(describe(p, 82), "18.6 / 71.4 ₽ per 1M, cache read 0.93");
+  assert.equal(describe(p, 0.7 * 82), "13.0 / 50.0 ₽ per 1M, cache read 0.65");
+});
+
+test("every anchored model previews as the rubles its anchor names", () => {
+  // Ties the operator's approval line to the decision file through the same function the
+  // script prints with, so a caller that passes the wrong rate fails here too: asserting on
+  // describe() alone missed exactly that, because the bug was never in describe().
+  const board = {
+    models: read("deploy/new-api/pricing.json").models,
+    anchors: read("deploy/new-api/anchor-prices.json").models,
+    ratios: read("deploy/new-api/options.json").GroupRatio,
+    rub: RUB,
+  };
+  let checked = 0;
+  for (const [name, a] of Object.entries(board.anchors)) {
+    const text = previewLine(name, board);
+    const want = a.perCall ?? a.perSecond ?? a.perImage ?? a.in;
+    if (want === undefined || / expr \(/.test(text)) continue;
+    // A per-image preview is labelled by size ("1K 6.30 / 2K 12.6"), so read the 2K figure
+    // the anchor names rather than the first number, which is part of a label.
+    const shown = a.perImage !== undefined
+      ? Number(text.match(/2K (\d+(?:\.\d+)?)/)[1])
+      : Number(text.match(/\s(\d+(?:\.\d+)?)\s/)[1]);
+    assert.ok(
+      Math.abs(shown - want) / want < 0.01,
+      `${name}: previews ${shown} \u20bd, anchored at ${want} (${text})`
+    );
+    checked++;
+  }
+  assert.ok(checked > 20, `only ${checked} models were actually checked`);
+});
+
+test("an unanchored model is previewed at ratio 1 and labelled as such", () => {
+  const board = { models: { x: { ModelPrice: 1 } }, anchors: {}, ratios: {}, rub: 82 };
+  assert.match(previewLine("x", board), /82\.0 \u20bd per call\/second\s+\(unanchored, at ratio 1\)/);
 });

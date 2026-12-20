@@ -8,6 +8,10 @@
 # console/ tree and run by digest. CoreCodeAI/iskra-release builds and deploys every main push.
 name: iskra
 
+# The GA4 measurement ID of the iskraapi.com data stream. The site bakes it into its bundle at
+# build time; new-api injects it into the console's index.html at startup.
+x-ga-measurement-id: &ga_measurement_id G-PKMBB9L5Q6
+
 services:
   caddy:
     image: caddy:2.10-alpine
@@ -28,6 +32,7 @@ services:
         NEXT_PUBLIC_SITE_URL: https://${SITE_DOMAIN}
         NEXT_PUBLIC_CONSOLE_URL: https://${SITE_DOMAIN}
         NEXT_PUBLIC_API_URL: https://api.${SITE_DOMAIN}
+        NEXT_PUBLIC_GA_ID: *ga_measurement_id
     restart: unless-stopped
     environment:
       # Server-side only: live prices are read from New API's public endpoints.
@@ -51,6 +56,7 @@ services:
       NODE_NAME: ${NEWAPI_NODE_NAME:-msk-1}
       ERROR_LOG_ENABLED: "true"
       BATCH_UPDATE_ENABLED: "true"
+      GOOGLE_ANALYTICS_ID: *ga_measurement_id
     volumes:
       - newapi_data:/data
       - newapi_logs:/app/logs

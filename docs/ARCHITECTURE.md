@@ -78,6 +78,19 @@ Pricing、Docs、Console 三项，控制台挂掉不会让官网没有导航。�
 
 **官网不显示价格**。价格只有一处，就是控制台的 `/pricing`（见下）；官网上所有价格入口都指向它。
 
+## 访问统计
+
+GA4 账号 AlphaFox 下的媒体资源 Iskra（571101007），数据流 `iskraapi.com`，衡量 ID `G-PKMBB9L5Q6`，
+时区莫斯科、货币卢布、事件数据保留 14 个月。ID 只写在 `deploy/compose.yaml` 的 `x-ga-measurement-id` 一处：
+
+- 官网在构建时把它作为 `NEXT_PUBLIC_GA_ID` 编进页面（`web/src/components/GoogleAnalytics.tsx`），
+  没有这个值的构建（本地、预览）不加载 gtag。
+- 控制台由 New API 启动时按 `GOOGLE_ANALYTICS_ID` 把 gtag 注入 `index.html`。
+
+改 ID 要重新发布，官网重新构建、控制台重启后生效。重置密码链接和 OAuth 回调把凭据放在查询参数里，
+GA 按整页 URL 上报，所以数据流的「隐去数据」开着邮箱和 `token`、`code`、`state`、`email`、`flow_token`
+五个参数，由浏览器里的标签在发出前替换。不要关掉它；控制台新增带凭据的查询参数时，把参数名加进这个列表。
+
 ## 价格页
 
 `/pricing` 是从 `corecode-app` 整体搬过来的价格表（两边都是 New API rc.52），布局与它一致：

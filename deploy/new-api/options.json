@@ -10,7 +10,9 @@
   "SiteLanguageCookie": "iskra_lang",
   "CanvasStudioUrl": "https://canvas.${SITE_DOMAIN}",
   "PriceBoardCurrencies": "RUB,USD",
-  "ConsoleHiddenSurfaces": "claude_code_banner,model_trace_banner,enterprise",
+  "ConsoleHiddenSurfaces": "claude_code_banner,model_trace_banner,corecode_docs",
+  "$comment_corecode_only": "HeaderNavModules hides corecode-app's Service Status link (it opens /status/, CoreCode's static page, which this site does not serve) and its Enterprise link. Invoices are Chinese fapiao and stay off.",
+  "invoice_setting.enabled": false,
   "$comment_upstream_cost": "UpstreamCostSyncEnabled is off: the channels share CoreCode's supplier keys (corecode-infra's sync-iskra-channels.py), so polling their billing endpoints here would copy CoreCode's upstream costs into this database.",
   "UpstreamCostSyncEnabled": false,
   "$comment_deposit": "corecode-app adds ChainDepositBonusRate (0.01 by default) to every deposit's tier bonus; Iskra gives only its tiers, so it is 0. ChainDepositNotifyRoot sends credit notices to the root user's notification channel, as this deployment has no Feishu bot. A credit is the coins times Price over USDExchangeRate, so both must stay equal; scripts/newapi-apply-options.mjs refuses to apply otherwise.",
@@ -36,7 +38,9 @@
       "requireAuth": false
     },
     "docs": true,
-    "about": false
+    "about": false,
+    "status": false,
+    "enterprise": false
   },
   "DisplayInCurrencyEnabled": true,
   "general_setting.quota_display_type": "CUSTOM",

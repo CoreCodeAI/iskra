@@ -547,7 +547,7 @@ function ModelBackendProviderSection(props: { model: PricingModel }) {
   if (model.vendor_name) {
     cells.push(
       <CatalogInfoCell key='provider' label={t('Provider')}>
-        <CatalogTextValue>{model.vendor_name}</CatalogTextValue>
+        <CatalogTextValue>{groupText(t, model.vendor_name)}</CatalogTextValue>
       </CatalogInfoCell>
     )
   }
@@ -652,7 +652,9 @@ function ModelHeader(props: {
       </div>
       <div className='mt-1 flex flex-wrap items-center gap-1.5 text-xs'>
         {model.vendor_name && (
-          <span className='text-muted-foreground'>{model.vendor_name}</span>
+          <span className='text-muted-foreground'>
+            {groupText(t, model.vendor_name)}
+          </span>
         )}
         <span className='text-muted-foreground/30'>·</span>
         <ModelBillingModeBadge model={model} />
@@ -1696,9 +1698,12 @@ export function ModelDetails() {
     priceRate,
     usdExchangeRate,
   } = usePricingData()
-  const money = priceMoney(readStoredPriceCurrency() ?? defaultPriceCurrency(), {
-    usdExchangeRate,
-  })
+  const money = priceMoney(
+    readStoredPriceCurrency() ?? defaultPriceCurrency(),
+    {
+      usdExchangeRate,
+    }
+  )
 
   const tokenUnit: TokenUnit =
     search.tokenUnit === 'K' ? 'K' : DEFAULT_TOKEN_UNIT

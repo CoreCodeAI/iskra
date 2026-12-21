@@ -250,7 +250,7 @@ export function PriceBoard(props: {
   const sectionTitle = (vendor: GroupVendor | null) => {
     if (!vendor) return t('More models')
     if (vendor.name === CLAUDE_VENDOR) return t('Claude, made for Claude Code')
-    return vendor.name
+    return groupText(t, vendor.name)
   }
   const [selected, setSelected] = useState<string | null>(null)
   const [query, setQuery] = useState(props.search)

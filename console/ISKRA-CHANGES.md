@@ -121,7 +121,13 @@ release (rc.52), so the feature was taken whole from `corecode-app`.
 - `features/models/__tests__/model-listing.test.tsx` expects the board's titled tier label
   ("Standard", through `tierDisplayLabel`).
 - Strings: 227 of the board's 228 came from `corecode-app`'s locale files, merged into all
-  seven; the three reworded for rubles were translated here.
+  seven; the three reworded for rubles were translated here. Strings the board looks up
+  through a constant table (sort order, cache-column help, the `自建` mark) and the CNY
+  explainer were missed at first and taken from `corecode-app` later; `More models`,
+  `Claude, made for Claude Code` and `× ratio` were translated here for French and
+  Vietnamese, which `corecode-app` leaves in English.
+- A model's vendor name goes through `groupText` (`price-board.tsx`, `model-card.tsx`,
+  `model-details.tsx`), so the stored `智谱` reads as Zhipu outside Chinese.
 
 ### Brand
 
@@ -140,7 +146,9 @@ Frontend only (`web/`).
   site's `iskra_lang` cookie, then its `NEXT_LOCALE` pick, ahead of the console's cached
   pick, then the browser, then Russian (`i18n/config.ts`, `i18n/site-language.ts` + test).
   Every language change writes `iskra_lang` back; switching language also updates the site
-  (`language-switcher.tsx`).
+  (`language-switcher.tsx`). Russian is the default through a last detector, not
+  `fallbackLng`: a missing string falls back to English, as upstream does, because
+  `en.json` leaves out strings whose key is already the English text.
 - Attribution and source link required by AGPLv3 §7 / §13: `components/iskra/attribution.tsx`,
   shown in the sidebar, on auth pages and on public pages.
 - Tests adjusted for the dark-only default (`context/__tests__/theme-*.test.ts*`).

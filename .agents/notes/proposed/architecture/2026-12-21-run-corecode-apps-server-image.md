@@ -35,7 +35,8 @@ This note covers what changes here.
   adds `SiteTheme`, `SiteDescription`, `SiteDefaultLanguage`, `SiteLanguageCookie`,
   `CanvasStudioUrl`, `PriceBoardCurrencies` and `ConsoleHiddenSurfaces`, plus email
   verification, Turnstile with keys from `deploy/.env`, and passkey ids and origins limited to
-  `${SITE_DOMAIN}`. The rc.52 console does not know the site options, so the file is applied
+  `${SITE_DOMAIN}`. `UpstreamCostSyncEnabled` is false: the channels share CoreCode's supplier
+  keys, so the upstream-cost task would copy CoreCode's costs into this database. The rc.52 console does not know the site options, so the file is applied
   only after the pinned image runs.
 
 The cutover order is the infra note's: rehearse on a restored copy of the database, back up,

@@ -28,6 +28,7 @@ import ru from './locales/ru.json'
 import vi from './locales/vi.json'
 import zhTW from './locales/zh-TW.json'
 import zhCN from './locales/zh.json'
+import { shownLanguageCookie, siteLanguage } from './site-language'
 
 export const resources = {
   en,
@@ -39,18 +40,22 @@ export const resources = {
   zhTW,
 } as const
 
-// Iskra API modification: follow the language picked on the marketing site (web/), which
-// stores it in the NEXT_LOCALE cookie (ru | en | zh), then the browser, then Russian.
+// Iskra API modification: show the language of the iskraapi.com page the visitor came from
+// (see site-language.ts), ahead of the console's own cached pick, then the browser, then
+// Russian. Every language change is written back, so the next page load agrees.
 const siteLocaleDetector = {
   name: 'iskraSite',
   lookup(): string | undefined {
-    const m = document.cookie.match(/(?:^|;\s*)NEXT_LOCALE=([a-z]+)/)
-    if (!m) return undefined
-    return { ru: 'ru', en: 'en', zh: 'zhCN' }[m[1]]
+    return siteLanguage(document.cookie)
   },
 }
 const detector = new LanguageDetector()
 detector.addDetector(siteLocaleDetector)
+
+i18n.on('languageChanged', (lng) => {
+  const cookie = shownLanguageCookie(lng)
+  if (cookie && typeof document !== 'undefined') document.cookie = cookie
+})
 
 i18n
   .use(detector)
@@ -66,7 +71,7 @@ i18n
       escapeValue: false, // not needed for react as it escapes by default
     },
     detection: {
-      order: ['localStorage', 'iskraSite', 'navigator'],
+      order: ['iskraSite', 'localStorage', 'navigator'],
       caches: ['localStorage'],
       // Browsers report `zh-CN`/`zh-TW`/`zh`; map them onto our `zhCN`/`zhTW`
       // codes (non-Chinese codes pass through for normal supportedLngs matching).

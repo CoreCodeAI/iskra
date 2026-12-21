@@ -112,8 +112,11 @@ Frontend only (`web/`).
 - `/` is the Iskra marketing site (served separately, see `../web`): `routes/index.tsx`
   turns any in-app navigation to `/` into a full page load.
 - Auth pages: branded layout (`features/auth/auth-layout.tsx`).
-- Language: follows the marketing site's `NEXT_LOCALE` cookie, default Russian
-  (`i18n/config.ts`); switching language also updates the site (`language-switcher.tsx`).
+- Language: the language of the iskraapi.com page the visitor came from, read from the
+  site's `iskra_lang` cookie, then its `NEXT_LOCALE` pick, ahead of the console's cached
+  pick, then the browser, then Russian (`i18n/config.ts`, `i18n/site-language.ts` + test).
+  Every language change writes `iskra_lang` back; switching language also updates the site
+  (`language-switcher.tsx`).
 - Attribution and source link required by AGPLv3 §7 / §13: `components/iskra/attribution.tsx`,
   shown in the sidebar, on auth pages and on public pages.
 - Tests adjusted for the dark-only default (`context/__tests__/theme-*.test.ts*`).

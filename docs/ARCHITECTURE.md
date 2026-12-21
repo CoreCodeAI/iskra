@@ -72,7 +72,7 @@ release，填旧提交并勾选 `release_older`，或本地 `DEPLOY_REV=<提交>
 **菜单栏只有一份定义**，在 New API 里。官网读 `HeaderNavModules`，按 New API 自己的顺序
 （home、console、pricing、rankings、docs、about）生成同样的菜单，所以在控制台里开关一个模块，
 两边一起变，官网也不可能给出控制台已经关掉的页面。只有文字是官网自己的（`i18n/messages/common.ts`
-的 `nav`），因为官网有三种语言而控制台没有。读不到或没配 `NEWAPI_INTERNAL_URL` 时退回
+的 `nav`），因为两边的翻译文件各自维护。读不到或没配 `NEWAPI_INTERNAL_URL` 时退回
 Pricing、Docs、Console 三项，控制台挂掉不会让官网没有导航。菜单每 10 分钟后台刷新一次；
 构建时 New API 不可达也不影响构建。
 

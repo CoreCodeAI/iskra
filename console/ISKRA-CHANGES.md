@@ -70,6 +70,30 @@ address with the coins it takes. Each credit earns the bonus of its tier, read i
   `lib/__tests__/chain-topup.test.ts`, `components/__tests__/chain-topup-section.test.tsx`
   and the dialog's test.
 
+### Group names and descriptions in the reader's language
+
+Taken from CoreCode's console, which already shows stored group text through `groupText`.
+Group names stay Chinese, as CoreCode names them, because they are identifiers: channels
+synced from CoreCode, keys, users and logs carry them. Only their display is translated.
+
+- `lib/group-text.ts` also looks up Cyrillic text: Iskra writes group descriptions in
+  Russian, and that text is their locale key.
+- Group text shown through `groupText`, from CoreCode: `components/group-badge.tsx`,
+  `components/auto-group-order-item.tsx`, `components/model-group-selector.tsx`,
+  `features/dashboard/` (`flow-charts.tsx`, `lib/flow.ts`, `types.ts`),
+  `features/keys/components/` (`api-key-group-cell.tsx`, `api-keys-mutate-drawer.tsx`,
+  `auto-group-order-editor.tsx`), `features/profile/components/profile-header.tsx`,
+  `features/usage-logs/components/` (`common-log-mobile-card.tsx`,
+  `common-logs-filter-bar.tsx`, `dialogs/details-dialog.tsx`,
+  `dialogs/task-details-dialog.tsx`, `dialogs/user-info-dialog.tsx`),
+  `features/wallet/components/subscription-plans-card.tsx`. Stored values and filters keep
+  the raw name.
+- Strings: the eight Chinese group names (seven from CoreCode's locale files, `MiniMax（官Key）`
+  new; Traditional Chinese written here) and the sixteen Russian descriptions, in all seven
+  locale files.
+- Tests: `components/__tests__/group-badge.test.tsx` (from CoreCode),
+  `lib/__tests__/group-text.test.ts` (every iskraapi.com group translated in every language).
+
 ### Price board, taken from CoreCode and priced in rubles
 
 `/pricing` is CoreCode's price board in place of upstream's model square: the official price

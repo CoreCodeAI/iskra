@@ -1,7 +1,7 @@
 "use client";
 
-import { createContext, useContext, type ReactNode } from "react";
-import type { Locale } from "./config";
+import { createContext, useContext, useEffect, type ReactNode } from "react";
+import { SHOWN_LOCALE_COOKIE, type Locale } from "./config";
 import type { Dictionary } from "./types";
 
 type I18nValue = { locale: Locale; dict: Dictionary };
@@ -9,6 +9,9 @@ type I18nValue = { locale: Locale; dict: Dictionary };
 const I18nContext = createContext<I18nValue | null>(null);
 
 export function I18nProvider({ locale, dict, children }: I18nValue & { children: ReactNode }) {
+  useEffect(() => {
+    document.cookie = `${SHOWN_LOCALE_COOKIE}=${locale}; path=/; max-age=31536000; samesite=lax`;
+  }, [locale]);
   return <I18nContext.Provider value={{ locale, dict }}>{children}</I18nContext.Provider>;
 }
 

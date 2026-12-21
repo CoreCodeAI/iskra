@@ -12,6 +12,13 @@ export const defaultLocale: Locale = "ru";
 /** Cookie that remembers an explicit language choice made in the switcher. */
 export const LOCALE_COOKIE = "NEXT_LOCALE";
 
+/**
+ * Cookie holding the language of the page last shown, written on every page. The console
+ * (same origin, other paths) reads it first, so a visitor who follows a link there keeps the
+ * language they were reading. The proxy and the language suggestion ignore it.
+ */
+export const SHOWN_LOCALE_COOKIE = "iskra_lang";
+
 /** Production origin — used for canonical URLs, hreflang, sitemap and structured data. */
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://iskraapi.com").replace(/\/$/, "");
 

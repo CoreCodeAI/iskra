@@ -58,6 +58,7 @@ import type {
 } from '@/features/subscriptions/types'
 import { formatBillingCurrencyFromUSD } from '@/lib/currency'
 import { formatQuota } from '@/lib/format'
+import { groupText } from '@/lib/group-text'
 import { handleServerError } from '@/lib/handle-server-error'
 import { requireServerSuccess } from '@/lib/server-error-message'
 import { cn } from '@/lib/utils'
@@ -547,7 +548,7 @@ export function SubscriptionPlansCard({
                   : `${t('Total Quota')}: ${t('Unlimited')}`,
                 limit > 0 ? `${t('Purchase Limit')}: ${limit}` : null,
                 plan.upgrade_group
-                  ? `${t('Upgrade Group')}: ${plan.upgrade_group}`
+                  ? `${t('Upgrade Group')}: ${groupText(t, plan.upgrade_group)}`
                   : null,
               ].filter(Boolean) as string[]
 

@@ -124,6 +124,15 @@ describe('groupText', () => {
     )
   })
 
+  test('the vendor name and the self-hosted mark are translated', async () => {
+    const en = await reader('en')
+    expect(groupText(en, '智谱')).toBe('Zhipu')
+    expect(en('自建')).toBe('Self-hosted')
+    const ru = await reader('ru')
+    expect(groupText(ru, '智谱')).toBe('Zhipu')
+    expect(ru('自建')).toBe('Свой')
+  })
+
   test('an ASCII group name is an identifier and stays as written', async () => {
     const t = await reader('ru')
     expect(groupText(t, 'auto')).toBe('auto')

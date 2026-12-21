@@ -7935,6 +7935,16 @@
     "WAN 3.0: до 10 изображений, 5 видео и 5 аудио в референсах, 2–30 секунд, тарификация посекундно": "WAN 3.0：参照素材は画像 10 枚・動画 5 本・音声 5 本まで、2〜30 秒、秒単位課金",
     "Авто: группа подбирается по модели, доступны все группы": "自動：モデルに応じてグループを自動選択、すべてのグループを利用可",
     "Пул полноценных аккаунтов через каналы; кэш и скорость зависят от апстрима. Только для Claude Code": "チャネル経由のフルアカウントプール。キャッシュと速度は上流次第。Claude Code 専用",
-    "Пул полноценных аккаунтов через каналы; кэш и скорость зависят от апстрима. Подключается из любого клиента": "チャネル経由のフルアカウントプール。キャッシュと速度は上流次第。どのクライアントからも接続可"
+    "Пул полноценных аккаунтов через каналы; кэш и скорость зависят от апстрима. Подключается из любого клиента": "チャネル経由のフルアカウントプール。キャッシュと速度は上流次第。どのクライアントからも接続可",
+    "智谱": "Zhipu",
+    "Biggest savings first": "割引率の高い順",
+    "Cache read: the price of reusing a prefix that is already cached. It is far below the input price, and Claude Code pays it on most turns.": "キャッシュ読み取り：キャッシュ済みの先頭部分を再利用する料金です。入力価格よりはるかに安く、Claude Code ではほとんどのターンでこの料金が適用されます。",
+    "Cache write: the one-off price of storing a prompt prefix so later requests can reuse it. Claude Code pays it when a conversation grows.": "キャッシュ書き込み：プロンプトの先頭部分を保存する一回限りの料金で、以降のリクエストで再利用できます。会話が長くなると Claude Code で発生します。",
+    "Input price: low to high": "入力価格：安い順",
+    "Long context": "ロングコンテキスト",
+    "Official CNY price": "公式人民元価格",
+    "Output price: low to high": "出力価格：安い順",
+    "This model's official price is the vendor's own CNY list price, so this step undoes the dollar conversion.": "このモデルの公式価格はベンダー公式サイトの人民元表示価格なので、このステップでドル換算を打ち消します。",
+    "自建": "自社"
   }
 }

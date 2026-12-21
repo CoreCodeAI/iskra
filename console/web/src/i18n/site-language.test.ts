@@ -15,7 +15,7 @@ You should have received a copy of the GNU Affero General Public License
 along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 */
-import { describe, expect, test, vi } from 'vitest'
+import { afterEach, describe, expect, test, vi } from 'vitest'
 
 import { shownLanguageCookie, siteLanguage } from './site-language'
 
@@ -58,22 +58,55 @@ describe('shownLanguageCookie', () => {
   })
 })
 
+// test-setup.ts already initialized the shared instance in English; give config.ts a
+// fresh one so its detector runs as it does in the browser.
+async function startConsole() {
+  vi.resetModules()
+  vi.doMock('i18next', async () => {
+    const actual = await vi.importActual<typeof import('i18next')>('i18next')
+    return { default: actual.default.createInstance() }
+  })
+  const { default: i18n } = await import('./config')
+  vi.doUnmock('i18next')
+  return i18n
+}
+
+function clearLanguage() {
+  localStorage.removeItem('i18nextLng')
+  for (const name of ['iskra_lang', 'NEXT_LOCALE']) {
+    document.cookie = `${name}=; path=/; max-age=0`
+  }
+}
+
 describe('console start-up language', () => {
+  afterEach(() => {
+    clearLanguage()
+    vi.restoreAllMocks()
+  })
+
   test('follows the Russian home page over a Chinese pick cached earlier', async () => {
     // The reported case: the console once ran in Chinese (cached in localStorage), then the
     // visitor read the Russian home page and followed its Pricing link.
     localStorage.setItem('i18nextLng', 'zhCN')
     document.cookie = 'iskra_lang=ru; path=/'
-    // test-setup.ts already initialized the shared instance in English; give config.ts a
-    // fresh one so its detector runs as it does in the browser.
-    vi.resetModules()
-    vi.doMock('i18next', async () => {
-      const actual = await vi.importActual<typeof import('i18next')>('i18next')
-      return { default: actual.default.createInstance() }
-    })
-    const { default: i18n } = await import('./config')
-    vi.doUnmock('i18next')
+    const i18n = await startConsole()
     expect(i18n.language).toBe('ru')
     expect(localStorage.getItem('i18nextLng')).toBe('ru')
+  })
+
+  test('is Russian when nothing names a language it serves', async () => {
+    vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['de-DE'])
+    vi.spyOn(navigator, 'language', 'get').mockReturnValue('de-DE')
+    const i18n = await startConsole()
+    expect(i18n.language).toBe('ru')
+  })
+
+  test('shows English, not Russian, for a string en.json leaves out', async () => {
+    // en.json omits strings whose key is already the English text.
+    document.cookie = 'iskra_lang=en; path=/'
+    const i18n = await startConsole()
+    i18n.addResource('ru', 'translation', 'Only in Russian', 'Только по-русски')
+    expect(i18n.language).toBe('en')
+    expect(i18n.t('Only in Russian')).toBe('Only in Russian')
   })
 })

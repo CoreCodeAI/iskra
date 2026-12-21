@@ -49,6 +49,8 @@ services:
 
   new-api:
     # The console image with its digest, written to deploy/.env by deploy/gcp/remote.sh.
+    # The corecode-app server pinned in new-api/image once that file exists, with the
+    # console embedded in it: no FRONTEND_DIR, so it serves the console it was built with.
     image: ${CONSOLE_IMAGE:?set CONSOLE_IMAGE in deploy/.env (deploy/gcp/remote.sh writes it)}
     restart: unless-stopped
     command: --log-dir /app/logs

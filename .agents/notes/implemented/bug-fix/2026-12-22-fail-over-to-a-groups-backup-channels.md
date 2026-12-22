@@ -15,6 +15,9 @@ On 2026-12-22 two Claude groups answered every playground request with an error.
 ## Decision
 
 - `deploy/new-api/options.json` sets `RetryTimes` to 3, the value corecode-app runs with.
+- `channel_affinity_setting.rules` holds corecode-app's two session rules: `codex cli trace` is
+  `off` and `claude cli trace` is `prefer`. New API's defaults are strict, which ends a bound
+  session's request at its first failure and leaves `RetryTimes` unused for it.
 - `Claude Cursor` leaves `UserUsableGroups`, so nobody can pick it. Its `GroupRatio` stays:
   putting the description line back is all it takes to sell the group again.
 - The unreachable channel and the Cursor channel are disabled. Channels are rows, not files;
@@ -31,14 +34,16 @@ On 2026-12-22 two Claude groups answered every playground request with an error.
 ## Consequences
 
 - A request whose first channel fails is slower, and can be served by a costlier channel.
-- The two session rules (`codex cli trace`, `claude cli trace`) are strict here, so a request
-  already bound to a channel still does not move to another. corecode-app runs them as `off`
-  and `prefer`.
+- A Claude Code session that moves to another channel loses its prompt cache there and pays to
+  write it again.
+- The rules carry their pass-through header lists, so a later image's new defaults do not
+  reach them.
 - The self-built-pool group is served by suppliers here, not by a pool Iskra owns.
 
 ## Verification
 
 The settings were applied in the console on 2026-12-22 and read back from the database:
-`Claude Cursor` left `UserUsableGroups` and no other group setting changed. One playground
+`Claude Cursor` left `UserUsableGroups` and no other group setting changed, and the session
+rules equal corecode-app's. One playground
 message each to `claude-haiku-5-5` and `claude-sonnet-5-5` in the self-built-pool group was
 answered by the supplier channel. `/api/pricing` no longer lists `Claude Cursor`.

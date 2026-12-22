@@ -18,6 +18,103 @@
   "SidebarModulesAdmin": {"chat": {"enabled": true}, "console": {"enabled": true, "status": false, "pelican": false}, "personal": {"enabled": true, "invitation": false, "feedback": false}, "admin": {"enabled": true, "feedback": false, "enterprise_application": false}},
   "$comment_retry": "How many more channels a failed request may try, as on corecode-app. New API's default is 0, which leaves a group's backup channels unused.",
   "RetryTimes": "3",
+  "$comment_session_rules": "corecode-app's live rules. New API's defaults are strict: a session bound to a channel stops at its first failure whatever RetryTimes says. `off` binds no Codex session; `prefer` keeps a Claude Code session on its channel for the prompt cache but lets a failed request move. The header lists replace New API's built-in ones, so compare them after an image update.",
+  "channel_affinity_setting.rules": [
+    {
+      "name": "codex cli trace",
+      "model_regex": [
+        "^gpt-.*$"
+      ],
+      "path_regex": [
+        "/v1/responses"
+      ],
+      "key_sources": [
+        {
+          "type": "gjson",
+          "path": "prompt_cache_key"
+        }
+      ],
+      "value_regex": "",
+      "ttl_seconds": 0,
+      "param_override_template": {
+        "operations": [
+          {
+            "keep_origin": true,
+            "mode": "pass_headers",
+            "value": [
+              "Originator",
+              "Session_id",
+              "Thread_id",
+              "Session-Id",
+              "Thread-Id",
+              "X-Client-Request-Id",
+              "User-Agent",
+              "X-Codex-Beta-Features",
+              "X-Codex-Turn-State",
+              "X-Codex-Turn-Metadata",
+              "X-Codex-Window-Id",
+              "X-Codex-Parent-Thread-Id",
+              "X-OpenAI-Subagent",
+              "X-OpenAI-Memgen-Request",
+              "X-ResponsesAPI-Include-Timing-Metrics",
+              "X-OpenAI-Internal-Codex-Responses-Lite"
+            ]
+          }
+        ]
+      },
+      "skip_retry_on_failure": false,
+      "include_using_group": true,
+      "include_model_name": false,
+      "include_rule_name": true,
+      "session_mode": "off"
+    },
+    {
+      "name": "claude cli trace",
+      "model_regex": [
+        "^claude-.*$"
+      ],
+      "path_regex": [
+        "/v1/messages"
+      ],
+      "key_sources": [
+        {
+          "type": "gjson",
+          "path": "metadata.user_id"
+        }
+      ],
+      "value_regex": "",
+      "ttl_seconds": 0,
+      "param_override_template": {
+        "operations": [
+          {
+            "keep_origin": true,
+            "mode": "pass_headers",
+            "value": [
+              "X-Stainless-Arch",
+              "X-Stainless-Lang",
+              "X-Stainless-Os",
+              "X-Stainless-Package-Version",
+              "X-Stainless-Retry-Count",
+              "X-Stainless-Runtime",
+              "X-Stainless-Runtime-Version",
+              "X-Stainless-Timeout",
+              "User-Agent",
+              "X-App",
+              "Anthropic-Beta",
+              "Anthropic-Dangerous-Direct-Browser-Access",
+              "Anthropic-Version",
+              "X-Claude-Code-Session-Id"
+            ]
+          }
+        ]
+      },
+      "skip_retry_on_failure": false,
+      "include_using_group": true,
+      "include_model_name": false,
+      "include_rule_name": true,
+      "session_mode": "prefer"
+    }
+  ],
   "$comment_upstream_cost": "UpstreamCostSyncEnabled is off: the channels share CoreCode's supplier keys (corecode-infra's sync-iskra-channels.py), so polling their billing endpoints here would copy CoreCode's upstream costs into this database.",
   "UpstreamCostSyncEnabled": false,
   "$comment_deposit": "corecode-app adds ChainDepositBonusRate (0.01 by default) to every deposit's tier bonus; Iskra gives only its tiers, so it is 0. ChainDepositNotifyRoot sends credit notices to the root user's notification channel, as this deployment has no Feishu bot. A credit is the coins times Price over USDExchangeRate, so both must stay equal; scripts/newapi-apply-options.mjs refuses to apply otherwise. ChainDepositTronEnabled credits TRON (TRC-20 USDT) totals, which corecode-app leaves off by default.",

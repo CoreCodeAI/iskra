@@ -1,5 +1,5 @@
 # canvas: the Creation Studio's static files (canvas.iskraapi.com), behind the main
-# Caddy, which is its only client. The files come from the CoreCodeAI/iskra-canvas
+# Caddy, which is its only client. The files come from the CoreCodeAI/corecode-canvas
 # image that deploy/canvas/Dockerfile pins.
 {
 	auto_https off

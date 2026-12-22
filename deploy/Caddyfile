@@ -52,7 +52,7 @@ www.{$SITE_DOMAIN}, console.{$SITE_DOMAIN} {
 	}
 }
 
-# The Creation Studio (CoreCodeAI/iskra-canvas): static files only. The browser calls
+# The Creation Studio (CoreCodeAI/corecode-canvas): static files only. The browser calls
 # {$SITE_DOMAIN}/v1 and /api/usage/token/ itself with the customer's own key.
 canvas.{$SITE_DOMAIN} {
 	import security_headers

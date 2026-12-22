@@ -8,7 +8,7 @@ import { applyAnchors, coefficient, imageExpr, priceModel, scaleExpr, setSeconds
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => JSON.parse(readFileSync(join(root, p), "utf8"));
 
-const RATIOS = { "渠道满血Claude(可外接)": 2.05, "WAN3.0": 1, GPT: 0.7, "DeepSeek（官Key）": 0.7 };
+const RATIOS = { "渠道满血Claude(可外接)": 2.05, "WAN3.0": 1, GPT: 0.7, "DeepSeek": 0.7 };
 const RUB = 82;
 
 test("a coefficient is read by its own name, not by a prefix of it", () => {

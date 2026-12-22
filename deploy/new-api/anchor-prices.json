@@ -206,22 +206,22 @@
       "out": 590.4
     },
     "glm-5.3": {
-      "group": "GLM（官Key）",
+      "group": "GLM",
       "in": 87.5,
       "out": 308
     },
     "glm-5.3-prime": {
-      "group": "GLM（官Key）",
+      "group": "GLM",
       "in": 175,
       "out": 616
     },
     "glm-5.3-flashx": {
-      "group": "GLM（官Key）",
+      "group": "GLM",
       "in": 21.7,
       "out": 75.95
     },
     "glm-5.3-flash": {
-      "group": "GLM（官Key）",
+      "group": "GLM",
       "in": 8.75,
       "out": 30.8
     },
@@ -253,19 +253,19 @@
       "perCall": 240
     },
     "deepseek-v4.1-flash": {
-      "group": "DeepSeek（官Key）",
+      "group": "DeepSeek",
       "in": 13,
       "cache": 0.65,
       "out": 50
     },
     "deepseek-flash": {
-      "group": "DeepSeek（官Key）",
+      "group": "DeepSeek",
       "in": 13,
       "cache": 0.65,
       "out": 50
     },
     "deepseek-v4-pro": {
-      "group": "DeepSeek（官Key）",
+      "group": "DeepSeek",
       "in": 110,
       "cache": 9,
       "out": 220

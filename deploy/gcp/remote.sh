@@ -5,17 +5,32 @@
 #
 #   remote.sh <unpacked-release-dir> <site-domain> <install-dir> <registry> <console-image> <commit>
 #
-# <console-image> is the console's registry reference with its digest. It is written
-# to deploy/.env as CONSOLE_IMAGE, which deploy/compose.yaml runs. <commit> is recorded
-# in $DIR/DEPLOYED once the stack is healthy, so a release can tell what is live.
-# Secrets are generated here into $DIR/deploy/.env the first time and never leave it.
+# <console-image> is the New API image with its digest. It is written to deploy/.env as
+# CONSOLE_IMAGE, which deploy/compose.yaml runs. When the release carries
+# deploy/new-api/image, that pinned corecode-app server image is run instead of the one
+# passed, so CoreCodeAI/iskra-release, which still builds console/, needs no change.
+# <commit> is recorded in $DIR/DEPLOYED once the stack is healthy, so a release can tell
+# what is live. Secrets are generated here into $DIR/deploy/.env the first time and never
+# leave it.
 set -euo pipefail
 SRC="$1"; DOMAIN="$2"; DIR="$3"; REGISTRY="$4"; CONSOLE_IMAGE="$5"; COMMIT="$6"
 
-case "$CONSOLE_IMAGE" in
-  "$REGISTRY"/console:*@sha256:*) ;;
-  *) echo "remote: console image must be $REGISTRY/console:<tag>@sha256:<digest>, got $CONSOLE_IMAGE" >&2; exit 2 ;;
-esac
+# Checked before anything is installed, so a bad pin leaves the running stack alone.
+PIN_FILE="$SRC/deploy/new-api/image"
+if [ -f "$PIN_FILE" ]; then
+  CONSOLE_IMAGE="$(tr -d '[:space:]' < "$PIN_FILE")"
+  case "$CONSOLE_IMAGE" in
+    *@sha256:0000000000000000000000000000000000000000000000000000000000000000)
+      echo "remote: deploy/new-api/image still holds the placeholder digest; nothing was installed" >&2; exit 2 ;;
+    "$REGISTRY"/new-api:srv-*@sha256:*) echo "remote: running the pinned corecode-app server $CONSOLE_IMAGE" ;;
+    *) echo "remote: deploy/new-api/image must be $REGISTRY/new-api:srv-<tag>@sha256:<digest>, got $CONSOLE_IMAGE" >&2; exit 2 ;;
+  esac
+else
+  case "$CONSOLE_IMAGE" in
+    "$REGISTRY"/console:*@sha256:*) ;;
+    *) echo "remote: console image must be $REGISTRY/console:<tag>@sha256:<digest>, got $CONSOLE_IMAGE" >&2; exit 2 ;;
+  esac
+fi
 
 until docker info >/dev/null 2>&1; do echo "等待 Docker 安装完成…"; sleep 5; done
 mkdir -p "$DIR"

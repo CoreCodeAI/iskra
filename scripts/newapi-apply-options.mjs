@@ -46,6 +46,14 @@ const options = Object.entries(raw).map(([key, value]) => [
   substitute(typeof value === "string" ? value : JSON.stringify(value)),
 ]);
 
+// Credits from a deposit scale by Price / USDExchangeRate in corecode-app, so a
+// ruble rate written to one and not the other changes what every deposit buys.
+const byKey = Object.fromEntries(options);
+if (byKey.Price !== byKey.USDExchangeRate) {
+  console.error(`Price (${byKey.Price}) and USDExchangeRate (${byKey.USDExchangeRate}) must be equal; nothing was applied.`);
+  process.exit(1);
+}
+
 if (dryRun) {
   for (const [key, value] of options) console.log(`${key} = ${value}`);
   process.exit(0);

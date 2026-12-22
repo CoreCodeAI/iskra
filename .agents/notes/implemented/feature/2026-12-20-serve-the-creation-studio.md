@@ -10,6 +10,10 @@ CoreCode's studio is Chinese-only, connects to corecode.live and prices in dolla
 
 ## Decision
 
+Since 2026-12-22 the build comes from `corecode-canvas`, which builds both studios from one
+source ([decision](../architecture/2026-12-22-take-the-studio-from-corecode-canvas.md)); how this
+repository pins and serves it is unchanged.
+
 - **The studio is its own private repository, `CoreCodeAI/iskra-canvas`**: a copy of
   `corecode-canvas` with a Russian interface, the Iskra name and icon, iskraapi.com as its
   built-in channel and balances in rubles. Its CI publishes the static build to

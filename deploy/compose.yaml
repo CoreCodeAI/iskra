@@ -3,7 +3,7 @@
 #   iskraapi.com/, /en, /zh, … → web      (this repo, /web: marketing site)
 #   iskraapi.com/<anything else> → new-api (our fork in /console: accounts, keys, wallet, admin, relay)
 #   api.iskraapi.com             → new-api (same backend; kept for existing integrations)
-#   canvas.iskraapi.com          → canvas  (the Creation Studio, CoreCodeAI/iskra-canvas; static files)
+#   canvas.iskraapi.com          → canvas  (the Creation Studio, CoreCodeAI/corecode-canvas; static files)
 #
 # new-api is OUR build of the forked console/ (see console/ISKRA-CHANGES.md), tagged by its
 # console/ tree and run by digest. CoreCodeAI/iskra-release builds and deploys every main push.
@@ -40,7 +40,7 @@ services:
       NEWAPI_INTERNAL_URL: http://new-api:3000
       RUB_PER_USD: ${RUB_PER_USD:-82}
 
-  # The Creation Studio's static build, from the CoreCodeAI/iskra-canvas image that
+  # The Creation Studio's static build, from the CoreCodeAI/corecode-canvas image that
   # canvas/Dockerfile pins by digest; a release of the studio is a change of that pin.
   canvas:
     build:

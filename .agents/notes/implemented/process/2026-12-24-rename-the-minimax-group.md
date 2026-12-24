@@ -21,8 +21,11 @@ the old name is removed.
 The DeepSeek and GLM descriptions promised the official API as well, and the main channel of both
 is now the same third party. They list their models instead.
 
-The descriptions are translation keys, so all seven locale files carry the new text. They keep the
-name `MiniMax（官Key）`, which past usage logs still show.
+The descriptions are translation keys. iskraapi.com serves the console built into the pinned
+corecode-app image (`deploy/new-api/image`), so the translations it shows are in corecode-app's
+`web/src/i18n/locales/`. This change also wrote them to `console/`'s seven locale files, which no
+page serves. corecode-app keeps an entry for the name `MiniMax（官Key）`, which past usage logs
+still show.
 
 ## Alternatives considered
 
@@ -31,8 +34,8 @@ name `MiniMax（官Key）`, which past usage logs still show.
 
 ## Consequences
 
-- A description goes live after the console with its translations is released; before that,
-  readers in other languages see it in Russian.
+- A description goes live when the option is written. Readers in other languages see it in Russian
+  until corecode-app carries its translation and the pin here moves to an image that has it.
 - A model added to one of the three groups is added to its description in the same change.
 
 ## Verification

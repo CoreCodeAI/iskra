@@ -3,7 +3,7 @@
 # (derouter/canvas-iskra); the image is copied unchanged to this registry. This pins one
 # release by digest and serves it with the Caddyfile beside this file. To release a new
 # studio, copy the image its main run published and replace the tag and digest here.
-FROM europe-north1-docker.pkg.dev/alphafox-506201/iskra/canvas:v1.0.0-1375be1a@sha256:3298b4d9c0861198737429a275acc789d52a07aee4db65a90c02703d2775c75a AS files
+FROM europe-north1-docker.pkg.dev/alphafox-506201/iskra/canvas:v1.0.0-5cb4d3dc@sha256:8e32dcb1af418b7aa93ea13104303aaca1dccecf7bb82c97fa2a1e96f0ee5aab AS files
 
 # 2.10 answers a precompressed file with 206 Partial Content even without a Range
 # request; 2.11 answers 200.

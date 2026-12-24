@@ -91,6 +91,10 @@ GA4 账号 AlphaFox 下的媒体资源 Iskra（571101007），数据流 `iskraap
 GA 按整页 URL 上报，所以数据流的「隐去数据」开着邮箱和 `token`、`code`、`state`、`email`、`flow_token`
 五个参数，由浏览器里的标签在发出前替换。不要关掉它；控制台新增带凭据的查询参数时，把参数名加进这个列表。
 
+创作台 `canvas.iskraapi.com` 用同一媒体资源下单独的数据流，衡量 ID `G-MVFWMMSENK`，由 `corecode-canvas` 的 CI 编进
+镜像，这里只固定镜像版本。它只上报页面路径和 `utm_*`，不带提示词和密钥。这个数据流的增强型衡量和标签里的自动采集都关着，
+不要打开，否则 Google 会自己上报带提示词的完整地址。
+
 ## 价格页
 
 `/pricing` 是从 `corecode-app` 整体搬过来的价格表（两边都是 New API rc.52），布局与它一致：

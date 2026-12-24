@@ -27,6 +27,12 @@ Neither loaded a tag, and no GA property existed for Iskra.
   the query string, and GA sends the full page URL. The stream redacts email addresses and
   the keys `token`, `code`, `state`, `email` and `flow_token` in the browser before a hit
   leaves.
+- **The Creation Studio has its own stream** in this property since 2026-12-24:
+  `canvas.iskraapi.com`, `G-MVFWMMSENK`, built into the image `deploy/canvas/Dockerfile` pins.
+  A studio address can hold the visitor's prompt, and this site's stream reports full
+  addresses. The studio's build cleans the address, and Google's automatic collection is off in
+  its stream and tag; corecode-infra's note `2026-12-24-measure-both-studios-with-google-analytics`
+  lists those settings.
 
 ## Alternatives considered
 

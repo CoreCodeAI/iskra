@@ -15,6 +15,13 @@
       "https://github.com/CoreCodeAI/iskra/pull/24",
       "https://github.com/CoreCodeAI/iskra/pull/26"
     ]
+  }, {
+    "id": "2026-12-24-translations-added-to-the-console-nobody-serves",
+    "date": "2026-12-24",
+    "repository": "CoreCodeAI/iskra",
+    "evidence": [
+      "https://github.com/CoreCodeAI/iskra/pull/43"
+    ]
   }]
 }
 ```
@@ -28,6 +35,9 @@ English line on a translated page.
 
 ## Failure
 
+- **Find which repository builds the console the site serves.** 2026-12-24: three group
+  descriptions were translated in `console/web`, tested and released, and the site kept showing
+  Russian. Since 2026-12-22 it serves the console built into the pinned `corecode-app` image.
 - **Find every missing string, not only the ones in `t('…')`.** 2026-12-21: the price board
   was taken from `corecode-app` with "227 of 228" strings, counted from `t('…')` calls. Its
   sort labels, cache-column help and `自建` mark are looked up through constant tables, and
@@ -39,6 +49,13 @@ English line on a translated page.
   descriptions (Russian, from the admin) and vendor names were printed as stored.
 
 ## Correct action
+
+### Find which repository builds the console the site serves
+
+While `deploy/new-api/image` exists, iskraapi.com serves that `corecode-app` image and its own
+console. Add the strings in `corecode-app`'s `web/src/i18n/locales/` (eight languages), then move
+the pin here to an image that has them. The paths below are the same there, under `web/` instead
+of `console/web/`. After the release, look for a new string in the scripts the site serves.
 
 ### Find every missing string, not only the ones in `t('…')`
 
@@ -78,6 +95,8 @@ the channel sync and keys carry. A new group goes in `lib/__tests__/group-text.t
 
 ## Prevention
 
+- **Find which repository builds the console the site serves.** Procedural until `console/` is
+  removed.
 - **Find every missing string, not only the ones in `t('…')`.** Procedural; the scan above.
 - **Check what a missing string falls back to.** `i18n/site-language.test.ts`.
 - **Translate stored text where it is shown.** `lib/__tests__/group-text.test.ts` covers the
@@ -90,7 +109,11 @@ the channel sync and keys carry. A new group goes in `lib/__tests__/group-text.t
   deploy; the pull request adding this lesson fixes the fallback, the missed board strings and
   the vendor name.
 
+- `2026-12-24-translations-added-to-the-console-nobody-serves`: PR #43 released; none of the new
+  strings was found in the scripts iskraapi.com served.
+
 ## Escalation
 
+- **Find which repository builds the console the site serves.** Remove `console/`.
 - **Find every missing string, not only the ones in `t('…')`.** A second miss turns the scan
   into `scripts/console-missing-strings.mjs` and a governance check.

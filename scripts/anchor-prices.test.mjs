@@ -406,3 +406,14 @@ test("every DeepSeek model is anchored on all three rates", () => {
     assert.ok(a.cache < a.in, `${name}: a cache read must be cheaper than fresh input`);
   }
 });
+
+test("a tiered model reprices to itself, though its coefficients are rounded", () => {
+  const expr =
+    'len <= 512000 ? tier("standard", p * 2.1 + c * 8.4 + cr * 0.42)' +
+    ' : tier("long_context", p * 4.2 + c * 16.8 + cr * 0.84)';
+  const anchor = { in: 23.1, out: 92.4 };
+  const once = priceModel("minimax-m3", anchor, { "billing_setting.billing_expr": expr }, 0.7 * 82);
+  assert.deepEqual(priceModel("minimax-m3", anchor, once, 0.7 * 82), once);
+  // Input and output moving apart is still refused.
+  assert.throws(() => priceModel("minimax-m3", { in: 23.1, out: 92.5 }, once, 0.7 * 82), /anchor each tier/);
+});

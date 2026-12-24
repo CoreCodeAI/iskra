@@ -12,6 +12,10 @@
       "CompletionRatio": 4,
       "CacheRatio": 0.2
     },
+    "minimax-m3": {
+      "billing_setting.billing_mode": "tiered_expr",
+      "billing_setting.billing_expr": "len <= 512000 ? tier(\"standard\", p * 0.40243902 + c * 1.6097561 + cr * 0.0804878) : tier(\"long_context\", p * 0.80487805 + c * 3.2195122 + cr * 0.16097561)"
+    },
     "MiniMax-M3.1-Flash": {
       "ModelRatio": 0.09146341,
       "CompletionRatio": 3.85714286,
@@ -20,6 +24,11 @@
     "MiniMax-M4": {
       "ModelRatio": 0.47560976,
       "CompletionRatio": 3.97435897,
+      "CacheRatio": 0.06
+    },
+    "MiniMax-M4-海外渠道": {
+      "ModelRatio": 0.35017422,
+      "CompletionRatio": 3.97761194,
       "CacheRatio": 0.06
     },
     "claude-fable-5-2": {
@@ -62,6 +71,10 @@
       "billing_setting.billing_mode": "tiered_expr",
       "billing_setting.billing_expr": "tier(\"standard\", p * 2.58179655 + cr * 0.12908983 + cc * 3.22724569 + cc1h * 5.1635931 + c * 12.90898275)"
     },
+    "claude-opus-5-6": {
+      "billing_setting.billing_mode": "tiered_expr",
+      "billing_setting.billing_expr": "tier(\"standard\", p * 2.58179655 + cr * 0.12908983 + cc * 3.22724569 + cc1h * 5.1635931 + c * 12.90898275)"
+    },
     "claude-sonnet-4-5": {
       "billing_setting.billing_mode": "tiered_expr",
       "billing_setting.billing_expr": "tier(\"standard\", p * 3 + cr * 0.3 + cc * 3.75 + cc1h * 6 + c * 15)"
@@ -75,6 +88,10 @@
       "billing_setting.billing_expr": "tier(\"standard\", p * 1.78465199 + cr * 0.1784652 + cc * 2.23081499 + cc1h * 3.56930399 + c * 9.01249256)"
     },
     "claude-sonnet-5-5": {
+      "billing_setting.billing_mode": "tiered_expr",
+      "billing_setting.billing_expr": "tier(\"standard\", p * 1.48720999 + cr * 0.0743605 + cc * 1.85901249 + cc1h * 2.97441999 + c * 7.43604997)"
+    },
+    "claude-sonnet-5-6": {
       "billing_setting.billing_mode": "tiered_expr",
       "billing_setting.billing_expr": "tier(\"standard\", p * 1.48720999 + cr * 0.0743605 + cc * 1.85901249 + cc1h * 2.97441999 + c * 7.43604997)"
     },
@@ -109,6 +126,10 @@
       "billing_setting.billing_mode": "tiered_expr",
       "billing_setting.billing_expr": "tier(\"standard\", p * 1.5 + cr * 0.075 + ai * 1.5 + c * 7.5)"
     },
+    "gemini-4-helium": {
+      "billing_setting.billing_mode": "tiered_expr",
+      "billing_setting.billing_expr": "tier(\"standard\", p * 1.5 + cr * 0.075 + ai * 1.5 + c * 7.5)"
+    },
     "gemini-4-neon": {
       "billing_setting.billing_mode": "tiered_expr",
       "billing_setting.billing_expr": "tier(\"standard\", p * 3 + cr * 0.15 + ai * 3 + c * 15)"
@@ -130,6 +151,11 @@
     },
     "glm-5.3-prime": {
       "ModelRatio": 1.52439024,
+      "CompletionRatio": 3.52,
+      "CacheRatio": 0.25
+    },
+    "glm-5.4": {
+      "ModelRatio": 0.97996516,
       "CompletionRatio": 3.52,
       "CacheRatio": 0.25
     },
@@ -227,6 +253,30 @@
     },
     "seedance-2.5-720p-fixed": {
       "ModelPrice": 2.92682927
+    },
+    "seedance-2.6-flash-480p": {
+      "billing_setting.billing_mode": "tiered_expr",
+      "billing_setting.billing_expr": "tier(\"base\", u(\"seconds\") * 0.0702439)"
+    },
+    "seedance-2.6-flash-720p": {
+      "billing_setting.billing_mode": "tiered_expr",
+      "billing_setting.billing_expr": "tier(\"base\", u(\"seconds\") * 0.15121951)"
+    },
+    "seedance-2.6-flash-1080p": {
+      "billing_setting.billing_mode": "tiered_expr",
+      "billing_setting.billing_expr": "tier(\"base\", u(\"seconds\") * 0.30609756)"
+    },
+    "seedance-2.6-720p": {
+      "billing_setting.billing_mode": "tiered_expr",
+      "billing_setting.billing_expr": "tier(\"base\", u(\"seconds\") * 0.61707317)"
+    },
+    "seedance-2.6-1080p": {
+      "billing_setting.billing_mode": "tiered_expr",
+      "billing_setting.billing_expr": "tier(\"base\", u(\"seconds\") * 1.52439024)"
+    },
+    "seedance-2.6-4k": {
+      "billing_setting.billing_mode": "tiered_expr",
+      "billing_setting.billing_expr": "tier(\"base\", u(\"seconds\") * 2.46341463)"
     },
     "wan-3.0-480p": {
       "billing_setting.billing_mode": "tiered_expr",

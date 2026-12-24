@@ -202,10 +202,12 @@ export function priceModel(name, anchor, current, perUsd) {
   const newOutput = anchor.out / perUsd;
   // Only the first tier is anchored. Where input and output move by different amounts there
   // is no answer for a second tier that is not a guess, so refuse rather than invent one.
+  // num() keeps eight decimals, so on a re-run the two factors differ by that rounding alone
+  // (1.1e-8 for minimax-m3); the tolerance sits above it and far below any real difference.
   const tiers = (expr.match(/tier\(/g) || []).length;
   const inFactor = newInput / p;
   const outFactor = newOutput / c;
-  if (tiers > 1 && Math.abs(inFactor - outFactor) > 1e-9) {
+  if (tiers > 1 && Math.abs(inFactor / outFactor - 1) > 1e-6) {
     throw new Error(
       `${name}: ${tiers} tiers, but input scales by ${inFactor} and output by ${outFactor}; ` +
       `anchor each tier or price them apart`

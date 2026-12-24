@@ -7,6 +7,7 @@
     "`in`/`out` are RUB per 1M tokens. `cache` is RUB per 1M cache-read tokens, and is only set where the cache price was decided on its own; without it a cache read stays a fixed multiple of the input price, which is what most lists do. Cache writes always follow the input price. Set `cache` when a model's traffic is mostly cache reads and the multiple no longer tracks the anchor: DeepSeek's reads are 94-97.5% of its tokens and sat at a fifth of the anchor while input and output were at half (see docs/pricing/2026-12-20-deepseek-price-review.md).",
     "`perSecond` is RUB per second of video; `perCall` is RUB for one call whatever its length (the '-fixed' models, whose upstream also charges per call).",
     "`perImage` is RUB for one 2K image, the shape CoreCode uses for gpt-image: charged per picture, halved for a 1K size and multiplied by 1.5 for a 4K one, with any other size paying the base. The base is the largest one that keeps every size under half its ProxyAPI equivalent, which is the 1K size (see docs/pricing/2026-12-20-gpt-image-per-image.md).",
+    "A model the survey does not cover takes its sibling's rubles times the ratio of the two models' prices on corecode.live, read on the day. 2026-12-24: claude-opus-5-6 = claude-opus-5-5 x 1, claude-sonnet-5-6 = claude-sonnet-5-5 x 1, glm-5.4 = glm-5.3 x 9/7 (it sells there at 90% of Zhipu's list, glm-5.3 at 70%). Replace such a price once the survey covers the model.",
     "Not anchored, and why: five models pricing.json carries but no Iskra channel serves (claude-haiku-4-5, claude-opus-4-5, claude-sonnet-4-5, gemini-3.8-flash, grok-imagine-image), which have no group to be priced against.",
     "Re-check every two weeks: Russian resellers move often, and ProxyAPI's Seedance promotion ends 2026-12-31."
   ],
@@ -70,6 +71,11 @@
       "in": 300,
       "out": 1515
     },
+    "claude-sonnet-5-6": {
+      "group": "渠道满血Claude(可外接)",
+      "in": 250,
+      "out": 1250
+    },
     "claude-sonnet-5-5": {
       "group": "渠道满血Claude(可外接)",
       "in": 250,
@@ -79,6 +85,11 @@
       "group": "渠道满血Claude(可外接)",
       "in": 387,
       "out": 1933
+    },
+    "claude-opus-5-6": {
+      "group": "渠道满血Claude(可外接)",
+      "in": 434,
+      "out": 2170
     },
     "claude-opus-5-5": {
       "group": "渠道满血Claude(可外接)",
@@ -204,6 +215,11 @@
       "group": "Grok",
       "in": 196.8,
       "out": 590.4
+    },
+    "glm-5.4": {
+      "group": "GLM",
+      "in": 112.5,
+      "out": 396
     },
     "glm-5.3": {
       "group": "GLM",

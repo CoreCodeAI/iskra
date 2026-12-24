@@ -18,7 +18,10 @@ long-context rule of `minimax-m3`, and makes no claim about the supplier. The re
 beside the old in `GroupRatio`, `UserUsableGroups` and `AutoGroups`, the channels are synced, and
 the old name is removed.
 
-The description is a translation key, so all seven locale files carry the new text. They keep the
+The DeepSeek and GLM descriptions promised the official API as well, and the main channel of both
+is now the same third party. They list their models instead.
+
+The descriptions are translation keys, so all seven locale files carry the new text. They keep the
 name `MiniMax（官Key）`, which past usage logs still show.
 
 ## Alternatives considered
@@ -28,8 +31,9 @@ name `MiniMax（官Key）`, which past usage logs still show.
 
 ## Consequences
 
-- Until a console with these locale files is released, readers in other languages see the
-  description in Russian.
+- A description goes live after the console with its translations is released; before that,
+  readers in other languages see it in Russian.
+- A model added to one of the three groups is added to its description in the same change.
 
 ## Verification
 

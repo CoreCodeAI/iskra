@@ -8,6 +8,8 @@
  *
  *   node scripts/newapi-apply-pricing.mjs            # apply
  *   node scripts/newapi-apply-pricing.mjs --dry-run  # print the ₽ prices, send nothing
+ *   node scripts/newapi-apply-pricing.mjs --only seedance-2.5-480p,wan-3.0-480p
+ *                                                    # these models, and no OfficialPriceMarkup
  *
  * Reads NEWAPI_URL and NEWAPI_ADMIN_TOKEN (access token with option:read + option:write) and
  * RUB_PER_USD (for the ₽ preview) from the environment or deploy/.env.
@@ -15,6 +17,7 @@
 import { readFileSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
 import { coefficient } from "./anchor-prices.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -97,6 +100,26 @@ export function previewLine(name, { models, anchors, ratios, rub }) {
   return `${name.padEnd(26)} ${describe(models[name], ratio * rub).padEnd(46)} ${where}`;
 }
 
+/**
+ * What a run writes: every model and the official prices, or only the models `--only` names.
+ *
+ * OfficialPriceMarkup is one option holding every model's figure, so a partial run leaves it
+ * alone. An unknown flag or model throws: a mistyped `--only` must not apply the whole file.
+ */
+export function plan(argv, models) {
+  const { values } = parseArgs({
+    args: argv,
+    options: { "dry-run": { type: "boolean", default: false }, only: { type: "string" } },
+  });
+  const dryRun = values["dry-run"];
+  if (values.only === undefined) return { names: Object.keys(models), markups: true, dryRun };
+  const names = [...new Set(values.only.split(",").map((name) => name.trim()).filter(Boolean))];
+  if (!names.length) throw new Error("--only names no model");
+  const unknown = names.filter((name) => !Object.hasOwn(models, name));
+  if (unknown.length) throw new Error(`--only: not in pricing.json: ${unknown.join(", ")}`);
+  return { names, markups: false, dryRun };
+}
+
 // Only when run: importing this file for `describe` must not read deploy/.env or PATCH a
 // running deployment.
 if (import.meta.url === `file://${process.argv[1]}`) {
@@ -104,7 +127,14 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const rub = Number(env.RUB_PER_USD ?? 82);
   const read = (p) => JSON.parse(readFileSync(join(root, p), "utf8"));
   const { models } = read("deploy/new-api/pricing.json");
-  const names = Object.keys(models);
+  let run;
+  try {
+    run = plan(process.argv.slice(2), models);
+  } catch (e) {
+    console.error(e.message);
+    process.exit(1);
+  }
+  const { names } = run;
   const board = {
     models,
     anchors: read("deploy/new-api/anchor-prices.json").models,
@@ -112,11 +142,11 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     rub,
   };
   const line = (name) => previewLine(name, board);
-  const markups = officialMarkups(models, read("deploy/new-api/official-prices.json"));
+  const markups = run.markups && officialMarkups(models, read("deploy/new-api/official-prices.json"));
 
-  if (process.argv.includes("--dry-run")) {
+  if (run.dryRun) {
     for (const name of names) console.log(line(name));
-    console.log(`\nOfficialPriceMarkup = ${JSON.stringify(markups)}`);
+    console.log(`\nOfficialPriceMarkup ${markups ? `= ${JSON.stringify(markups)}` : "is left as it is"}`);
     process.exit(0);
   }
 
@@ -147,12 +177,16 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   await api("PATCH", "/api/option/model_pricing", { changes });
   for (const name of names) console.log(`✓ ${line(name)}`);
 
-  await api("PUT", "/api/option/", { key: "OfficialPriceMarkup", value: JSON.stringify(markups) });
-  const stored = (await api("GET", "/api/option/")).find((o) => o.key === "OfficialPriceMarkup");
-  const live = JSON.parse(stored?.value || "{}");
-  const off = Object.keys({ ...markups, ...live }).filter((name) => live[name] !== markups[name]);
-  if (off.length) throw new Error(`OfficialPriceMarkup reads back different for ${off.join(", ")}`);
-  console.log(`✓ OfficialPriceMarkup for ${Object.keys(markups).length} models`);
+  if (markups) {
+    await api("PUT", "/api/option/", { key: "OfficialPriceMarkup", value: JSON.stringify(markups) });
+    const stored = (await api("GET", "/api/option/")).find((o) => o.key === "OfficialPriceMarkup");
+    const live = JSON.parse(stored?.value || "{}");
+    const off = Object.keys({ ...markups, ...live }).filter((name) => live[name] !== markups[name]);
+    if (off.length) throw new Error(`OfficialPriceMarkup reads back different for ${off.join(", ")}`);
+    console.log(`✓ OfficialPriceMarkup for ${Object.keys(markups).length} models`);
+  } else {
+    console.log("OfficialPriceMarkup is left as it is");
+  }
 
   const issues = await api("GET", "/api/option/model_pricing/issues").catch((e) => {
     console.error(e.message);

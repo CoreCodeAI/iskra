@@ -26,6 +26,10 @@ not so.
   derives `OfficialPriceMarkup` from it. Input and output can sit at different distances
   from the list, and New API keeps one markup, so the larger is used: the board never shows
   an official price above the vendor's.
+- **`--only` applies named models without `OfficialPriceMarkup`.** The per-second fix changes
+  no charge, while the comparison shows the Claude models in 渠道满血Claude(可外接) at 132% to
+  185% of Anthropic's price. When to publish that is a pricing decision, so the first can ship
+  without the second.
 - **`options.json` lists the two Claude Code only groups**, the same two as corecode.live. A
   test ties the list to the group names.
 - **`DEFAULT_LANGUAGE: ru`.** An SDK states no language. It takes effect with the first

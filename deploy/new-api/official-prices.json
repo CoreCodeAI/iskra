@@ -28,7 +28,9 @@
     "glm-5.3-prime": { "cny": [16, 56] },
     "glm-5.4": { "cny": [8, 28] },
     "MiniMax-M3": { "cny": [2.1, 8.4] },
+    "minimax-m3": { "cny": [2.1, 8.4] },
     "MiniMax-M3.1-Flash": { "cny": [1, 4] },
-    "MiniMax-M4": { "cny": [5, 20] }
+    "MiniMax-M4": { "cny": [5, 20] },
+    "MiniMax-M4-海外渠道": { "cny": [5, 20] }
   }
 }

@@ -3,6 +3,8 @@
  * Apply deploy/new-api/pricing.json to a running New API through PATCH /api/option/model_pricing.
  * Each listed model's pricing is replaced as a whole and validated by New API (expressions are
  * compiled and smoke-tested), so re-running is idempotent. Models not in the file are untouched.
+ * Then write OfficialPriceMarkup from deploy/new-api/official-prices.json, so the price board
+ * compares each price with the vendor's list price rather than with our own stored base.
  *
  *   node scripts/newapi-apply-pricing.mjs            # apply
  *   node scripts/newapi-apply-pricing.mjs --dry-run  # print the ₽ prices, send nothing
@@ -13,6 +15,7 @@
 import { readFileSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { coefficient } from "./anchor-prices.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -30,7 +33,7 @@ const fmt = (n) => (n >= 100 ? n.toFixed(0) : n >= 10 ? n.toFixed(1) : n.toFixed
 
 /** One model's price in rubles, as an operator reads it before approving the apply. */
 export function describe(p, rub) {
-  if (p.ModelPrice !== undefined) return `${fmt(p.ModelPrice * rub)} ₽ per call/second`;
+  if (p.ModelPrice !== undefined) return `${fmt(p.ModelPrice * rub)} ₽ per call`;
   if (p.ModelRatio !== undefined) {
     const input = p.ModelRatio * 2 * rub;
     const output = input * (p.CompletionRatio ?? 1);
@@ -48,7 +51,33 @@ export function describe(p, rub) {
     const sizes = [["1K", small], ["2K", 1], ["4K", large]].filter(([, m]) => m !== undefined);
     return sizes.map(([label, m]) => `${label} ${fmt(base * m)}`).join(" / ") + " ₽ per image";
   }
+  const second = expr.match(/^tier\("base", u\("seconds"\) \* ([0-9.]+)\)$/);
+  if (second) return `${fmt(Number(second[1]) * rub)} ₽ per second`;
   return `expr (USD/1M × ${rub}): ${expr}`;
+}
+
+/**
+ * New API's OfficialPriceMarkup: how far each stored base sits from the vendor's list price.
+ *
+ * The board shows base ÷ markup as the official price, with one markup for input and output.
+ * Where the two differ the larger is kept, so neither figure is ever shown above the
+ * vendor's real price and no saving is overstated.
+ */
+export function officialMarkups(models, { models: official, cnyPerUsd }) {
+  const markups = {};
+  for (const [name, { usd, cny }] of Object.entries(official)) {
+    const p = models[name];
+    if (!p) throw new Error(`${name}: has an official price but is absent from pricing.json`);
+    const [listIn, listOut] = usd ?? cny.map((price) => price / cnyPerUsd);
+    const expr = p["billing_setting.billing_expr"];
+    const input = expr ? coefficient(expr, "p") : p.ModelRatio * 2;
+    const output = expr ? coefficient(expr, "c") : input * p.CompletionRatio;
+    const markup = Math.max(input / listIn, output / listOut);
+    // Rounded up, for the same reason the larger one is kept.
+    markups[name] = Math.ceil(markup * 1e6 - 1e-3) / 1e6;
+    if (!Number.isFinite(markups[name])) throw new Error(`${name}: no price per token to compare`);
+  }
+  return markups;
 }
 
 /**
@@ -83,9 +112,11 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     rub,
   };
   const line = (name) => previewLine(name, board);
+  const markups = officialMarkups(models, read("deploy/new-api/official-prices.json"));
 
   if (process.argv.includes("--dry-run")) {
     for (const name of names) console.log(line(name));
+    console.log(`\nOfficialPriceMarkup = ${JSON.stringify(markups)}`);
     process.exit(0);
   }
 
@@ -115,6 +146,13 @@ if (import.meta.url === `file://${process.argv[1]}`) {
 
   await api("PATCH", "/api/option/model_pricing", { changes });
   for (const name of names) console.log(`✓ ${line(name)}`);
+
+  await api("PUT", "/api/option/", { key: "OfficialPriceMarkup", value: JSON.stringify(markups) });
+  const stored = (await api("GET", "/api/option/")).find((o) => o.key === "OfficialPriceMarkup");
+  const live = JSON.parse(stored?.value || "{}");
+  const off = Object.keys({ ...markups, ...live }).filter((name) => live[name] !== markups[name]);
+  if (off.length) throw new Error(`OfficialPriceMarkup reads back different for ${off.join(", ")}`);
+  console.log(`✓ OfficialPriceMarkup for ${Object.keys(markups).length} models`);
 
   const issues = await api("GET", "/api/option/model_pricing/issues").catch((e) => {
     console.error(e.message);

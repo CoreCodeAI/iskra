@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { describe, previewLine } from "./newapi-apply-pricing.mjs";
+import { describe, officialMarkups, previewLine } from "./newapi-apply-pricing.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => JSON.parse(readFileSync(join(root, p), "utf8"));
@@ -18,7 +18,7 @@ test("a per-token model shows its input and output in rubles", () => {
 });
 
 test("a per-call model shows the one price it charges", () => {
-  assert.equal(describe({ ModelPrice: 2.92682927 }, RUB), "240 ₽ per call/second");
+  assert.equal(describe({ ModelPrice: 2.92682927 }, RUB), "240 ₽ per call");
 });
 
 test("an image model shows the three sizes, not its 900-character expression", () => {
@@ -39,10 +39,9 @@ test("the preview reads the size multipliers rather than assuming CoreCode's", (
   assert.equal(describe({ "billing_setting.billing_expr": expr }, RUB), "1K 2.05 / 2K 8.20 / 4K 32.8 ₽ per image");
 });
 
-test("a per-second model still falls through to its expression", () => {
-  // There is no per-second preview yet, and inventing one here would hide that.
+test("a per-second model says so, and is not mistaken for a per-call one", () => {
   const expr = 'tier("base", u("seconds") * 0.05207317)';
-  assert.match(describe({ "billing_setting.billing_expr": expr }, RUB), /^expr \(USD\/1M × 82\): tier\("base"/);
+  assert.equal(describe({ "billing_setting.billing_expr": expr }, RUB), "4.27 ₽ per second");
 });
 
 test("every model in the shipped board previews as something an operator can price", () => {
@@ -55,9 +54,9 @@ test("every model in the shipped board previews as something an operator can pri
       assert.match(text, /₽/, `${name}: ${text}`);
       continue;
     }
-    // A raw expression is tolerated only for the token and per-second shapes, which carry
-    // their rubles in coefficients an operator can read off directly.
-    assert.match(text, /\b(p|u\("seconds"\))\s*\*/, `${name} previews as an unreadable expression: ${text}`);
+    // A raw expression is tolerated only for the token shape, which carries its rubles in
+    // coefficients an operator can read off directly.
+    assert.match(text, /\bp\s*\*/, `${name} previews as an unreadable expression: ${text}`);
   }
 });
 
@@ -101,5 +100,37 @@ test("every anchored model previews as the rubles its anchor names", () => {
 
 test("an unanchored model is previewed at ratio 1 and labelled as such", () => {
   const board = { models: { x: { ModelPrice: 1 } }, anchors: {}, ratios: {}, rub: 82 };
-  assert.match(previewLine("x", board), /82\.0 \u20bd per call\/second\s+\(unanchored, at ratio 1\)/);
+  assert.match(previewLine("x", board), /82\.0 \u20bd per call\s+\(unanchored, at ratio 1\)/);
+});
+
+test("a markup is the stored base over the vendor's list price", () => {
+  const models = {
+    usd: { "billing_setting.billing_expr": 'tier("standard", p * 3 + cr * 0.15 + c * 15)' },
+    cny: { ModelRatio: 1, CompletionRatio: 4 },
+  };
+  const official = { cnyPerUsd: 8, models: { usd: { usd: [4, 20] }, cny: { cny: [8, 32] } } };
+  assert.deepEqual(officialMarkups(models, official), { usd: 0.75, cny: 2 });
+});
+
+test("the board never shows an official price above the vendor's own", () => {
+  const { models } = read("deploy/new-api/pricing.json");
+  const official = read("deploy/new-api/official-prices.json");
+  const markups = officialMarkups(models, official);
+  for (const [name, { usd, cny }] of Object.entries(official.models)) {
+    const [listIn, listOut] = usd ?? cny.map((price) => price / official.cnyPerUsd);
+    const expr = models[name]["billing_setting.billing_expr"];
+    const input = expr ? Number(expr.match(/\bp \* ([\d.]+)/)[1]) : models[name].ModelRatio * 2;
+    const output = expr ? Number(expr.match(/\bc \* ([\d.]+)/)[1]) : input * models[name].CompletionRatio;
+    assert.ok(input / markups[name] <= listIn * (1 + 1e-6), `${name} input`);
+    assert.ok(output / markups[name] <= listOut * (1 + 1e-6), `${name} output`);
+  }
+});
+
+test("every Claude model on sale is compared with Anthropic's price", () => {
+  // Claude is anchored to Russian resellers, so its stored base is never Anthropic's price.
+  const anchors = read("deploy/new-api/anchor-prices.json").models;
+  const official = read("deploy/new-api/official-prices.json").models;
+  for (const name of Object.keys(anchors)) {
+    if (name.startsWith("claude-")) assert.ok(name in official, name);
+  }
 });

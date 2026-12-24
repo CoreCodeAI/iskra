@@ -228,7 +228,7 @@ const ru = {
   media: {
     title: "Изображения, видео и аудио",
     text:
-      "Передавайте референсы ссылками HTTPS, которые можно скачать напрямую из интернета. Подписанная временная ссылка подойдёт, если она действует всё время, пока задача в очереди и генерируется. Загрузку файлов (multipart) и base64 data: URL Искра пока не принимает — разместите файл в своём хранилище и передайте ссылку.",
+      "Передавайте референсы ссылками HTTPS, которые можно скачать напрямую из интернета. Подписанная временная ссылка подойдёт, если она действует всё время, пока задача в очереди и генерируется. Файлы и base64 data: URL Искра пока не принимает — разместите файл в своём хранилище и передайте ссылку. Сами параметры можно отправлять как JSON или как форму multipart/form-data без файлов.",
   },
   errors: {
     title: "Ошибки",
@@ -389,7 +389,7 @@ export default defineMessages(ru, {
     media: {
       title: "Image, video and audio inputs",
       text:
-        "Pass references as HTTPS links that anyone can download directly. A signed, expiring link works if it stays valid while the task queues and generates. Iskra does not yet take file uploads (multipart) or base64 data: URLs: host the file in your own storage and pass its link.",
+        "Pass references as HTTPS links that anyone can download directly. A signed, expiring link works if it stays valid while the task queues and generates. Iskra does not yet take files or base64 data: URLs: host the file in your own storage and pass its link. The parameters themselves can be sent as JSON or as a multipart/form-data form without files.",
     },
     errors: {
       title: "Errors",
@@ -541,7 +541,7 @@ export default defineMessages(ru, {
     },
     media: {
       title: "图片、视频和音频素材",
-      text: "素材用公网能直接下载的 HTTPS 链接传；带签名的临时链接也可以，但要在排队和生成期间一直有效。Iskra 暂不支持上传文件（multipart）和 base64 的 data: 链接：把文件放到你自己的存储里，再传链接。",
+      text: "素材用公网能直接下载的 HTTPS 链接传；带签名的临时链接也可以，但要在排队和生成期间一直有效。Iskra 暂不支持上传文件和 base64 的 data: 链接：把文件放到你自己的存储里，再传链接。参数本身可以用 JSON 提交，也可以用不带文件的 multipart/form-data 表单提交。",
     },
     errors: {
       title: "错误码",

@@ -125,9 +125,28 @@ test("a model carrying both shapes prices the expression that bills, and the rat
 });
 
 test("a per-call model keeps its shape", () => {
-  const next = priceModel("seedance-2.5-480p", { perCall: 11 }, { ModelPrice: 0.9 }, RUB);
+  const next = priceModel("seedance-2.5-720p-fixed", { perCall: 11 }, { ModelPrice: 0.9 }, RUB);
   assert.ok(Math.abs(next.ModelPrice * RUB - 11) < 1e-6);
   assert.equal(next["billing_setting.billing_expr"], undefined);
+});
+
+test("a per-second model stored as a ModelPrice becomes a per-second expression", () => {
+  // The price board lists a ModelPrice under "per request". Until 2026-12-24 four per-second
+  // models were stored that way, and a 5-second video at 55 ₽ was listed at 11 ₽.
+  const next = priceModel("seedance-2.5-480p", { perSecond: 11 }, { ModelPrice: 0.9 }, RUB);
+  assert.deepEqual(next, {
+    "billing_setting.billing_mode": "tiered_expr",
+    "billing_setting.billing_expr": 'tier("base", u("seconds") * 0.13414634)',
+  });
+  assert.deepEqual(priceModel("seedance-2.5-480p", { perSecond: 11 }, next, RUB), next);
+});
+
+test("only a per-call anchor is stored as a ModelPrice", () => {
+  const anchors = read("deploy/new-api/anchor-prices.json").models;
+  const priced = read("deploy/new-api/pricing.json").models;
+  for (const [name, anchor] of Object.entries(anchors)) {
+    assert.equal("ModelPrice" in priced[name], anchor.perCall !== undefined, name);
+  }
 });
 
 test("a multi-tier model whose input and output move apart is refused", () => {
@@ -251,6 +270,13 @@ test("every anchored group is one New API offers", () => {
     assert.ok(anchor.group in options.GroupRatio, `${name}: ${anchor.group} has no ratio`);
     assert.ok(anchor.group in options.UserUsableGroups, `${name}: ${anchor.group} is not on sale`);
   }
+});
+
+test("a group named as Claude Code only is restricted to Claude Code", () => {
+  // The restriction is a separate option; without it any client could use the group.
+  const options = read("deploy/new-api/options.json");
+  const named = Object.keys(options.GroupRatio).filter((group) => /仅限\s*CC/.test(group));
+  assert.deepEqual([...options["claude_code_client_setting.groups"]].sort(), named.sort());
 });
 
 // CoreCode's own gpt-image expression, read out of its production options on 2026-12-20

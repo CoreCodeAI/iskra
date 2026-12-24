@@ -218,19 +218,23 @@
       "billing_setting.billing_expr": "tier(\"base\", u(\"seconds\") * 0.09365854)"
     },
     "seedance-2.5-480p": {
-      "ModelPrice": 0.13414634
+      "billing_setting.billing_mode": "tiered_expr",
+      "billing_setting.billing_expr": "tier(\"base\", u(\"seconds\") * 0.13414634)"
     },
     "seedance-2.5-720p": {
-      "ModelPrice": 0.29268293
+      "billing_setting.billing_mode": "tiered_expr",
+      "billing_setting.billing_expr": "tier(\"base\", u(\"seconds\") * 0.29268293)"
     },
     "seedance-2.5-720p-fixed": {
       "ModelPrice": 2.92682927
     },
     "wan-3.0-480p": {
-      "ModelPrice": 0.05207317
+      "billing_setting.billing_mode": "tiered_expr",
+      "billing_setting.billing_expr": "tier(\"base\", u(\"seconds\") * 0.05207317)"
     },
     "wan-3.0-720p": {
-      "ModelPrice": 0.10414634
+      "billing_setting.billing_mode": "tiered_expr",
+      "billing_setting.billing_expr": "tier(\"base\", u(\"seconds\") * 0.10414634)"
     },
     "wan-happy-1080p": {
       "billing_setting.billing_mode": "tiered_expr",

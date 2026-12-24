@@ -141,7 +141,7 @@ cd console/web && bun install && bun run test  # 测试
   写进 `deploy/new-api/pricing.json`；`--check` 验两者没走偏，CI 会跑。**不要手改 `pricing.json` 里
   被锚定的那些模型**，改 `anchor-prices.json` 再重新生成。手算这步出过事：价格板曾按汇率 7.3 生成，
   而站点按 82 显示，每个价格都只有真实卢布价的九分之一。
-- `node scripts/newapi-apply-pricing.mjs` 把 `pricing.json` 写入 New API（`--dry-run` 先看 ₽ 价格）。
+- `node scripts/newapi-apply-pricing.mjs` 把 `pricing.json` 写入 New API（`--dry-run` 先看 ₽ 价格；`--only 模型,模型` 只写列出的模型，不动官方价对比）。
   每个模型整体替换，重复执行没有副作用；文件里没写的模型不动。
 - 60 个型号里有 50 个由卢布价生成。剩下 10 个没锚定：5 个 gpt-image（计费方式待定，
   见 [补充表第五节](pricing/2026-12-19-russian-anchors-part-2.md)），

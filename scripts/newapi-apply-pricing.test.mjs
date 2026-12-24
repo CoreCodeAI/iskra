@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { describe, officialMarkups, previewLine } from "./newapi-apply-pricing.mjs";
+import { describe, officialMarkups, plan, previewLine } from "./newapi-apply-pricing.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => JSON.parse(readFileSync(join(root, p), "utf8"));
@@ -132,5 +132,21 @@ test("every Claude model on sale is compared with Anthropic's price", () => {
   const official = read("deploy/new-api/official-prices.json").models;
   for (const name of Object.keys(anchors)) {
     if (name.startsWith("claude-")) assert.ok(name in official, name);
+  }
+});
+
+test("a run writes every model and the official prices unless --only names some", () => {
+  const models = { a: {}, b: {}, c: {} };
+  assert.deepEqual(plan([], models), { names: ["a", "b", "c"], markups: true, dryRun: false });
+  assert.deepEqual(plan(["--dry-run"], models), { names: ["a", "b", "c"], markups: true, dryRun: true });
+  // The official prices are one option for every model, so a partial run must not write them.
+  assert.deepEqual(plan(["--only", "c, a,c"], models), { names: ["c", "a"], markups: false, dryRun: false });
+  assert.deepEqual(plan(["--only=b", "--dry-run"], models), { names: ["b"], markups: false, dryRun: true });
+});
+
+test("a mistyped flag or model stops the run instead of applying the whole file", () => {
+  const models = { a: {} };
+  for (const argv of [["--olny", "a"], ["--only"], ["--only", ","], ["--only", "a,x"], ["--only", "toString"], ["a"]]) {
+    assert.throws(() => plan(argv, models), undefined, argv.join(" "));
   }
 });

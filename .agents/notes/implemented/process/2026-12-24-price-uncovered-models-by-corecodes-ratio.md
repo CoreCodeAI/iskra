@@ -51,6 +51,8 @@ and its comment names the sibling and the ratio.
   replaces them once it covers the models.
 - The prices take effect when `newapi-apply-pricing.mjs` runs, which must be before the channel
   sync.
+- New API refuses a per-second price while no uploaded plugin declares seconds for the model, and
+  refuses the whole batch with it. The plugin is uploaded first.
 
 ## Verification
 

@@ -56,8 +56,8 @@ const GROUPS: [string, string][] = [
   ],
   ['Grok', 'Пул Grok: grok-4.5 / 4.6 / 4.7, совместим с интерфейсом OpenAI'],
   [
-    'MiniMax（官Key）',
-    'MiniMax по официальному API; у MiniMax-M3 ввод свыше 512K токенов тарифицируется по длинному контексту',
+    'MiniMax',
+    'MiniMax: MiniMax-M4, minimax-m3 и MiniMax-M3.1-Flash; у minimax-m3 ввод свыше 512K токенов тарифицируется по длинному контексту',
   ],
   [
     'Seedance视频',

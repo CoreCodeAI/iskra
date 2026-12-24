@@ -7928,7 +7928,7 @@
     "Полная линейка Codex со встроенным ultrafast без доплаты. Дистилляция запрещена": "Toàn bộ dòng Codex, tích hợp ultrafast không tính thêm phí. Cấm chưng cất (distillation)",
     "Gemini 4 (neon / carbon / hydrogen) и Gemini 3.8 Flash. Рекомендуется в Claude Code; интерфейсов Codex / Responses лучше избегать — кэш почти не попадает": "Gemini 4 (neon / carbon / hydrogen) và Gemini 3.8 Flash. Khuyên dùng trong Claude Code; nên tránh giao diện Codex / Responses vì cache gần như không trúng",
     "Пул Grok: grok-4.5 / 4.6 / 4.7, совместим с интерфейсом OpenAI": "Pool Grok: grok-4.5 / 4.6 / 4.7, tương thích API OpenAI",
-    "MiniMax по официальному API; у MiniMax-M3 ввод свыше 512K токенов тарифицируется по длинному контексту": "MiniMax qua API chính thức; với MiniMax-M3, đầu vào trên 512K token tính theo giá ngữ cảnh dài",
+    "MiniMax: MiniMax-M4, minimax-m3 и MiniMax-M3.1-Flash; у minimax-m3 ввод свыше 512K токенов тарифицируется по длинному контексту": "MiniMax: MiniMax-M4, minimax-m3 và MiniMax-M3.1-Flash; với minimax-m3, đầu vào trên 512K token tính theo giá ngữ cảnh dài",
     "Seedance: seedance-2.5-720p-fixed по фиксированной цене за вызов, seedance-2.5-480p и seedance-2.5-720p — посекундно": "Seedance: seedance-2.5-720p-fixed giá cố định mỗi lần gọi; seedance-2.5-480p và seedance-2.5-720p tính theo giây",
     "WAN 3.0: до 10 изображений, 5 видео и 5 аудио в референсах, 2–30 секунд, тарификация посекундно": "WAN 3.0: tham chiếu tối đa 10 ảnh, 5 video và 5 âm thanh, 2–30 giây, tính theo giây",
     "Авто: группа подбирается по модели, доступны все группы": "Tự động: chọn nhóm theo mô hình, có thể gọi mọi nhóm",

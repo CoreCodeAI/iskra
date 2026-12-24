@@ -7927,7 +7927,7 @@
     "Полная линейка Codex со встроенным ultrafast без доплаты. Дистилляция запрещена": "Toute la gamme Codex avec ultrafast intégré sans supplément. Distillation interdite",
     "Gemini 4 (neon / carbon / hydrogen) и Gemini 3.8 Flash. Рекомендуется в Claude Code; интерфейсов Codex / Responses лучше избегать — кэш почти не попадает": "Gemini 4 (neon / carbon / hydrogen) et Gemini 3.8 Flash. Recommandé dans Claude Code ; évitez les interfaces Codex / Responses, où le cache ne fonctionne presque pas",
     "Пул Grok: grok-4.5 / 4.6 / 4.7, совместим с интерфейсом OpenAI": "Pool Grok : grok-4.5 / 4.6 / 4.7, compatible avec l'API OpenAI",
-    "MiniMax по официальному API; у MiniMax-M3 ввод свыше 512K токенов тарифицируется по длинному контексту": "MiniMax via l'API officielle ; sur MiniMax-M3, une entrée au-delà de 512K jetons est facturée au tarif contexte long",
+    "MiniMax: MiniMax-M4, minimax-m3 и MiniMax-M3.1-Flash; у minimax-m3 ввод свыше 512K токенов тарифицируется по длинному контексту": "MiniMax : MiniMax-M4, minimax-m3 et MiniMax-M3.1-Flash ; sur minimax-m3, une entrée au-delà de 512K jetons est facturée au tarif contexte long",
     "Seedance: seedance-2.5-720p-fixed по фиксированной цене за вызов, seedance-2.5-480p и seedance-2.5-720p — посекундно": "Seedance : seedance-2.5-720p-fixed à prix fixe par appel ; seedance-2.5-480p et seedance-2.5-720p facturés à la seconde",
     "WAN 3.0: до 10 изображений, 5 видео и 5 аудио в референсах, 2–30 секунд, тарификация посекундно": "WAN 3.0 : jusqu'à 10 images, 5 vidéos et 5 audios en référence, 2 à 30 secondes, facturé à la seconde",
     "Авто: группа подбирается по модели, доступны все группы": "Auto : choisit le groupe selon le modèle et peut appeler tous les groupes",

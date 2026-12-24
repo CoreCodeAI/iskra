@@ -39,8 +39,11 @@ const GROUPS: [string, string][] = [
     'Claude(AWS Quick)',
     'Канал AWS Quick. Апстрим добавляет системный префикс Coding Assistant (~150K токенов), попадание в кэш около 80%. Подходит для коротких задач и диалогов',
   ],
-  ['DeepSeek（官Key）', 'DeepSeek по официальному API'],
-  ['GLM（官Key）', 'GLM (Zhipu) по официальному API'],
+  [
+    'DeepSeek',
+    'DeepSeek: deepseek-v4.1-flash, deepseek-v4-pro и deepseek-flash',
+  ],
+  ['GLM', 'GLM (Zhipu): glm-5.4, glm-5.3, glm-5.3-flash и glm-5.3-flashx'],
   [
     'GPT',
     'GPT-6.2 / GPT-6.1 / GPT-6: Chat Completions и Responses, работает с Codex, CLI и SDK',
@@ -56,8 +59,8 @@ const GROUPS: [string, string][] = [
   ],
   ['Grok', 'Пул Grok: grok-4.5 / 4.6 / 4.7, совместим с интерфейсом OpenAI'],
   [
-    'MiniMax（官Key）',
-    'MiniMax по официальному API; у MiniMax-M3 ввод свыше 512K токенов тарифицируется по длинному контексту',
+    'MiniMax',
+    'MiniMax: MiniMax-M4, minimax-m3 и MiniMax-M3.1-Flash; у minimax-m3 ввод свыше 512K токенов тарифицируется по длинному контексту',
   ],
   [
     'Seedance视频',
@@ -99,16 +102,22 @@ describe('groupText', () => {
     expect(groupText(t, '渠道满血Claude(可外接)')).toBe(
       'Claude Full, канал (любой клиент)'
     )
-    expect(groupText(t, 'DeepSeek по официальному API')).toBe(
-      'DeepSeek по официальному API'
-    )
+    expect(
+      groupText(
+        t,
+        'DeepSeek: deepseek-v4.1-flash, deepseek-v4-pro и deepseek-flash'
+      )
+    ).toBe('DeepSeek: deepseek-v4.1-flash, deepseek-v4-pro и deepseek-flash')
   })
 
   test('a Chinese reader sees Russian descriptions in Chinese', async () => {
     const t = await reader('zhCN')
-    expect(groupText(t, 'DeepSeek по официальному API')).toBe(
-      'DeepSeek 官方 API'
-    )
+    expect(
+      groupText(
+        t,
+        'DeepSeek: deepseek-v4.1-flash, deepseek-v4-pro и deepseek-flash'
+      )
+    ).toBe('DeepSeek：deepseek-v4.1-flash、deepseek-v4-pro 和 deepseek-flash')
     expect(groupText(t, 'GPT生图1-4K')).toBe('GPT生图1-4K')
   })
 

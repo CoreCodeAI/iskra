@@ -89,7 +89,7 @@ synced from CoreCode, keys, users and logs carry them. Only their display is tra
   `features/wallet/components/subscription-plans-card.tsx`. Stored values and filters keep
   the raw name.
 - Strings: the eight Chinese group names (seven from CoreCode's locale files, `MiniMax（官Key）`
-  new; Traditional Chinese written here) and the sixteen Russian descriptions, in all seven
+  new and kept for past logs; Traditional Chinese written here) and the sixteen Russian descriptions, in all seven
   locale files.
 - Tests: `components/__tests__/group-badge.test.tsx` (from CoreCode),
   `lib/__tests__/group-text.test.ts` (every iskraapi.com group translated in every language).

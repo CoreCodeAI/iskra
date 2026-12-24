@@ -247,27 +247,27 @@
       "out": 30.8
     },
     "MiniMax-M4": {
-      "group": "MiniMax（官Key）",
+      "group": "MiniMax",
       "in": 54.6,
       "out": 217
     },
     "MiniMax-M4-海外渠道": {
-      "group": "MiniMax（官Key）",
+      "group": "MiniMax",
       "in": 40.2,
       "out": 159.9
     },
     "MiniMax-M3": {
-      "group": "MiniMax（官Key）",
+      "group": "MiniMax",
       "in": 23.1,
       "out": 92.4
     },
     "minimax-m3": {
-      "group": "MiniMax（官Key）",
+      "group": "MiniMax",
       "in": 23.1,
       "out": 92.4
     },
     "MiniMax-M3.1-Flash": {
-      "group": "MiniMax（官Key）",
+      "group": "MiniMax",
       "in": 10.5,
       "out": 40.5
     },

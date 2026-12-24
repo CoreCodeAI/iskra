@@ -43,6 +43,15 @@ www.{$SITE_DOMAIN}, console.{$SITE_DOMAIN} {
 		reverse_proxy 10.240.15.4:8080
 	}
 
+	# Pages corecode-app links to in its API errors and that only corecode.live serves. Without
+	# these the console answers them with 200 and its "not found" page.
+	redir /model /pricing
+	redir /model/ /pricing
+	redir /docs /#api
+	redir /docs/ /#api
+	redir /docs/api/ /#api
+	redir /docs/api/videos/ /docs/video
+
 	@brand path / /ru /ru/* /en /en/* /zh /zh/* /docs/* /_next/* /llms.txt /llms-full.txt /robots.txt /sitemap.xml /favicon.ico /icon.svg /apple-icon.png /og/*
 	handle @brand {
 		reverse_proxy web:3000

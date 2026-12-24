@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { hreflangAlternates, localeUrl, locales } from "@/i18n/config";
+import { hreflangAlternates, localeUrl, locales, SITE_URL } from "@/i18n/config";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const languages = hreflangAlternates();
@@ -16,5 +16,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
     alternates: { languages: videoLanguages },
   }));
-  return [...home, ...videoDocs];
+  // The console's price board: one URL that follows the reader's language, so no alternates.
+  const pricing = { url: `${SITE_URL}/pricing`, changeFrequency: "daily" as const, priority: 0.8 };
+  return [...home, pricing, ...videoDocs];
 }

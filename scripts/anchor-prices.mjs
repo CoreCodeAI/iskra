@@ -142,18 +142,24 @@ export function priceModel(name, anchor, current, perUsd) {
     return next;
   }
 
-  if (anchor.perCall !== undefined || anchor.perSecond !== undefined) {
-    const rub = anchor.perCall ?? anchor.perSecond;
-    const usd = rub / perUsd;
-    if (next.ModelPrice !== undefined) {
-      next.ModelPrice = num(usd);
-      return next;
-    }
+  if (anchor.perCall !== undefined) {
+    next.ModelPrice = num(anchor.perCall / perUsd);
+    return next;
+  }
+
+  if (anchor.perSecond !== undefined) {
+    // Always the expression, never a ModelPrice. New API multiplies a ModelPrice by the
+    // seconds a video plugin reports, so either shape charges the same, but /api/pricing
+    // calls a ModelPrice per-request and the price board then lists the price of one second
+    // as the price of a whole video (2026-12-24).
+    const usd = anchor.perSecond / perUsd;
     const expr = next["billing_setting.billing_expr"];
-    if (!expr || !HAS_SECONDS.test(expr)) {
-      throw new Error(`${name}: a per-second anchor needs a ModelPrice or a u("seconds") expression`);
+    if (expr && !HAS_SECONDS.test(expr)) {
+      throw new Error(`${name}: a per-second anchor cannot land in an expression without u("seconds")`);
     }
-    next["billing_setting.billing_expr"] = setSeconds(expr, usd);
+    delete next.ModelPrice;
+    next["billing_setting.billing_mode"] = "tiered_expr";
+    next["billing_setting.billing_expr"] = expr ? setSeconds(expr, usd) : `tier("base", u("seconds") * ${num(usd)})`;
     return next;
   }
 

@@ -192,6 +192,11 @@
     "渠道满血Claude （仅限CC）": "Пул полноценных аккаунтов через каналы; кэш и скорость зависят от апстрима. Только для Claude Code",
     "渠道满血Claude(可外接)": "Пул полноценных аккаунтов через каналы; кэш и скорость зависят от апстрима. Подключается из любого клиента"
   },
+  "$comment_claude_code_only": "Groups that refuse any client but Claude Code, as their names and descriptions say and as on corecode-app. A name here must match GroupRatio byte for byte.",
+  "claude_code_client_setting.groups": [
+    "Claude 满血自建号池（仅限 CC）",
+    "渠道满血Claude （仅限CC）"
+  ],
   "ChainDepositAmountOptions": [
     500,
     1000,

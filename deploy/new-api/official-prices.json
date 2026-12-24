@@ -1,0 +1,31 @@
+{
+  "$comment": [
+    "Vendors' own list prices per 1M tokens, for the models whose stored base is not the vendor's price. A model missing here is sold from the vendor's price itself (GPT, Gemini, Grok, codex-auto-review), so the price board's official figure is already right.",
+    "scripts/newapi-apply-pricing.mjs turns these into New API's OfficialPriceMarkup (stored base / official price), which the price board divides by to show the official figure and the saving. Billing never reads it.",
+    "Claude is in USD. The others are the vendor's CNY list, converted at cnyPerUsd, the rate corecode.live uses. deepseek-v4.1-flash and its alias deepseek-flash cost twice as much at peak hours; the off-peak price is kept, so the board never claims a saving that disappears at night.",
+    "Source: corecode-infra scripts/models.json and corecode.live's pricing, read on 2026-12-24."
+  ],
+  "cnyPerUsd": 6.8,
+  "models": {
+    "claude-fable-5-2": { "usd": [8, 40] },
+    "claude-haiku-5-5": { "usd": [0.1, 0.5] },
+    "claude-opus-4-6": { "usd": [5, 25] },
+    "claude-opus-4-7": { "usd": [5, 25] },
+    "claude-opus-4-8": { "usd": [5, 25] },
+    "claude-opus-5": { "usd": [5, 25] },
+    "claude-opus-5-5": { "usd": [4, 20] },
+    "claude-sonnet-4-6": { "usd": [3, 15] },
+    "claude-sonnet-5": { "usd": [2, 10] },
+    "claude-sonnet-5-5": { "usd": [2, 10] },
+    "deepseek-flash": { "cny": [1, 4] },
+    "deepseek-v4-pro": { "cny": [9, 27] },
+    "deepseek-v4.1-flash": { "cny": [1, 4] },
+    "glm-5.3": { "cny": [8, 28] },
+    "glm-5.3-flash": { "cny": [0.8, 2.8] },
+    "glm-5.3-flashx": { "cny": [2, 7] },
+    "glm-5.3-prime": { "cny": [16, 56] },
+    "MiniMax-M3": { "cny": [2.1, 8.4] },
+    "MiniMax-M3.1-Flash": { "cny": [1, 4] },
+    "MiniMax-M4": { "cny": [5, 20] }
+  }
+}

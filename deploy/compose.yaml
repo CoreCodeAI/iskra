@@ -63,6 +63,10 @@ services:
       SESSION_SECRET: ${NEWAPI_SESSION_SECRET:?set NEWAPI_SESSION_SECRET in deploy/.env}
       CRYPTO_SECRET: ${NEWAPI_CRYPTO_SECRET:?set NEWAPI_CRYPTO_SECRET in deploy/.env}
       TZ: Europe/Moscow
+      # The language of API errors for a client that states none, which is nearly every SDK.
+      # Unset, New API answers in English, and a quota refusal in Chinese with an English
+      # summary. A server without Russian messages answers all of them in English.
+      DEFAULT_LANGUAGE: ru
       NODE_NAME: ${NEWAPI_NODE_NAME:-msk-1}
       ERROR_LOG_ENABLED: "true"
       BATCH_UPDATE_ENABLED: "true"

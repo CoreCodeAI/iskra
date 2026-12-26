@@ -13,30 +13,6 @@
   ],
   "checked": "2026-12-19",
   "models": {
-    "wan-happy-480p": {
-      "group": "WAN3.0",
-      "perSecond": 4.27
-    },
-    "wan-happy-720p": {
-      "group": "WAN3.0",
-      "perSecond": 8.54
-    },
-    "wan-happy-1080p": {
-      "group": "WAN3.0",
-      "perSecond": 17.08
-    },
-    "wan-happy-prime-480p": {
-      "group": "WAN3.0",
-      "perSecond": 6.41
-    },
-    "wan-happy-prime-720p": {
-      "group": "WAN3.0",
-      "perSecond": 12.81
-    },
-    "wan-happy-prime-1080p": {
-      "group": "WAN3.0",
-      "perSecond": 25.61
-    },
     "seedance-2.0-mini-480p": {
       "group": "Seedance视频",
       "perSecond": 3.84
@@ -270,14 +246,6 @@
       "group": "MiniMax",
       "in": 10.5,
       "out": 40.5
-    },
-    "wan-3.0-480p": {
-      "group": "WAN3.0",
-      "perSecond": 4.27
-    },
-    "wan-3.0-720p": {
-      "group": "WAN3.0",
-      "perSecond": 8.54
     },
     "seedance-2.5-720p-fixed": {
       "group": "Seedance视频",

@@ -237,6 +237,21 @@ test("every model in pricing.json is anchored, or is a listed exception", () => 
     "claude-sonnet-4-5": "not served",
     "gemini-3.8-flash": "not served",
     "grok-imagine-image": "not served",
+    // An anchor holds one price per second; Kling's changes with resolution, sound and references.
+    "kling-3.0": "priced by tier",
+    "kling-3.0-omni": "priced by tier",
+    "kling-3.0-turbo": "priced by tier",
+    "kling-4.0": "priced by tier",
+    "kling-4.5-preview": "priced by tier",
+    // The WAN3.0 group was retired on 2026-12-26.
+    "wan-3.0-480p": "not served",
+    "wan-3.0-720p": "not served",
+    "wan-happy-480p": "not served",
+    "wan-happy-720p": "not served",
+    "wan-happy-1080p": "not served",
+    "wan-happy-prime-480p": "not served",
+    "wan-happy-prime-720p": "not served",
+    "wan-happy-prime-1080p": "not served",
   };
   const anchors = read("deploy/new-api/anchor-prices.json").models;
   const priced = read("deploy/new-api/pricing.json").models;

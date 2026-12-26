@@ -56,6 +56,11 @@ export function describe(p, rub) {
   }
   const second = expr.match(/^tier\("base", u\("seconds"\) \* ([0-9.]+)\)$/);
   if (second) return `${fmt(Number(second[1]) * rub)} ₽ per second`;
+  // A video model sold at several resolutions names each tier, and each is a price to approve.
+  const tiers = [...expr.matchAll(/tier\("([^"]+)", u\("seconds"\) \* ([0-9.]+)\)/g)];
+  if (tiers.length > 1 && tiers.length === expr.match(/tier\(/g).length) {
+    return tiers.map(([, label, usd]) => `${label} ${fmt(Number(usd) * rub)}`).join(" / ") + " ₽ per second";
+  }
   return `expr (USD/1M × ${rub}): ${expr}`;
 }
 

@@ -101,7 +101,7 @@ export default async function VideoDocs({ params }: PageProps<"/[lang]/docs/vide
   -H "Authorization: Bearer sk-..."`;
   const download = `curl ${API_BASE_URL}/videos/task_xxx/content \\
   -H "Authorization: Bearer sk-..." -o aurora.mp4`;
-  const failed = `{"id": "task_xxx", "object": "video", "model": "wan-3.0-480p", "status": "failed", "error": {"code": "video_generation_failed", "message": "…"}}`;
+  const failed = `{"id": "task_xxx", "object": "video", "model": "seedance-2.5-480p", "status": "failed", "error": {"code": "video_generation_failed", "message": "…"}}`;
 
   return (
     <>
@@ -146,7 +146,7 @@ export default async function VideoDocs({ params }: PageProps<"/[lang]/docs/vide
               head={t.models.head}
               rows={g.models.map((m) => [
                 mono(m.name),
-                `${rub.format(m.rub)} ${m.perRequest ? t.models.perRequest : t.models.perSecond}`,
+                `${rub.format(m.rub)}${m.rubMax ? `–${rub.format(m.rubMax)}` : ""} ${m.perRequest ? t.models.perRequest : t.models.perSecond}`,
                 t.models.seconds(m.min, m.max),
                 t.models.refs[m.refs],
               ])}

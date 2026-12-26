@@ -3,8 +3,9 @@
     "Base model prices for New API, in USD. GENERATED for every model listed in anchor-prices.json: run `node scripts/anchor-prices.mjs` rather than editing those by hand, and `--check` (which CI runs) proves the two still agree.",
     "Prices are decided in rubles, against one named group, in deploy/new-api/anchor-prices.json; its source is docs/pricing/2026-12-19-russian-anchors.md, re-checked every two weeks. New API charges base x GroupRatio and shows RUB = USD x RUB_PER_USD, so the base stored here is the ruble price divided by both.",
     "Units are New API's: ModelRatio 1 = $2 per 1M input tokens, CompletionRatio/CacheRatio are multiples of the input price, ModelPrice is USD (video: per second, '-fixed': per request), billing_expr coefficients are USD per 1M tokens.",
-    "Models with no anchor entry are not generated and are edited here directly. They are the ones the Russian survey does not cover - Gemini, Grok, GLM, MiniMax, gpt-image, wan-3.0-*, seedance-2.5-720p-fixed - and most still carry CoreCode's figure as a placeholder rather than a Russian one.",
-    "A model with no price at all bills at New API's default ratio of 37.5, so never leave one out."
+    "Models with no anchor entry are not generated and are edited here directly. They are the ones the Russian survey does not cover - Gemini, Grok, GLM, MiniMax, gpt-image, seedance-2.5-720p-fixed - and most still carry CoreCode's figure as a placeholder rather than a Russian one.",
+    "A model with no price at all bills at New API's default ratio of 37.5, so never leave one out.",
+    "kling-* is priced here because an anchor holds one price per second and Kling's changes with resolution, sound and reference video. Each tier is Kling's CNY list x 12.3702 x 1.15, the survey's floor; half of AITUNNEL's price is below it. The wan-* prices stay after their group was retired on 2026-12-26, for the day it returns."
   ],
   "models": {
     "MiniMax-M3": {
@@ -309,6 +310,26 @@
     "wan-happy-prime-720p": {
       "billing_setting.billing_mode": "tiered_expr",
       "billing_setting.billing_expr": "tier(\"base\", u(\"seconds\") * 0.15621951)"
+    },
+    "kling-3.0": {
+      "billing_setting.billing_mode": "tiered_expr",
+      "billing_setting.billing_expr": "u(\"resolution\") == \"720p\" && u(\"mode\") == \"silent\" ? tier(\"720p silent\", u(\"seconds\") * 0.10414634) : u(\"resolution\") == \"1080p\" && u(\"mode\") == \"silent\" ? tier(\"1080p silent\", u(\"seconds\") * 0.13878049) : u(\"resolution\") == \"4k\" && u(\"mode\") == \"silent\" ? tier(\"4k silent\", u(\"seconds\") * 0.5204878) : u(\"resolution\") == \"720p\" && u(\"mode\") == \"audio\" ? tier(\"720p audio\", u(\"seconds\") * 0.15609756) : u(\"resolution\") == \"1080p\" && u(\"mode\") == \"audio\" ? tier(\"1080p audio\", u(\"seconds\") * 0.20817073) : tier(\"4k audio\", u(\"seconds\") * 0.5204878)"
+    },
+    "kling-3.0-omni": {
+      "billing_setting.billing_mode": "tiered_expr",
+      "billing_setting.billing_expr": "u(\"resolution\") == \"720p\" && u(\"mode\") == \"silent\" ? tier(\"720p silent\", u(\"seconds\") * 0.10414634) : u(\"resolution\") == \"1080p\" && u(\"mode\") == \"silent\" ? tier(\"1080p silent\", u(\"seconds\") * 0.13878049) : u(\"resolution\") == \"4k\" && u(\"mode\") == \"silent\" ? tier(\"4k silent\", u(\"seconds\") * 0.5204878) : u(\"resolution\") == \"720p\" && u(\"mode\") == \"audio\" ? tier(\"720p audio\", u(\"seconds\") * 0.13878049) : u(\"resolution\") == \"1080p\" && u(\"mode\") == \"audio\" ? tier(\"1080p audio\", u(\"seconds\") * 0.17353659) : u(\"resolution\") == \"4k\" && u(\"mode\") == \"audio\" ? tier(\"4k audio\", u(\"seconds\") * 0.5204878) : u(\"resolution\") == \"720p\" && u(\"mode\") == \"video\" ? tier(\"720p video\", u(\"seconds\") * 0.15609756) : u(\"resolution\") == \"1080p\" && u(\"mode\") == \"video\" ? tier(\"1080p video\", u(\"seconds\") * 0.20817073) : tier(\"4k video\", u(\"seconds\") * 0.5204878)"
+    },
+    "kling-3.0-turbo": {
+      "billing_setting.billing_mode": "tiered_expr",
+      "billing_setting.billing_expr": "u(\"resolution\") == \"720p\" ? tier(\"720p\", u(\"seconds\") * 0.13878049) : tier(\"1080p\", u(\"seconds\") * 0.17353659)"
+    },
+    "kling-4.0": {
+      "billing_setting.billing_mode": "tiered_expr",
+      "billing_setting.billing_expr": "u(\"resolution\") == \"720p\" && u(\"mode\") == \"video\" ? tier(\"720p video\", u(\"seconds\") * 0.10414634) : u(\"resolution\") == \"1080p\" && u(\"mode\") == \"video\" ? tier(\"1080p video\", u(\"seconds\") * 0.15609756) : u(\"resolution\") == \"4k\" && u(\"mode\") == \"video\" ? tier(\"4k video\", u(\"seconds\") * 0.36426829) : u(\"resolution\") == \"720p\" && u(\"mode\") == \"audio\" ? tier(\"720p audio\", u(\"seconds\") * 0.17353659) : u(\"resolution\") == \"1080p\" && u(\"mode\") == \"audio\" ? tier(\"1080p audio\", u(\"seconds\") * 0.2602439) : tier(\"4k audio\", u(\"seconds\") * 0.60719512)"
+    },
+    "kling-4.5-preview": {
+      "billing_setting.billing_mode": "tiered_expr",
+      "billing_setting.billing_expr": "u(\"resolution\") == \"480p\" ? tier(\"480p\", u(\"seconds\") * 0.06939024) : tier(\"1080p\", u(\"seconds\") * 0.2602439)"
     }
   }
 }

@@ -5,12 +5,12 @@ import { defineMessages } from "@/i18n/define";
  * dictionary that every page ships to the browser.
  *
  * Prices are the console's own in rubles (82 ₽ to a unit of balance), read from /api/pricing
- * on 2026-12-20; the console's price page is the authority, and the page says so.
+ * on 2026-12-20, Kling on 2026-12-26; the console's price page is the authority, and the page says so.
  */
 
-type RefKind = "seedance25" | "fixed" | "seedance20" | "wan30" | "textOnly";
-/** One sellable model: its price in rubles, whether per request, and its duration range. */
-type Model = { name: string; rub: number; perRequest?: boolean; min: number; max: number; refs: RefKind };
+type RefKind = "seedance25" | "fixed" | "seedance20" | "klingFrames" | "klingOmni" | "klingFirstFrame" | "kling40" | "kling45";
+/** One sellable model: its price in rubles (to `rubMax` when it depends on the request), whether per request, and its duration range. */
+type Model = { name: string; rub: number; rubMax?: number; perRequest?: boolean; min: number; max: number; refs: RefKind };
 
 export const videoGroups: { group: string; models: Model[] }[] = [
   {
@@ -26,16 +26,13 @@ export const videoGroups: { group: string; models: Model[] }[] = [
     ],
   },
   {
-    group: "WAN3.0",
+    group: "Kling",
     models: [
-      { name: "wan-3.0-480p", rub: 4.27, min: 5, max: 30, refs: "wan30" },
-      { name: "wan-3.0-720p", rub: 8.54, min: 5, max: 30, refs: "wan30" },
-      { name: "wan-happy-480p", rub: 4.27, min: 5, max: 15, refs: "textOnly" },
-      { name: "wan-happy-720p", rub: 8.54, min: 5, max: 15, refs: "textOnly" },
-      { name: "wan-happy-1080p", rub: 17.08, min: 5, max: 15, refs: "textOnly" },
-      { name: "wan-happy-prime-480p", rub: 6.41, min: 5, max: 15, refs: "textOnly" },
-      { name: "wan-happy-prime-720p", rub: 12.81, min: 5, max: 15, refs: "textOnly" },
-      { name: "wan-happy-prime-1080p", rub: 25.61, min: 5, max: 15, refs: "textOnly" },
+      { name: "kling-3.0", rub: 8.54, rubMax: 42.68, min: 3, max: 15, refs: "klingFrames" },
+      { name: "kling-3.0-omni", rub: 8.54, rubMax: 42.68, min: 3, max: 15, refs: "klingOmni" },
+      { name: "kling-3.0-turbo", rub: 11.38, rubMax: 14.23, min: 3, max: 15, refs: "klingFirstFrame" },
+      { name: "kling-4.0", rub: 8.54, rubMax: 49.79, min: 3, max: 30, refs: "kling40" },
+      { name: "kling-4.5-preview", rub: 5.69, rubMax: 21.34, min: 3, max: 45, refs: "kling45" },
     ],
   },
 ];
@@ -109,20 +106,20 @@ if __name__ == "__main__":
     print("saved:", wait_and_download(vid, "aurora.mp4"))`;
 
 const ru = {
-  title: "Генерация видео через API: Seedance и Wan | Искра API",
+  title: "Генерация видео через API: Seedance и Kling | Искра API",
   description:
-    "Видео через /v1/videos в Искра API: модели Seedance и Wan и цены в рублях, отправка, опрос и скачивание, как не отправить задачу дважды, коды ошибок и полный пример на Python. Страницу можно целиком отдать ИИ.",
+    "Видео через /v1/videos в Искра API: модели Seedance и Kling и цены в рублях, отправка, опрос и скачивание, как не отправить задачу дважды, коды ошибок и полный пример на Python. Страницу можно целиком отдать ИИ.",
   eyebrow: "Документация · Видео",
   h1: "Генерация видео",
-  updated: "Обновлено 20 декабря 2026",
+  updated: "Обновлено 26 декабря 2026",
   lead:
-    "Видео создаётся через /v1/videos: в группе Seedance视频 модели Seedance 2.5 и 2.0, в группе WAN3.0 — Wan 3.0 и Wan Happy. Это асинхронная задача: отправить, опрашивать статус, скачать mp4.",
+    "Видео создаётся через /v1/videos: в группе Seedance视频 модели Seedance 2.5 и 2.0, в группе Kling — Kling 3.0, 4.0 и 4.5 Preview. Это асинхронная задача: отправить, опрашивать статус, скачать mp4.",
   facts: {
     base: "Адрес API",
     endpoints: "Методы",
     endpointsValue: "отправка POST /v1/videos, статус GET /v1/videos/{id}, файл GET /v1/videos/{id}/content",
     key: "Ключ",
-    keyValue: "заголовок Authorization: Bearer sk-ваш-ключ; группа ключа — Seedance视频, WAN3.0 или auto",
+    keyValue: "заголовок Authorization: Bearer sk-ваш-ключ; группа ключа — Seedance视频, Kling или auto",
     price: "Цена",
     priceValue: "за секунду или за запрос, см. таблицу; действующие цены — на странице",
     priceLink: "«Цены»",
@@ -147,7 +144,7 @@ const ru = {
   },
   models: {
     title: "Модели и цены",
-    note: "Разрешение входит в имя модели: каждая модель снимает в одном разрешении.",
+    note: "У Seedance разрешение входит в имя модели. У Kling его задаёт resolution: 720p, 1080p или 4k (kling-3.0-turbo — без 4k, kling-4.5-preview — 480p или 1080p).",
     head: ["Модель", "Цена", "Длительность", "Референсы"],
     groupSuffix: "или auto",
     perSecond: "₽ / с",
@@ -157,11 +154,14 @@ const ru = {
       seedance25: "изображения, видео и аудио по ссылке",
       fixed: "до 30 изображений, 10 видео, 10 аудио",
       seedance20: "до 4 изображений; без видео, аудио и кадров",
-      wan30: "до 10 изображений, 5 видео, 5 аудио",
-      textOnly: "только текст в видео",
+      klingFrames: "первый и последний кадр",
+      klingOmni: "до 7 изображений, 1 видео; или кадры",
+      klingFirstFrame: "первый кадр",
+      kling40: "до 10 изображений, 5 видео; или кадры",
+      kling45: "до 9 изображений; или кадры",
     } satisfies Record<RefKind, string>,
     after: [
-      "Посекундная модель стоит «цена × запрошенные секунды»: 5 секунд wan-3.0-720p — 8,54 × 5 = 42,70 ₽. Модель «за запрос» стоит одинаково при любой длительности. Сумма резервируется при отправке, за неудачную задачу она возвращается. Референсы ничего не стоят сверху.",
+      "Посекундная модель стоит «цена × запрошенные секунды»: 5 секунд seedance-2.5-480p — 11 × 5 = 55 ₽. Модель «за запрос» стоит одинаково при любой длительности. Сумма резервируется при отправке, за неудачную задачу она возвращается. Референсы Seedance ничего не стоят сверху. У Kling цена зависит от разрешения, звука и референсного видео; kling-4.0 с таким видео оплачивается и за его секунды, точная сумма известна после генерации.",
       "Без duration ролик длится 5 секунд, без ratio — 16:9. Длительность, формат или число референсов вне таблицы отклоняются при отправке (HTTP 400), деньги не списываются.",
     ],
     keysLink: "Создать ключ",
@@ -211,14 +211,16 @@ const ru = {
   },
   params: {
     title: "Параметры запроса",
-    intro: "Тело — JSON. Незнакомые поля отбрасываются; поле, которое модель не поддерживает (например, изображение для wan-happy-480p), отклоняется.",
+    intro: "Тело — JSON. Незнакомые поля отбрасываются; поле, которое модель не поддерживает (например, изображение для kling-3.0), отклоняется.",
     head: ["Параметр", "Описание"],
     rows: [
       ["model", "Обязателен, см. таблицу моделей"],
-      ["prompt", "Промпт. Обязателен для текста в видео, а у Seedance 2.0 и Wan Happy — всегда"],
+      ["prompt", "Промпт. Обязателен для текста в видео, а у Seedance 2.0 и Kling — всегда"],
       ["duration", "Целые секунды, по умолчанию 5; можно и seconds. Диапазон — в таблице"],
       ["ratio", "Формат кадра, по умолчанию 16:9. Все модели принимают 16:9, 9:16 и 1:1, большинство ещё 4:3, 3:4 и 21:9; неподдерживаемый формат отклоняется"],
-      ["resolution", "Можно не передавать; если передаёте, должно совпадать с разрешением в имени модели"],
+      ["resolution", "Seedance: можно не передавать, иначе должно совпадать с именем модели. Kling: выбирает разрешение и цену; по умолчанию 720p, у kling-4.0 и kling-4.5-preview — 1080p"],
+      ["generate_audio", "Только kling-3.0 и kling-3.0-omni: true — со звуком и по цене со звуком; по умолчанию false"],
+      ["first_frame, last_frame", "Kling: URL первого и последнего кадра; не сочетаются с референсами"],
       ["reference_images", "Массив изображений: строки-URL или {\"image_url\": …}"],
       ["reference_videos", "Массив видео: {\"video_url\": …}"],
       ["reference_audios", "Массив аудио: {\"audio_url\": …}"],
@@ -237,7 +239,7 @@ const ru = {
     rows: [
       ["400", "Неверный параметр: длительность, формат, разрешение, число или вид референсов вне возможностей модели, нет промпта", "Исправить по тексту ошибки; ничего не отправлено и не списано"],
       ["401", "Ключ неверный или удалён", "Проверить ключ"],
-      ["403", "Недостаточно средств, или ключу недоступна модель", "Пополнить баланс или взять ключ группы Seedance视频, WAN3.0 или auto"],
+      ["403", "Недостаточно средств, или ключу недоступна модель", "Пополнить баланс или взять ключ группы Seedance视频, Kling или auto"],
       ["404", "При отправке: в группе ключа нет модели. При опросе: задачи нет или она чужая", "Проверить имя модели и группу; опрашивать тем же аккаунтом"],
       ["429", "Слишком много запросов", "Подождать 30 секунд и больше"],
       ["5xx", "При отправке: генератор недоступен. При опросе и скачивании: не удалось связаться с генератором", "Отправку — сначала проверить в журнале задач; опрос и скачивание — повторить через несколько секунд"],
@@ -260,8 +262,8 @@ const ru = {
     items: [
       ["Отправка ушла в таймаут. Отправить снова?", "Нет. Сначала найдите задачу в журнале задач консоли: повторная отправка оплачивается как новая задача."],
       ["Списываются ли деньги за неудачную задачу?", "Нет. Резерв, сделанный при отправке, возвращается."],
-      ["Референсы стоят дороже?", "Нет, цена та же, что и без них."],
-      ["«Модель не найдена» или «нет доступного канала»", "В группе ключа нет этой модели. Для Seedance нужен ключ группы Seedance视频 или auto, для Wan — WAN3.0 или auto."],
+      ["Референсы стоят дороже?", "У Seedance нет. У kling-3.0-omni и kling-4.0 референсное видео меняет цену."],
+      ["«Модель не найдена» или «нет доступного канала»", "В группе ключа нет этой модели. Для Seedance нужен ключ группы Seedance视频 или auto, для Kling — Kling или auto."],
       ["Компьютер отключился после отправки. Что делать?", "Если id уже получен, ролик продолжает генерироваться. Вернитесь и опросите его по id; не отправляйте заново."],
     ] as [string, string][],
   },
@@ -269,20 +271,20 @@ const ru = {
 
 export default defineMessages(ru, {
   en: {
-    title: "Video generation API: Seedance and Wan | Iskra API",
+    title: "Video generation API: Seedance and Kling | Iskra API",
     description:
-      "Video through /v1/videos on Iskra API: Seedance and Wan models with ruble prices, submit, poll and download, how to avoid a duplicate submission, errors, and a complete Python example. Written to hand to an AI.",
+      "Video through /v1/videos on Iskra API: Seedance and Kling models with ruble prices, submit, poll and download, how to avoid a duplicate submission, errors, and a complete Python example. Written to hand to an AI.",
     eyebrow: "Docs · Video",
     h1: "Video generation",
-    updated: "Updated December 20, 2026",
+    updated: "Updated December 26, 2026",
     lead:
-      "Video is made through /v1/videos: the Seedance视频 group has Seedance 2.5 and 2.0, the WAN3.0 group has Wan 3.0 and Wan Happy. It is an asynchronous task: submit it, poll its status, download the mp4.",
+      "Video is made through /v1/videos: the Seedance视频 group has Seedance 2.5 and 2.0, the Kling group has Kling 3.0, 4.0 and 4.5 Preview. It is an asynchronous task: submit it, poll its status, download the mp4.",
     facts: {
       base: "Base URL",
       endpoints: "Endpoints",
       endpointsValue: "submit POST /v1/videos, poll GET /v1/videos/{id}, download GET /v1/videos/{id}/content",
       key: "Key",
-      keyValue: "header Authorization: Bearer sk-your-key; the key's group is Seedance视频, WAN3.0 or auto",
+      keyValue: "header Authorization: Bearer sk-your-key; the key's group is Seedance视频, Kling or auto",
       price: "Price",
       priceValue: "per second or per request, see the table; current prices are on the",
       priceLink: "Pricing page",
@@ -308,7 +310,7 @@ export default defineMessages(ru, {
     },
     models: {
       title: "Models and prices",
-      note: "The resolution is part of the model name; each model renders one resolution.",
+      note: "Seedance names the resolution in the model. Kling takes it from resolution: 720p, 1080p or 4k (no 4k on kling-3.0-turbo; 480p or 1080p on kling-4.5-preview).",
       head: ["Model", "Price", "Duration", "References"],
       groupSuffix: "or auto",
       perSecond: "₽ / s",
@@ -318,11 +320,14 @@ export default defineMessages(ru, {
         seedance25: "images, videos and audios by URL",
         fixed: "up to 30 images, 10 videos, 10 audios",
         seedance20: "up to 4 images; no video, audio or frames",
-        wan30: "up to 10 images, 5 videos, 5 audios",
-        textOnly: "text to video only",
+        klingFrames: "first and last frame",
+        klingOmni: "up to 7 images, 1 video; or frames",
+        klingFirstFrame: "first frame",
+        kling40: "up to 10 images, 5 videos; or frames",
+        kling45: "up to 9 images; or frames",
       },
       after: [
-        "A per-second model costs the price times the seconds requested: 5 seconds of wan-3.0-720p is 8.54 × 5 = 42.70 ₽. A per-request model costs the same whatever the duration. The cost is reserved on submission and refunded if the task fails. References cost nothing extra.",
+        "A per-second model costs the price times the seconds requested: 5 seconds of seedance-2.5-480p is 11 × 5 = 55 ₽. A per-request model costs the same whatever the duration. The cost is reserved on submission and refunded if the task fails. Seedance references cost nothing extra. Kling's price depends on resolution, sound and a reference video; kling-4.0 with one also bills that video's seconds, and the exact sum is known once it finishes.",
         "Without duration a video is 5 seconds long, without ratio it is 16:9. A duration, ratio or reference count outside the table is refused at submission (HTTP 400) and nothing is charged.",
       ],
       keysLink: "Create a key",
@@ -372,14 +377,16 @@ export default defineMessages(ru, {
     },
     params: {
       title: "Request parameters",
-      intro: "The body is JSON. Unknown fields are dropped; a field the model cannot serve, such as an image for wan-happy-480p, is refused.",
+      intro: "The body is JSON. Unknown fields are dropped; a field the model cannot serve, such as an image for kling-3.0, is refused.",
       head: ["Parameter", "Description"],
       rows: [
         ["model", "Required; see the model table"],
-        ["prompt", "The prompt. Required for text to video, and always on Seedance 2.0 and Wan Happy"],
+        ["prompt", "The prompt. Required for text to video, and always on Seedance 2.0 and Kling"],
         ["duration", "Whole seconds, default 5; seconds also works. The range is in the table"],
         ["ratio", "Aspect ratio, default 16:9. Every model takes 16:9, 9:16 and 1:1, and most also 4:3, 3:4 and 21:9; a ratio the model does not take is refused"],
-        ["resolution", "Optional; if sent, it must match the resolution in the model name"],
+        ["resolution", "Seedance: optional; if sent, it must match the model name. Kling: picks the resolution and the price; 720p by default, 1080p on kling-4.0 and kling-4.5-preview"],
+        ["generate_audio", "Only kling-3.0 and kling-3.0-omni: true adds sound at the price with sound; false by default"],
+        ["first_frame, last_frame", "Kling: URLs of the first and last frame; not combined with references"],
         ["reference_images", "An array of images: URL strings or {\"image_url\": …}"],
         ["reference_videos", "An array of videos: {\"video_url\": …}"],
         ["reference_audios", "An array of audios: {\"audio_url\": …}"],
@@ -398,7 +405,7 @@ export default defineMessages(ru, {
       rows: [
         ["400", "A bad parameter: a duration, ratio, resolution, reference count or kind the model does not take, or a missing prompt", "Fix it from the message; nothing was submitted or charged"],
         ["401", "The key is wrong or deleted", "Check the key"],
-        ["403", "Insufficient balance, or the key may not use the model", "Top up, or use a key in Seedance视频, WAN3.0 or auto"],
+        ["403", "Insufficient balance, or the key may not use the model", "Top up, or use a key in Seedance视频, Kling or auto"],
         ["404", "On submit: the key's group does not have the model. On poll: no such task, or another account's", "Check the model name and group; poll with the same account"],
         ["429", "Too many requests", "Wait 30 seconds or more"],
         ["5xx", "On submit: the generator is unavailable. On poll or download: the generator could not be reached", "For a submit, check the task log first; retry a poll or download after a few seconds"],
@@ -421,27 +428,27 @@ export default defineMessages(ru, {
       items: [
         ["The submit timed out. Should I send it again?", "No. Look for the task in the console's task log first; submitting again bills a new task."],
         ["Am I charged for a failed task?", "No. The reserve made on submission is refunded."],
-        ["Do references cost extra?", "No, the price is the same without them."],
-        ["\"Model not found\" or \"no available channel\"", "The key's group does not have the model. Seedance needs a key in Seedance视频 or auto, Wan a key in WAN3.0 or auto."],
+        ["Do references cost extra?", "Not on Seedance. On kling-3.0-omni and kling-4.0 a reference video changes the price."],
+        ["\"Model not found\" or \"no available channel\"", "The key's group does not have the model. Seedance needs a key in Seedance视频 or auto, Kling a key in Kling or auto."],
         ["My computer went offline after submitting. What now?", "Once you have the id, the video keeps generating. Poll it by id when you are back; do not submit again."],
       ],
     },
   },
   zh: {
-    title: "视频生成 API：Seedance 和 Wan | Iskra API",
+    title: "视频生成 API：Seedance 和 Kling | Iskra API",
     description:
-      "在 Iskra API 用 /v1/videos 生成视频：Seedance 和 Wan 的模型与卢布价格，提交、轮询和下载，怎样避免重复提交，错误码，Python 完整示例。可以整篇交给 AI 写对接代码。",
+      "在 Iskra API 用 /v1/videos 生成视频：Seedance 和 Kling 的模型与卢布价格，提交、轮询和下载，怎样避免重复提交，错误码，Python 完整示例。可以整篇交给 AI 写对接代码。",
     eyebrow: "文档 · 视频",
     h1: "生成视频",
-    updated: "最后更新：2026 年 12 月 20 日",
+    updated: "最后更新：2026 年 12 月 26 日",
     lead:
-      "视频通过 /v1/videos 生成：Seedance视频 分组有 Seedance 2.5 和 2.0，WAN3.0 分组有 Wan 3.0 和 Wan Happy。视频是异步任务：先提交，再轮询状态，完成后下载 mp4。",
+      "视频通过 /v1/videos 生成：Seedance视频 分组有 Seedance 2.5 和 2.0，Kling 分组有 Kling 3.0、4.0 和 4.5 Preview。视频是异步任务：先提交，再轮询状态，完成后下载 mp4。",
     facts: {
       base: "接口地址",
       endpoints: "接口",
       endpointsValue: "提交 POST /v1/videos，查询 GET /v1/videos/{id}，下载 GET /v1/videos/{id}/content",
       key: "密钥",
-      keyValue: "请求头 Authorization: Bearer sk-你的密钥；密钥分组选 Seedance视频、WAN3.0 或 auto",
+      keyValue: "请求头 Authorization: Bearer sk-你的密钥；密钥分组选 Seedance视频、Kling 或 auto",
       price: "价格",
       priceValue: "按秒或按次计费，见下表；以",
       priceLink: "价格页为准",
@@ -463,7 +470,7 @@ export default defineMessages(ru, {
     },
     models: {
       title: "模型和价格",
-      note: "模型名里已经带了分辨率，一个模型只出一种分辨率。",
+      note: "Seedance 的模型名里已经带了分辨率。Kling 用 resolution 选：720p、1080p 或 4k（kling-3.0-turbo 没有 4k，kling-4.5-preview 是 480p 或 1080p）。",
       head: ["模型", "价格", "时长", "参考素材"],
       groupSuffix: "或 auto",
       perSecond: "₽ / 秒",
@@ -473,11 +480,14 @@ export default defineMessages(ru, {
         seedance25: "图片、视频、音频链接",
         fixed: "最多 30 张图、10 段视频、10 段音频",
         seedance20: "最多 4 张图；不支持视频、音频和首尾帧",
-        wan30: "最多 10 张图、5 段视频、5 段音频",
-        textOnly: "只能文生视频",
+        klingFrames: "首帧和尾帧",
+        klingOmni: "最多 7 张图、1 段视频；或首尾帧",
+        klingFirstFrame: "首帧",
+        kling40: "最多 10 张图、5 段视频；或首尾帧",
+        kling45: "最多 9 张图；或首尾帧",
       },
       after: [
-        "按秒计费的费用是「单价 × 请求的秒数」，例如 wan-3.0-720p 5 秒是 8.54 × 5 = 42.70 ₽；按次计费的模型不论时长都是一个价。提交时先预扣，任务失败会退还。参考素材不加价。",
+        "按秒计费的费用是「单价 × 请求的秒数」，例如 seedance-2.5-480p 5 秒是 11 × 5 = 55 ₽；按次计费的模型不论时长都是一个价。提交时先预扣，任务失败会退还。Seedance 的参考素材不加价。Kling 的单价随分辨率、声音和参考视频变化；kling-4.0 带参考视频时，参考视频的秒数也计费，完成后按实际结算。",
         "不传时长默认 5 秒，不传比例默认 16:9。超出上表的时长、比例或素材数量，提交时就会被拒绝（HTTP 400），不会扣费。",
       ],
       keysLink: "创建密钥",
@@ -525,14 +535,16 @@ export default defineMessages(ru, {
     },
     params: {
       title: "请求参数",
-      intro: "请求体是 JSON。不认识的字段会被丢弃，超出模型能力的字段（比如给 wan-happy-480p 传参考图）会被拒绝。",
+      intro: "请求体是 JSON。不认识的字段会被丢弃，超出模型能力的字段（比如给 kling-3.0 传参考图）会被拒绝。",
       head: ["参数", "说明"],
       rows: [
         ["model", "必填，见模型表"],
-        ["prompt", "提示词。纯文生视频时必填；Seedance 2.0 和 Wan Happy 始终必填"],
+        ["prompt", "提示词。纯文生视频时必填；Seedance 2.0 和 Kling 始终必填"],
         ["duration", "时长，整数秒，默认 5；也可以用 seconds。范围见模型表"],
         ["ratio", "画面比例，默认 16:9。各模型都支持 16:9、9:16、1:1，多数还支持 4:3、3:4、21:9；模型不支持的比例会被拒绝"],
-        ["resolution", "可以不传；传的话要和模型名里的分辨率一致"],
+        ["resolution", "Seedance：可以不传，传的话要和模型名一致。Kling：决定分辨率和价格，默认 720p，kling-4.0 和 kling-4.5-preview 默认 1080p"],
+        ["generate_audio", "只用于 kling-3.0 和 kling-3.0-omni：true 带声音，按有声价计费；默认 false"],
+        ["first_frame, last_frame", "Kling：首帧和尾帧的 URL；不能和参考素材同时用"],
         ["reference_images", "参考图数组，元素是 URL 字符串或 {\"image_url\": …}"],
         ["reference_videos", "参考视频数组，元素是 {\"video_url\": …}"],
         ["reference_audios", "参考音频数组，元素是 {\"audio_url\": …}"],
@@ -550,7 +562,7 @@ export default defineMessages(ru, {
       rows: [
         ["400", "参数不对：时长、比例、分辨率、素材数量或类型超出模型范围，或缺少提示词", "按错误信息改参数；没提交，没扣费"],
         ["401", "密钥错误或已删除", "检查密钥"],
-        ["403", "余额不足，或密钥不能用这个模型", "充值，或换 Seedance视频、WAN3.0、auto 分组的密钥"],
+        ["403", "余额不足，或密钥不能用这个模型", "充值，或换 Seedance视频、Kling、auto 分组的密钥"],
         ["404", "提交时：密钥的分组里没有这个模型。查询时：任务不存在或不属于这个账号", "检查模型名和分组；用同一个账号查询"],
         ["429", "请求太多", "等 30 秒以上再试"],
         ["5xx", "提交时：生成服务暂时不可用。查询或下载时：暂时连不上生成服务", "提交的先到任务日志核对；查询和下载过几秒重试"],
@@ -573,8 +585,8 @@ export default defineMessages(ru, {
       items: [
         ["提交超时了，要重新提交吗？", "不要。先到控制台的任务日志看有没有这条任务，重复提交会按新任务计费。"],
         ["任务失败会扣钱吗？", "不会。提交时预扣的费用会退还。"],
-        ["参考素材加钱吗？", "不加，和不带素材同价。"],
-        ["模型不存在或无可用渠道", "密钥的分组里没有这个模型。Seedance 要用 Seedance视频 或 auto 分组的密钥，Wan 要用 WAN3.0 或 auto。"],
+        ["参考素材加钱吗？", "Seedance 不加。kling-3.0-omni 和 kling-4.0 带参考视频时价格不同。"],
+        ["模型不存在或无可用渠道", "密钥的分组里没有这个模型。Seedance 要用 Seedance视频 或 auto 分组的密钥，Kling 要用 Kling 或 auto。"],
         ["提交后关电脑、断网了怎么办？", "只要拿到了 id，视频会继续生成。回来后用 id 查询和下载，不要重新提交。"],
       ],
     },

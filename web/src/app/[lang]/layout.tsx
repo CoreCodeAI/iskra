@@ -8,6 +8,7 @@ import { hasLocale, hreflangAlternates, localeInfo, localeUrl, locales } from "@
 import StructuredData from "@/components/StructuredData";
 import LocaleSuggest from "@/components/LocaleSuggest";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
+import { ARRIVAL_SCRIPT } from "@/lib/arrival";
 
 const display = Unbounded({
   variable: "--nf-display",
@@ -92,6 +93,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
       className={`${display.variable} ${sans.variable} ${mono.variable} ${cjk.variable} antialiased`}
     >
       <head>
+        <script dangerouslySetInnerHTML={{ __html: ARRIVAL_SCRIPT }} />
         <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
       </head>
       <body>

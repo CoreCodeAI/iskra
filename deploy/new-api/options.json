@@ -121,6 +121,8 @@
   "ChainDepositBonusRate": "0",
   "ChainDepositNotifyRoot": "true",
   "ChainDepositTronEnabled": "true",
+  "$comment_code_bonuses": "Invite codes whose sign-ups receive an amount in the wallet, one `code rubles` per line. `wang` is the code handed out on Rutube, held by the account of the same name. It works with the affiliate program off; affiliate_setting.gift_daily_cap (50 a day per code) and gift_ip_limit (5 per address in 30 days) bound it.",
+  "affiliate_setting.code_bonuses": "wang 50",
   "$comment_auth": "The sign-in baseline corecode-infra's scripts/check-site-baseline.py checks on both sites. Email verification needs working SMTP (set in the console) or nobody can register. Turnstile's keys come from deploy/.env (TURNSTILE_SITE_KEY, TURNSTILE_SECRET_KEY) and are set before the check is turned on; the secret is write-only, so the read-back skips it. Turnstile admits no root exception: every script here calls with NEWAPI_ADMIN_TOKEN, none signs in by password. Passkey relying-party ids and origins are this site's only; the empty legacy list drops the localhost id New API carried.",
   "EmailVerificationEnabled": true,
   "TurnstileSiteKey": "${TURNSTILE_SITE_KEY}",

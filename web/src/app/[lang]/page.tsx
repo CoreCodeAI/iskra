@@ -9,6 +9,7 @@ import Features from "@/components/Features";
 import Business from "@/components/Business";
 import Faq from "@/components/Faq";
 import FinalCta from "@/components/FinalCta";
+import StructuredData from "@/components/StructuredData";
 import { hasLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { getNavLinks } from "@/lib/nav";
@@ -16,13 +17,14 @@ import { getNavLinks } from "@/lib/nav";
 export default async function Home({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
-  const { common } = getDictionary(lang);
+  const dict = getDictionary(lang);
   const navLinks = await getNavLinks();
 
   return (
     <>
+      <StructuredData locale={lang} dict={dict} />
       <a href="#models" className="skip-link">
-        {common.skip}
+        {dict.common.skip}
       </a>
       <Experience />
       <Nav links={navLinks} />

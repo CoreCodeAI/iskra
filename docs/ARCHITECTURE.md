@@ -21,6 +21,9 @@
 | `api.iskraapi.com` | console | 同一后端，给已有集成和文档用 |
 | `console.iskraapi.com`、`www.iskraapi.com` | — | 301 跳到 `iskraapi.com` 的同一路径 |
 
+控制台的页面和没人用的路径返回的是同一个 JavaScript 空壳，状态都是 200。Caddy 给它们加 `X-Robots-Tag: noindex`，
+不让搜索引擎收录；`/pricing` 在 `sitemap.xml` 里，所以除外。`api.iskraapi.com` 整个域名都不收录。
+
 在控制台里点 Logo、「回到首页」都会整页跳到 `/`，也就是官网首页（`console/web/src/routes/index.tsx`）。
 
 ## 部署：合并到 main 即上线

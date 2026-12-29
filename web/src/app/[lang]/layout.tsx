@@ -5,7 +5,6 @@ import "../globals.css";
 import { I18nProvider } from "@/i18n/I18nProvider";
 import { getDictionary } from "@/i18n/dictionaries";
 import { hasLocale, hreflangAlternates, localeInfo, localeUrl, locales } from "@/i18n/config";
-import StructuredData from "@/components/StructuredData";
 import LocaleSuggest from "@/components/LocaleSuggest";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
 import { ARRIVAL_SCRIPT } from "@/lib/arrival";
@@ -97,7 +96,6 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
       </head>
       <body>
-        <StructuredData locale={lang} dict={dict} />
         <I18nProvider locale={lang} dict={dict}>
           {children}
           <LocaleSuggest />

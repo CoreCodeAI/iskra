@@ -4,6 +4,7 @@ import type { Dictionary } from "@/i18n/types";
 /**
  * schema.org JSON-LD for search engines and AI answer engines (GEO):
  * Organization + WebSite + WebPage + Service + FAQPage, all in the page's language.
+ * It describes the home page and quotes its FAQ, so only the home page renders it.
  */
 export default function StructuredData({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   const m = dict.meta;

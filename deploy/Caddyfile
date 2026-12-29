@@ -56,7 +56,14 @@ www.{$SITE_DOMAIN}, console.{$SITE_DOMAIN} {
 	handle @brand {
 		reverse_proxy web:3000
 	}
+	# The console's pages are one JavaScript shell with nothing of their own for a search
+	# engine, and a path nobody serves gets the same shell with status 200. noindex keeps both
+	# out of search results; a robots.txt rule would not, because a crawler sees the header
+	# only on a page it may fetch. Set on the proxied response (>). The price board stays
+	# in: sitemap.xml lists it.
 	handle {
+		@page not path /pricing
+		header @page >X-Robots-Tag "noindex"
 		import newapi
 	}
 }
@@ -69,7 +76,9 @@ canvas.{$SITE_DOMAIN} {
 }
 
 # Kept so existing integrations and the docs keep working; same backend as /v1 on the main domain.
+# It answers the console's pages too, as copies of the ones above.
 api.{$SITE_DOMAIN} {
 	import security_headers
+	header >X-Robots-Tag "noindex"
 	import newapi
 }

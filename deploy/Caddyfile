@@ -52,7 +52,7 @@ www.{$SITE_DOMAIN}, console.{$SITE_DOMAIN} {
 	redir /docs/api/ /#api
 	redir /docs/api/videos/ /docs/video
 
-	@brand path / /ru /ru/* /en /en/* /zh /zh/* /docs/* /_next/* /llms.txt /llms-full.txt /robots.txt /sitemap.xml /favicon.ico /icon.svg /apple-icon.png /og/*
+	@brand path / /ru /ru/* /en /en/* /zh /zh/* /docs/* /_next/* /llms.txt /llms-full.txt /robots.txt /sitemap.xml /c4fb45cfafe69ac69eebb7b9047ea564.txt /favicon.ico /icon.svg /apple-icon.png /og/*
 	handle @brand {
 		reverse_proxy web:3000
 	}

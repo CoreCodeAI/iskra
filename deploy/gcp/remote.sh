@@ -120,12 +120,17 @@ if ! curl -fsS --max-time 10 --resolve "$DOMAIN:443:127.0.0.1" "https://$DOMAIN/
   echo "remote: https://$DOMAIN/api/status does not answer success through Caddy" >&2
   exit 1
 fi
-if ! curl -fsS --max-time 20 -o /dev/null --resolve "$DOMAIN:443:127.0.0.1" "https://$DOMAIN/"; then
+# A release that leaves the console alone gets here within a second of the site's start, so a
+# 502 is retried: on 2026-12-30 it failed a release whose site was up moments later.
+if ! curl -fsS --max-time 20 --retry 10 --retry-delay 2 --retry-connrefused -o /dev/null --resolve "$DOMAIN:443:127.0.0.1" "https://$DOMAIN/"; then
   echo "remote: https://$DOMAIN/ (the site) does not answer through Caddy" >&2
   exit 1
 fi
 
 echo "$COMMIT" > "$DIR/DEPLOYED"
+# Yandex hears about the pages that changed. The state file is outside $DIR, which every
+# release replaces. The script reports its own failures; none of them fails the release.
+python3 "$DIR/scripts/indexnow.py" "https://$DOMAIN" /var/lib/iskra/indexnow.json || true
 docker image prune -f >/dev/null
 docker compose ps
 echo "remote: $COMMIT is live, console $CONSOLE_IMAGE"

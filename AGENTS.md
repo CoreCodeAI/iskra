@@ -80,6 +80,7 @@ node --test scripts/anchor-prices.test.mjs
 node --test scripts/newapi-apply-pricing.test.mjs
 node --test scripts/arrival.test.mjs
 node --test scripts/price-list.test.mjs
+python3 scripts/indexnow.test.py
 bash -n deploy/gcp/*.sh scripts/*.sh
 git diff --check
 ```

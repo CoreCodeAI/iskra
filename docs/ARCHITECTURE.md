@@ -42,6 +42,8 @@ iskra 必须公开（AGPL，控制台页脚的源码链接指向它），而 GCP
 它用服务账号 `iskra-release`（只能推 `iskra` 镜像库、只能经 IAP 连 iskra-1 的 22 端口）和专用 SSH 用户
 `iskra-release`。线上版本记在 iskra-1 的 `/opt/iskra/DEPLOYED`；回滚在 iskra-release 手动运行
 release，填旧提交并勾选 `release_older`，或本地 `DEPLOY_REV=<提交> deploy/gcp/deploy.sh`。
+发布完成后，`remote.sh` 运行 `scripts/indexnow.py`，把标题、描述或正文有变化的页面报给 Yandex；上次报过的内容
+记在 iskra-1 的 `/var/lib/iskra/indexnow.json`，报送失败不影响发布。
 `iskra-deposit` 不在自动部署范围内，仍由项目所有者手动部署（`deposit/README.md`）。
 
 ## 核心原则：分叉，但改动小而集中

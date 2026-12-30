@@ -21,6 +21,14 @@
     "evidence": [
       "https://github.com/CoreCodeAI/iskra/pull/22"
     ]
+  }, {
+    "id": "2026-12-30-release-probed-containers-that-had-just-started",
+    "date": "2026-12-30",
+    "repository": "CoreCodeAI/iskra",
+    "evidence": [
+      "https://github.com/CoreCodeAI/iskra/pull/53",
+      "https://github.com/CoreCodeAI/iskra/pull/55"
+    ]
   }]
 }
 ```
@@ -44,6 +52,10 @@ state from run to run. Also adding or changing a service that serves static file
   browser request reached Caddy 2.10.2's precompressed `file_server` and came back
   `206 Partial Content` with no Range header sent. Only a header dump with
   `Accept-Encoding: br` showed it.
+- **Retry a probe of a container that has just started.** 2026-12-30: two releases that left the
+  console alone were reported failed while the site was up. One asked the site within a second of
+  its start and got a 502; the other asked Caddy 0.4 s after its restart and lost the TLS
+  handshake. The commit was not recorded as live either time.
 
 ## Correct action
 
@@ -76,6 +88,18 @@ curl -sS -o /dev/null -D - -H 'Accept-Encoding: br, gzip' https://canvas.iskraap
 Then load the page in a browser with a fresh profile and wait until its root element has
 content; from a slow link the studio's 2.6 MB chunk takes over 15 s.
 
+### Retry a probe of a container that has just started
+
+`docker compose up -d` and `restart` return before the process listens. `--retry` alone covers a
+502 but neither a refused connection nor a broken handshake:
+
+```sh
+curl -fsS --max-time 20 --retry 10 --retry-delay 2 --retry-all-errors ...
+```
+
+Every probe in the script needs it, not only the one that failed. A release that failed this way
+is settled by running the same commit again.
+
 ## Prevention
 
 - **Do not end a pipefail pipeline with `grep -q`.** Procedural. `deploy/gcp/cloudsql.sh`
@@ -86,6 +110,9 @@ content; from a slow link the studio's 2.6 MB chunk takes over 15 s.
 - **Check a static site the way a browser fetches it.** Procedural. `remote.sh` probes
   only the console and the site through Caddy, not the studio.
 
+- **Retry a probe of a container that has just started.** Both probes of `remote.sh` share one
+  `curl` command that retries.
+
 ## Evidence
 
 - `2026-12-09-deposit-health-check-failed-on-sigpipe`: the commit replaces `grep -q` with
@@ -94,6 +121,8 @@ content; from a slow link the studio's 2.6 MB chunk takes over 15 s.
 - `2026-12-20-canvas-answered-206-to-compressed-requests`: the pull request moves
   `deploy/canvas/Dockerfile` to Caddy 2.11. On iskra-1, 2.11.9 serving the same files with
   the same Caddyfile answered `200`.
+- `2026-12-30-release-probed-containers-that-had-just-started`: the releases of both pull requests
+  failed in the last step of `remote.sh`, and the same commits released on the second run.
 
 ## Escalation
 
@@ -101,3 +130,5 @@ content; from a slow link the studio's 2.6 MB chunk takes over 15 s.
   to `.github/workflows/governance.yml` as a failing step.
 - **Check a static site the way a browser fetches it.** A second occurrence adds a
   compressed-request probe for each static host to `deploy/gcp/remote.sh`.
+- **Retry a probe of a container that has just started.** A second occurrence replaces the probes
+  with container health checks that `docker compose up --wait` waits for.

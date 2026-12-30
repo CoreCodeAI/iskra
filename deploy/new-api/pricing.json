@@ -5,7 +5,7 @@
     "Units are New API's: ModelRatio 1 = $2 per 1M input tokens, CompletionRatio/CacheRatio are multiples of the input price, ModelPrice is USD (video: per second, '-fixed': per request), billing_expr coefficients are USD per 1M tokens.",
     "Models with no anchor entry are not generated and are edited here directly. They are the ones the Russian survey does not cover - Gemini, Grok, GLM, MiniMax, gpt-image, seedance-2.5-720p-fixed - and most still carry CoreCode's figure as a placeholder rather than a Russian one.",
     "A model with no price at all bills at New API's default ratio of 37.5, so never leave one out.",
-    "kling-* is priced here because an anchor holds one price per second and Kling's changes with resolution, sound and reference video. Each tier is Kling's CNY list x 12.3702 x 1.15, the survey's floor; half of AITUNNEL's price is below it. The wan-* prices stay after their group was retired on 2026-12-26, for the day it returns."
+    "kling-* is priced here because an anchor holds one price per second and Kling's changes with resolution, sound and reference video. Each tier is Kling's CNY list x 12.3702 x 1.15, the survey's floor; half of AITUNNEL's price is below it."
   ],
   "models": {
     "MiniMax-M3": {
@@ -330,6 +330,22 @@
     "kling-4.5-preview": {
       "billing_setting.billing_mode": "tiered_expr",
       "billing_setting.billing_expr": "u(\"resolution\") == \"480p\" ? tier(\"480p\", u(\"seconds\") * 0.06939024) : tier(\"1080p\", u(\"seconds\") * 0.2602439)"
+    },
+    "wan-3.0-1080p": {
+      "billing_setting.billing_mode": "tiered_expr",
+      "billing_setting.billing_expr": "tier(\"base\", u(\"seconds\") * 0.20829268)"
+    },
+    "wan-3.0-prime-480p": {
+      "billing_setting.billing_mode": "tiered_expr",
+      "billing_setting.billing_expr": "tier(\"base\", u(\"seconds\") * 0.10012195)"
+    },
+    "wan-3.0-prime-720p": {
+      "billing_setting.billing_mode": "tiered_expr",
+      "billing_setting.billing_expr": "tier(\"base\", u(\"seconds\") * 0.2002439)"
+    },
+    "wan-3.0-prime-1080p": {
+      "billing_setting.billing_mode": "tiered_expr",
+      "billing_setting.billing_expr": "tier(\"base\", u(\"seconds\") * 0.39658537)"
     }
   }
 }

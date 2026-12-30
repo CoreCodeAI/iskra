@@ -56,14 +56,23 @@ www.{$SITE_DOMAIN}, console.{$SITE_DOMAIN} {
 	handle @brand {
 		reverse_proxy web:3000
 	}
+	# The price board is the console's page with the prices already in its HTML: the site
+	# fetches the console's shell and adds them (web/src/app/pricing/route.ts). While the site
+	# does not answer, the console serves the page itself, as an empty shell.
+	handle /pricing {
+		reverse_proxy web:3000 new-api:3000 {
+			lb_policy first
+			lb_retries 1
+			fail_duration 10s
+		}
+	}
+
 	# The console's pages are one JavaScript shell with nothing of their own for a search
 	# engine, and a path nobody serves gets the same shell with status 200. noindex keeps both
 	# out of search results; a robots.txt rule would not, because a crawler sees the header
-	# only on a page it may fetch. Set on the proxied response (>). The price board stays
-	# in: sitemap.xml lists it.
+	# only on a page it may fetch. Set on the proxied response (>).
 	handle {
-		@page not path /pricing
-		header @page >X-Robots-Tag "noindex"
+		header >X-Robots-Tag "noindex"
 		import newapi
 	}
 }

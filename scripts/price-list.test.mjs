@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { buildPriceGroups, formatRub } from "../web/src/lib/price-list.ts";
+import { PRICING_TITLE, withStaticPrices } from "../web/src/lib/pricing-page.ts";
 
 // Eleven models of the console's /api/pricing on 2026-12-30, one for each way of billing.
 const pricing = JSON.parse(readFileSync(new URL("./fixtures/api-pricing.json", import.meta.url), "utf8"));
@@ -55,4 +56,34 @@ test("an expression of another shape gives no price instead of a wrong one", () 
 test("`auto` is not listed as a group of its own", () => {
   assert.ok("auto" in pricing.usable_group);
   assert.equal(groups.find((g) => g.name === "auto"), undefined);
+});
+
+const SHELL = `<!doctype html><html lang="ru"><head>
+<title>Искра API</title>
+<meta name="title" content="Искра API" />
+<meta
+  name="description"
+  content="Личный кабинет"
+/></head><body>
+  <div id="root" translate="no" class="notranslate"></div>
+</body></html>`;
+const prices = { groups, rubPerUsd: 82, readAt: "2026-12-30T12:00:00Z" };
+
+test("the shell gets the prices next to an untouched, empty root", () => {
+  const html = withStaticPrices(SHELL, prices, "https://iskraapi.com/pricing");
+  assert.equal(html.match(/<title>/g).length, 1);
+  assert.equal(html.match(/name="description"/g).length, 1);
+  assert.ok(html.includes(`<title>${PRICING_TITLE}</title>`));
+  assert.ok(html.includes('<link rel="canonical" href="https://iskraapi.com/pricing" />'));
+  assert.equal(html.match(/<h1>/g).length, 1);
+  // The console starts only when its root is empty.
+  assert.ok(html.includes('<div id="root" translate="no" class="notranslate"></div>'));
+  assert.ok(html.indexOf("</main>") < html.indexOf('<div id="root"'));
+  assert.match(html, /<code>deepseek-v4-pro<\/code><\/th><td data-label="Ввод">110 ₽<\/td><td data-label="Ввод из кэша">9 ₽<\/td><td data-label="Вывод">220 ₽<\/td>/);
+});
+
+test("a page that is not the console's shell, or already has the prices, is left as it is", () => {
+  assert.equal(withStaticPrices("<p>502</p>", prices, "u"), "<p>502</p>");
+  const once = withStaticPrices(SHELL, prices, "u");
+  assert.equal(withStaticPrices(once, prices, "u"), once);
 });

@@ -45,6 +45,9 @@ jobs:
       - name: Verify the site records arrivals as the console reads them
         run: node --test scripts/arrival.test.mjs
 
+      - name: Verify the ruble prices the site computes
+        run: node --test scripts/price-list.test.mjs
+
       - name: Check shell script syntax
         run: bash -n deploy/gcp/*.sh scripts/*.sh
 

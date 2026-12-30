@@ -1,5 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { DEEPSEEK_PATH } from "@/content/deepseek-docs";
 import { LOCALE_COOKIE, defaultLocale, hasLocale } from "@/i18n/config";
+
+/** Pages without an English and a Chinese version. */
+const RUSSIAN_ONLY = [DEEPSEEK_PATH];
 
 /**
  * Locale routing.
@@ -8,6 +12,7 @@ import { LOCALE_COOKIE, defaultLocale, hasLocale } from "@/i18n/config";
  * - anything else → rewritten to `/ru/...`, unless the visitor explicitly picked another
  *   language earlier (cookie), then 307 to that language. Crawlers carry no cookie, so they
  *   always get the canonical Russian page at `/` and discover the rest through hreflang.
+ * - a page written in Russian only is served in Russian whatever the cookie says.
  */
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
@@ -22,7 +27,7 @@ export function proxy(request: NextRequest) {
   if (hasLocale(first)) return NextResponse.next();
 
   const preferred = request.cookies.get(LOCALE_COOKIE)?.value;
-  if (hasLocale(preferred) && preferred !== defaultLocale) {
+  if (hasLocale(preferred) && preferred !== defaultLocale && !RUSSIAN_ONLY.includes(pathname)) {
     const url = request.nextUrl.clone();
     url.pathname = `/${preferred}${pathname === "/" ? "" : pathname}`;
     const res = NextResponse.redirect(url, 307);

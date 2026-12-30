@@ -7,12 +7,60 @@
     "`in`/`out` are RUB per 1M tokens. `cache` is RUB per 1M cache-read tokens, and is only set where the cache price was decided on its own; without it a cache read stays a fixed multiple of the input price, which is what most lists do. Cache writes always follow the input price. Set `cache` when a model's traffic is mostly cache reads and the multiple no longer tracks the anchor: DeepSeek's reads are 94-97.5% of its tokens and sat at a fifth of the anchor while input and output were at half (see docs/pricing/2026-12-20-deepseek-price-review.md).",
     "`perSecond` is RUB per second of video; `perCall` is RUB for one call whatever its length (the '-fixed' models, whose upstream also charges per call).",
     "`perImage` is RUB for one 2K image, the shape CoreCode uses for gpt-image: charged per picture, halved for a 1K size and multiplied by 1.5 for a 4K one, with any other size paying the base. The base is the largest one that keeps every size under half its ProxyAPI equivalent, which is the 1K size (see docs/pricing/2026-12-20-gpt-image-per-image.md).",
-    "A model the survey does not cover takes its sibling's rubles times the ratio of the two models' prices on corecode.live, read on the day. 2026-12-24: claude-opus-5-6 = claude-opus-5-5 x 1, claude-sonnet-5-6 = claude-sonnet-5-5 x 1, glm-5.4 = glm-5.3 x 9/7 (it sells there at 90% of Zhipu's list, glm-5.3 at 70%). gemini-4-helium = gemini-4-hydrogen x 1, minimax-m3 = MiniMax-M3 x 1 (doubled past 512K tokens, as there), MiniMax-M4-海外渠道 = MiniMax-M4 x 14/19, seedance-2.6-720p/1080p/4k = seedance-2.5-720p x 1.35/0.64, 3.34/0.64 and 5.38/0.64, seedance-2.6-flash-480p = seedance-2.0-fast-480p x 1, seedance-2.6-flash-720p/1080p = seedance-2.0-fast-720p x 0.54/0.5 and 1.09/0.5. Replace such a price once the survey covers the model.",
+    "A model the survey does not cover takes its sibling's rubles times the ratio of the two models' prices on corecode.live, read on the day. 2026-12-24: claude-opus-5-6 = claude-opus-5-5 x 1, claude-sonnet-5-6 = claude-sonnet-5-5 x 1, glm-5.4 = glm-5.3 x 9/7 (it sells there at 90% of Zhipu's list, glm-5.3 at 70%). gemini-4-helium = gemini-4-hydrogen x 1, minimax-m3 = MiniMax-M3 x 1 (doubled past 512K tokens, as there), MiniMax-M4-海外渠道 = MiniMax-M4 x 14/19, seedance-2.6-720p/1080p/4k = seedance-2.5-720p x 1.35/0.64, 3.34/0.64 and 5.38/0.64, seedance-2.6-flash-480p = seedance-2.0-fast-480p x 1, seedance-2.6-flash-720p/1080p = seedance-2.0-fast-720p x 0.54/0.5 and 1.09/0.5. Replace such a price once the survey covers the model. 2026-12-30: wan-3.0-1080p = wan-3.0-720p x 0.52/0.26, and wan-3.0-prime-480p/720p/1080p = wan-3.0 at the same resolution x 0.25/0.13, 0.50/0.26 and 0.99/0.52.",
     "Not anchored, and why: five models pricing.json carries but no Iskra channel serves (claude-haiku-4-5, claude-opus-4-5, claude-sonnet-4-5, gemini-3.8-flash, grok-imagine-image), which have no group to be priced against.",
     "Re-check every two weeks: Russian resellers move often, and ProxyAPI's Seedance promotion ends 2026-12-31."
   ],
   "checked": "2026-12-19",
   "models": {
+    "wan-happy-480p": {
+      "group": "WAN",
+      "perSecond": 4.27
+    },
+    "wan-happy-720p": {
+      "group": "WAN",
+      "perSecond": 8.54
+    },
+    "wan-happy-1080p": {
+      "group": "WAN",
+      "perSecond": 17.08
+    },
+    "wan-happy-prime-480p": {
+      "group": "WAN",
+      "perSecond": 6.41
+    },
+    "wan-happy-prime-720p": {
+      "group": "WAN",
+      "perSecond": 12.81
+    },
+    "wan-happy-prime-1080p": {
+      "group": "WAN",
+      "perSecond": 25.61
+    },
+    "wan-3.0-480p": {
+      "group": "WAN",
+      "perSecond": 4.27
+    },
+    "wan-3.0-720p": {
+      "group": "WAN",
+      "perSecond": 8.54
+    },
+    "wan-3.0-1080p": {
+      "group": "WAN",
+      "perSecond": 17.08
+    },
+    "wan-3.0-prime-480p": {
+      "group": "WAN",
+      "perSecond": 8.21
+    },
+    "wan-3.0-prime-720p": {
+      "group": "WAN",
+      "perSecond": 16.42
+    },
+    "wan-3.0-prime-1080p": {
+      "group": "WAN",
+      "perSecond": 32.52
+    },
     "seedance-2.0-mini-480p": {
       "group": "Seedance视频",
       "perSecond": 3.84

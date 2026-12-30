@@ -69,6 +69,7 @@ release，填旧提交并勾选 `release_older`，或本地 `DEPLOY_REV=<提交>
 | 官网用到的 | 用途 |
 |---|---|
 | `GET /api/status` 的 `HeaderNavModules`、`docs_link` | 生成官网顶部菜单栏（`web/src/lib/nav.ts`） |
+| `GET /api/pricing`、`GET /api/status` 的 `price` | `/docs/deepseek-api` 里的 DeepSeek 卢布价（`web/src/lib/newapi.ts`） |
 | `/sign-up` `/sign-in` `/dashboard` `/keys` `/wallet` `/pricing` | 官网按钮和菜单跳转 |
 | `/v1/chat/completions` `/v1/messages` `/v1/video/generations` | 官网代码示例 |
 
@@ -79,7 +80,10 @@ release，填旧提交并勾选 `release_older`，或本地 `DEPLOY_REV=<提交>
 Pricing、Docs、Console 三项，控制台挂掉不会让官网没有导航。菜单每 10 分钟后台刷新一次；
 构建时 New API 不可达也不影响构建。
 
-**官网不显示价格**。价格只有一处，就是控制台的 `/pricing`（见下）；官网上所有价格入口都指向它。
+**价格只有一个来源**，就是控制台的 `/api/pricing`；官网上所有价格入口都指向 `/pricing`（见下）。
+官网自己只在 `/docs/deepseek-api` 显示价格，按 `/api/pricing` 算出，每 5 分钟重读，不手写。
+构建时读的是公网上的控制台，读不到就只给出 `/pricing` 的链接。这一页只有俄语版。
+官网文档讲付款方式的文字写在 `web/src/content/payment.ts`。
 
 ## 访问统计
 

@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { DEEPSEEK_PATH } from "@/content/deepseek-docs";
 import { hreflangAlternates, localeUrl, locales, SITE_URL } from "@/i18n/config";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -18,5 +19,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }));
   // The console's price board: one URL that follows the reader's language, so no alternates.
   const pricing = { url: `${SITE_URL}/pricing`, changeFrequency: "daily" as const, priority: 0.8 };
-  return [...home, pricing, ...videoDocs];
+  // Written in Russian only, so it has no alternates either.
+  const deepseek = { url: localeUrl("ru", DEEPSEEK_PATH), changeFrequency: "weekly" as const, priority: 0.8 };
+  return [...home, pricing, deepseek, ...videoDocs];
 }

@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
+import { Code, H2, link, mono, P, Table } from "@/components/Doc";
 import Nav from "@/components/Nav";
 import { API_BASE_URL, CONSOLE_URL, consoleLinks } from "@/config/site";
+import { DEEPSEEK_PATH } from "@/content/deepseek-docs";
 import videoDocs, { pythonExample, videoGroups } from "@/content/video-docs";
 import { hasLocale, hreflangAlternates, localeInfo, localeUrl } from "@/i18n/config";
 import { getNavLinks } from "@/lib/nav";
@@ -29,68 +30,12 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/docs/video
   };
 }
 
-function H2({ id, children }: { id: string; children: ReactNode }) {
-  return (
-    <h2 id={id} className="mt-16 scroll-mt-28 font-display text-[clamp(22px,2.4vw,30px)] font-medium tracking-[-0.02em]">
-      {children}
-    </h2>
-  );
-}
-
-function P({ children }: { children: ReactNode }) {
-  return <p className="mt-4 leading-[1.75] text-ink/85">{children}</p>;
-}
-
-function Code({ children }: { children: string }) {
-  return (
-    <pre className="mt-4 overflow-x-auto rounded-2xl border border-line bg-bg-2 p-5 font-mono text-[13px] leading-[1.65] text-ink/90">
-      <code>{children}</code>
-    </pre>
-  );
-}
-
-function Table({ head, rows }: { head: readonly string[]; rows: readonly (readonly ReactNode[])[] }) {
-  return (
-    <div className="mt-4 overflow-x-auto rounded-2xl border border-line">
-      <table className="w-full border-collapse text-left text-[14px] leading-[1.6]">
-        <thead>
-          <tr className="bg-white/[0.03] text-muted">
-            {head.map((h) => (
-              <th key={h} className="px-4 py-3 font-medium">
-                {h}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row, i) => (
-            <tr key={i} className="border-t border-line align-top">
-              {row.map((cell, j) => (
-                <td key={j} className="px-4 py-3">
-                  {cell}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
-const mono = (s: string) => <code className="font-mono text-[13px] text-spark-2">{s}</code>;
-
 export default async function VideoDocs({ params }: PageProps<"/[lang]/docs/video">) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   const t = videoDocs[lang];
   const navLinks = await getNavLinks();
   const rub = new Intl.NumberFormat(localeInfo[lang].intl, { maximumFractionDigits: 2 });
-  const link = (href: string, text: string) => (
-    <a href={href} className="text-spark-2 underline decoration-spark-2/40 underline-offset-4 hover:decoration-spark-2">
-      {text}
-    </a>
-  );
 
   const submit = `curl ${API_BASE_URL}/videos \\
   -H "Authorization: Bearer sk-..." \\
@@ -210,6 +155,12 @@ export default async function VideoDocs({ params }: PageProps<"/[lang]/docs/vide
             </li>
           ))}
         </ul>
+
+        {lang === "ru" && (
+          <P>
+            Текстовые модели: {link(DEEPSEEK_PATH, "как оплатить DeepSeek API и сколько он стоит")}.
+          </P>
+        )}
 
         <H2 id="faq">{t.faq.title}</H2>
         <div className="mt-4 divide-y divide-line rounded-2xl border border-line">

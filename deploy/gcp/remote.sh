@@ -115,14 +115,15 @@ if [ "$health" != healthy ]; then
   docker compose logs --tail 50 new-api >&2
   exit 1
 fi
+# Both probes retry for about twenty seconds. A release that leaves the console alone gets here
+# within a second of the start of the site or of Caddy, before either answers.
 # Not `grep -q`: under pipefail an early exit fails the pipeline on SIGPIPE.
-if ! curl -fsS --max-time 10 --resolve "$DOMAIN:443:127.0.0.1" "https://$DOMAIN/api/status" | grep '"success":true' >/dev/null; then
+probe=(curl -fsS --max-time 20 --retry 10 --retry-delay 2 --retry-all-errors --resolve "$DOMAIN:443:127.0.0.1")
+if ! "${probe[@]}" "https://$DOMAIN/api/status" | grep '"success":true' >/dev/null; then
   echo "remote: https://$DOMAIN/api/status does not answer success through Caddy" >&2
   exit 1
 fi
-# A release that leaves the console alone gets here within a second of the site's start, so a
-# 502 is retried: on 2026-12-30 it failed a release whose site was up moments later.
-if ! curl -fsS --max-time 20 --retry 10 --retry-delay 2 --retry-connrefused -o /dev/null --resolve "$DOMAIN:443:127.0.0.1" "https://$DOMAIN/"; then
+if ! "${probe[@]}" -o /dev/null "https://$DOMAIN/"; then
   echo "remote: https://$DOMAIN/ (the site) does not answer through Caddy" >&2
   exit 1
 fi

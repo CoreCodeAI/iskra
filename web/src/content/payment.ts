@@ -1,6 +1,6 @@
 /**
- * What the documentation says about paying Iskra, in one place, so a change of payment methods is
- * a change of this file.
+ * What the documentation and the price list say about paying Iskra, in one place, so a change of
+ * payment methods is a change of this file.
  *
  * Checked against the console's wallet and its /api/user/topup/info on 2026-12-30.
  */

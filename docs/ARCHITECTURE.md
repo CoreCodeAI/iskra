@@ -16,13 +16,14 @@
 | 路径 | 服务 | 内容 |
 |---|---|---|
 | `/`、`/ru`、`/en`、`/zh`、`/_next/*`、`/llms*.txt`、`/robots.txt`、`/sitemap.xml`、图标和分享图 | web | 品牌官网、三语、SEO/GEO（菜单栏读控制台的 `HeaderNavModules`） |
-| 其余全部（`/sign-in`、`/dashboard`、`/keys`、`/wallet`、`/pricing`、`/api/*`、`/v1/*` …） | console | 注册登录、API 密钥、充值、用量、管理后台、OpenAI / Anthropic / Gemini 兼容接口 |
+| `/pricing` | web，web 不可用时 console | 控制台的价格页，HTML 里已写好价格（见「价格页」） |
+| 其余全部（`/sign-in`、`/dashboard`、`/keys`、`/wallet`、`/api/*`、`/v1/*` …） | console | 注册登录、API 密钥、充值、用量、管理后台、OpenAI / Anthropic / Gemini 兼容接口 |
 | `/api/deposit/alchemy/*` | deposit（内网 `iskra-deposit:8080`） | Alchemy 的链上转账 webhook，只放行这一条路径 |
 | `api.iskraapi.com` | console | 同一后端，给已有集成和文档用 |
 | `console.iskraapi.com`、`www.iskraapi.com` | — | 301 跳到 `iskraapi.com` 的同一路径 |
 
 控制台的页面和没人用的路径返回的是同一个 JavaScript 空壳，状态都是 200。Caddy 给它们加 `X-Robots-Tag: noindex`，
-不让搜索引擎收录；`/pricing` 在 `sitemap.xml` 里，所以除外。`api.iskraapi.com` 整个域名都不收录。
+不让搜索引擎收录。`api.iskraapi.com` 整个域名都不收录。
 
 在控制台里点 Logo、「回到首页」都会整页跳到 `/`，也就是官网首页（`console/web/src/routes/index.tsx`）。
 
@@ -70,6 +71,7 @@ release，填旧提交并勾选 `release_older`，或本地 `DEPLOY_REV=<提交>
 |---|---|
 | `GET /api/status` 的 `HeaderNavModules`、`docs_link` | 生成官网顶部菜单栏（`web/src/lib/nav.ts`） |
 | `GET /api/pricing`、`GET /api/status` 的 `price` | `/docs/deepseek-api` 里的 DeepSeek 卢布价（`web/src/lib/newapi.ts`） |
+| `GET /pricing` 的页面外壳、`GET /api/pricing`、`GET /api/status` 的 `price` | 把价格写进 `/pricing` 的 HTML（`web/src/app/pricing/route.ts`） |
 | `/sign-up` `/sign-in` `/dashboard` `/keys` `/wallet` `/pricing` | 官网按钮和菜单跳转 |
 | `/v1/chat/completions` `/v1/messages` `/v1/video/generations` | 官网代码示例 |
 
@@ -81,9 +83,9 @@ Pricing、Docs、Console 三项，控制台挂掉不会让官网没有导航。�
 构建时 New API 不可达也不影响构建。
 
 **价格只有一个来源**，就是控制台的 `/api/pricing`；官网上所有价格入口都指向 `/pricing`（见下）。
-官网自己只在 `/docs/deepseek-api` 显示价格，按 `/api/pricing` 算出，每 5 分钟重读，不手写。
-构建时读的是公网上的控制台，读不到就只给出 `/pricing` 的链接。这一页只有俄语版。
-官网文档讲付款方式的文字写在 `web/src/content/payment.ts`。
+官网自己在两处显示价格：`/pricing` 的 HTML 和只有俄语版的 `/docs/deepseek-api`，都按 `/api/pricing` 算出，
+每 5 分钟重读，不手写。构建时读的是公网上的控制台，读不到时 `/docs/deepseek-api` 只给出 `/pricing` 的链接。
+官网讲付款方式的文字写在 `web/src/content/payment.ts`。
 
 ## 访问统计
 
@@ -114,6 +116,9 @@ GA 按整页 URL 上报，所以数据流的「隐去数据」开着邮箱和 `t
   `general_setting.custom_currency_exchange_rate`（余额显示）、`Price`（充多少卢布得 $1 额度）、
   `USDExchangeRate`（参考汇率）。价格表把每个数字当作 `USD × USDExchangeRate`，把折扣当作
   `Price ÷ USDExchangeRate`，所以这三个值一旦不一致，整页价格和折扣都是错的。
+- 不运行 JavaScript 也能读到价格：官网的 `web/src/app/pricing/route.ts` 取控制台的页面外壳，按
+  `/api/pricing` 和 `/api/status` 算出卢布价写进去，每 5 分钟重读。控制台画好自己的表格后，这份静态内容就移除。
+  登录过的浏览器和非俄语读者拿到的是控制台原来的页面。
 
 
 ## 合并上游新版本

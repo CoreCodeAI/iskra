@@ -45,6 +45,6 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   // Skip Next internals, API routes and any file with an extension (icons, og images, robots.txt,
-  // sitemap.xml, llms.txt …).
-  matcher: ["/((?!_next/|api/|.*\\..*).*)"],
+  // sitemap.xml, llms.txt …). `/pricing` is the console's page, one URL for every language.
+  matcher: ["/((?!_next/|api/|pricing$|.*\\..*).*)"],
 };

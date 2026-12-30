@@ -48,6 +48,9 @@ jobs:
       - name: Verify the ruble prices the site computes
         run: node --test scripts/price-list.test.mjs
 
+      - name: Verify which pages a release reports to Yandex
+        run: python3 scripts/indexnow.test.py
+
       - name: Check shell script syntax
         run: bash -n deploy/gcp/*.sh scripts/*.sh
 

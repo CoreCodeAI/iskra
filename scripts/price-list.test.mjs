@@ -4,7 +4,8 @@ import { readFileSync } from "node:fs";
 import { buildPriceGroups, formatRub } from "../web/src/lib/price-list.ts";
 import { PRICING_TITLE, withStaticPrices } from "../web/src/lib/pricing-page.ts";
 
-// Eleven models of the console's /api/pricing on 2026-12-30, one for each way of billing.
+// Eleven models of the console's /api/pricing on 2026-12-30 and two priced on 2027-01-02, one for
+// each way of billing.
 const pricing = JSON.parse(readFileSync(new URL("./fixtures/api-pricing.json", import.meta.url), "utf8"));
 const groups = buildPriceGroups(pricing, 82);
 const rows = (group, model) => groups.find((g) => g.name === group).rows.filter((r) => r.model === model);
@@ -38,6 +39,11 @@ test("video, images and fixed prices keep their own units", () => {
   assert.deepEqual(rows("Seedance视频", "seedance-2.5-720p-fixed").map((r) => [r.unit, formatRub(r.rub)]), [["request", "240 ₽"]]);
   assert.deepEqual(rows("GPT生图1-4K", "gpt-image-2").map((r) => [r.variant, formatRub(r.rub)]), [["1K", "6,3 ₽"], ["2K", "12,6 ₽"], ["4K", "18,9 ₽"]]);
   assert.equal(rows("Kling", "kling-4.0").length, 6);
+  assert.deepEqual(
+    rows("综合视频", "veo-3.1-lite").map((r) => [r.unit, r.variant, formatRub(r.rub)]),
+    [["video", "720p", "19,2 ₽"], ["video", "1080p", "30,71 ₽"], ["video", "4k", "102,37 ₽"]]
+  );
+  assert.deepEqual(rows("综合生图", "grok-imagine-image-2.0").map((r) => [r.unit, r.variant, formatRub(r.rub)])[1], ["image", "low 2K", "6,48 ₽"]);
 });
 
 test("an expression of another shape gives no price instead of a wrong one", () => {
@@ -79,6 +85,8 @@ test("the shell gets the prices next to an untouched, empty root", () => {
   // The console starts only when its root is empty.
   assert.ok(html.includes('<div id="root" translate="no" class="notranslate"></div>'));
   assert.ok(html.indexOf("</main>") < html.indexOf('<div id="root"'));
+  assert.match(html, /<code>veo-3\.1-lite<\/code> <span>720p<\/span><\/th><td data-label="Цена за видео">/);
+  assert.ok(html.includes("<span>низкое качество, 2K</span>"));
   assert.match(html, /<code>deepseek-v4-pro<\/code><\/th><td data-label="Ввод">110 ₽<\/td><td data-label="Ввод из кэша">9 ₽<\/td><td data-label="Вывод">220 ₽<\/td>/);
 });
 

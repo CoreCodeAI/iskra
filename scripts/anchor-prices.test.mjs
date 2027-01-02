@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { applyAnchors, coefficient, imageExpr, priceModel, scaleExpr, setSeconds } from "./anchor-prices.mjs";
+import { applyAnchors, coefficient, imageExpr, priceModel, scaleExpr, setSeconds, unitExpr } from "./anchor-prices.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => JSON.parse(readFileSync(join(root, p), "utf8"));
@@ -197,6 +197,15 @@ test("the shipped files agree: every anchor lands on its ruble price", () => {
       assert.ok(Math.abs(got - want) < 0.01, `${name}: ${got} ₽, anchored at ${want}`);
       continue;
     }
+    if (anchor.per !== undefined) {
+      const tiers = typeof anchor.rub === "number" ? { base: anchor.rub } : anchor.rub;
+      const got = [...expr.matchAll(/tier\("([^"]+)", u\("\w+"\) \* ([\d.]+)\)/g)];
+      assert.deepEqual(got.map((m) => m[1]), Object.keys(tiers), name);
+      for (const [, label, usd] of got) {
+        assert.ok(Math.abs(usd * perUsd - tiers[label]) < 0.01, `${name} ${label}: ${usd * perUsd} ₽, anchored at ${tiers[label]}`);
+      }
+      continue;
+    }
     if (anchor.perImage !== undefined) {
       const got = Number(expr.match(/fixed\((\d+(?:\.\d+)?)\)/)[1]) * perUsd;
       assert.ok(Math.abs(got - anchor.perImage) < 0.01, `${name}: ${got} ₽, anchored at ${anchor.perImage}`);
@@ -219,6 +228,43 @@ test("the shipped files agree: every anchor lands on its ruble price", () => {
   }
 });
 
+test("a price per image, video or second reads the fact the plugin reports", () => {
+  assert.equal(unitExpr({ per: "image", rub: 8.2 }, 82), 'tier("base", u("image_count") * 0.1)');
+  assert.equal(unitExpr({ per: "second", rub: 8.2 }, 41), 'tier("base", u("seconds") * 0.2)');
+  assert.equal(
+    unitExpr({ per: "video", rub: { "720p": 8.2, "1080p": 16.4, "4k": 82 } }, 82),
+    'u("resolution") == "720p" ? tier("720p", u("video_count") * 0.1)' +
+      ' : u("resolution") == "1080p" ? tier("1080p", u("video_count") * 0.2)' +
+      ' : tier("4k", u("video_count") * 1)'
+  );
+  assert.equal(
+    unitExpr({ per: "image", by: ["quality", "resolution"], rub: { "low 1K": 4.1, "medium 2K": 8.2 } }, 82),
+    'u("quality") == "low" && u("resolution") == "1K" ? tier("low 1K", u("image_count") * 0.05)' +
+      ' : tier("medium 2K", u("image_count") * 0.1)'
+  );
+});
+
+test("a unit or a tier the expression cannot name is refused", () => {
+  assert.throws(() => unitExpr({ per: "minute", rub: 1 }, 82), /unknown unit/);
+  assert.throws(() => unitExpr({ per: "image", rub: { "low 1K": 1, "1K": 2 } }, 82), /does not name resolution/);
+});
+
+test("the last tier is the dearest, because it also takes a value nobody named", () => {
+  const anchors = read("deploy/new-api/anchor-prices.json").models;
+  for (const [name, { rub }] of Object.entries(anchors)) {
+    if (typeof rub !== "object") continue;
+    const prices = Object.values(rub);
+    assert.equal(prices.at(-1), Math.max(...prices), name);
+  }
+});
+
+test("a unit price replaces whatever the model carried, and is a fixed point", () => {
+  const anchor = { per: "image", rub: 1.73 };
+  const once = priceModel("grok-imagine-image", anchor, { ModelPrice: 0.05 }, 82);
+  assert.deepEqual(Object.keys(once).sort(), ["billing_setting.billing_expr", "billing_setting.billing_mode"]);
+  assert.deepEqual(priceModel("grok-imagine-image", anchor, once, 82), once);
+});
+
 test("a per-call price is stored whole, not multiplied by a duration", () => {
   // A '-fixed' model charges its ModelPrice once however long the clip is, because its
   // upstream does too. Treating it per second would divide the price by the duration.
@@ -236,7 +282,6 @@ test("every model in pricing.json is anchored, or is a listed exception", () => 
     "claude-opus-4-5": "not served",
     "claude-sonnet-4-5": "not served",
     "gemini-3.8-flash": "not served",
-    "grok-imagine-image": "not served",
     // An anchor holds one price per second; Kling's changes with resolution, sound and references.
     "kling-3.0": "priced by tier",
     "kling-3.0-omni": "priced by tier",

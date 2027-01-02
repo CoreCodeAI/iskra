@@ -226,7 +226,8 @@
       "billing_setting.billing_expr": "tier(\"standard\", p * 2 + cr * 0.5 + c * 6)"
     },
     "grok-imagine-image": {
-      "ModelPrice": 0.05
+      "billing_setting.billing_mode": "tiered_expr",
+      "billing_setting.billing_expr": "tier(\"base\", u(\"image_count\") * 0.02109756)"
     },
     "seedance-2.0-fast-480p": {
       "billing_setting.billing_mode": "tiered_expr",
@@ -346,6 +347,66 @@
     "wan-3.0-prime-1080p": {
       "billing_setting.billing_mode": "tiered_expr",
       "billing_setting.billing_expr": "tier(\"base\", u(\"seconds\") * 0.39658537)"
+    },
+    "gemini-2.5-flash-image": {
+      "billing_setting.billing_mode": "tiered_expr",
+      "billing_setting.billing_expr": "tier(\"base\", u(\"image_count\") * 0.05097561)"
+    },
+    "gemini-nano-banana-2.1": {
+      "billing_setting.billing_mode": "tiered_expr",
+      "billing_setting.billing_expr": "u(\"resolution\") == \"1K\" ? tier(\"1K\", u(\"image_count\") * 0.06219512) : u(\"resolution\") == \"2K\" ? tier(\"2K\", u(\"image_count\") * 0.09317073) : tier(\"4K\", u(\"image_count\") * 0.2097561)"
+    },
+    "gemini-3-pro-image": {
+      "billing_setting.billing_mode": "tiered_expr",
+      "billing_setting.billing_expr": "u(\"resolution\") == \"1K\" ? tier(\"1K\", u(\"image_count\") * 0.25158537) : u(\"resolution\") == \"2K\" ? tier(\"2K\", u(\"image_count\") * 0.25158537) : tier(\"4K\", u(\"image_count\") * 0.44926829)"
+    },
+    "gemini-3.1-flash-image": {
+      "billing_setting.billing_mode": "tiered_expr",
+      "billing_setting.billing_expr": "u(\"resolution\") == \"512\" ? tier(\"512\", u(\"image_count\") * 0.08292683) : u(\"resolution\") == \"1K\" ? tier(\"1K\", u(\"image_count\") * 0.12426829) : u(\"resolution\") == \"2K\" ? tier(\"2K\", u(\"image_count\") * 0.18646341) : tier(\"4K\", u(\"image_count\") * 0.27963415)"
+    },
+    "gemini-3.1-flash-lite-image": {
+      "billing_setting.billing_mode": "tiered_expr",
+      "billing_setting.billing_expr": "u(\"resolution\") == \"1K\" ? tier(\"1K\", u(\"image_count\") * 0.06219512) : u(\"resolution\") == \"2K\" ? tier(\"2K\", u(\"image_count\") * 0.09573171) : tier(\"4K\", u(\"image_count\") * 0.12439024)"
+    },
+    "grok-imagine-image-pro": {
+      "billing_setting.billing_mode": "tiered_expr",
+      "billing_setting.billing_expr": "tier(\"base\", u(\"image_count\") * 0.07378049)"
+    },
+    "grok-imagine-image-2.0": {
+      "billing_setting.billing_mode": "tiered_expr",
+      "billing_setting.billing_expr": "u(\"quality\") == \"low\" && u(\"resolution\") == \"1K\" ? tier(\"low 1K\", u(\"image_count\") * 0.05268293) : u(\"quality\") == \"low\" && u(\"resolution\") == \"2K\" ? tier(\"low 2K\", u(\"image_count\") * 0.07902439) : u(\"quality\") == \"medium\" && u(\"resolution\") == \"1K\" ? tier(\"medium 1K\", u(\"image_count\") * 0.07902439) : tier(\"medium 2K\", u(\"image_count\") * 0.10536585)"
+    },
+    "muse-image-2": {
+      "billing_setting.billing_mode": "tiered_expr",
+      "billing_setting.billing_expr": "tier(\"base\", u(\"image_count\") * 0.01317073)"
+    },
+    "veo-3.1-lite": {
+      "billing_setting.billing_mode": "tiered_expr",
+      "billing_setting.billing_expr": "u(\"resolution\") == \"720p\" ? tier(\"720p\", u(\"video_count\") * 0.23414634) : u(\"resolution\") == \"1080p\" ? tier(\"1080p\", u(\"video_count\") * 0.3745122) : tier(\"4k\", u(\"video_count\") * 1.24841463)"
+    },
+    "omni-1.2": {
+      "billing_setting.billing_mode": "tiered_expr",
+      "billing_setting.billing_expr": "u(\"resolution\") == \"360p\" ? tier(\"360p\", u(\"seconds\") * 0.02719512) : u(\"resolution\") == \"720p\" ? tier(\"720p\", u(\"seconds\") * 0.08146341) : u(\"resolution\") == \"1080p\" ? tier(\"1080p\", u(\"seconds\") * 0.12207317) : tier(\"4k\", u(\"seconds\") * 0.24414634)"
+    },
+    "omni-1.2-watermark": {
+      "billing_setting.billing_mode": "tiered_expr",
+      "billing_setting.billing_expr": "tier(\"base\", u(\"seconds\") * 0.0345122)"
+    },
+    "grok-video-1.0": {
+      "billing_setting.billing_mode": "tiered_expr",
+      "billing_setting.billing_expr": "u(\"resolution\") == \"480p\" ? tier(\"480p\", u(\"seconds\") * 0.05853659) : tier(\"720p\", u(\"seconds\") * 0.08195122)"
+    },
+    "grok-imagine-video-1.5": {
+      "billing_setting.billing_mode": "tiered_expr",
+      "billing_setting.billing_expr": "u(\"resolution\") == \"480p\" ? tier(\"480p\", u(\"seconds\") * 0.09365854) : u(\"resolution\") == \"720p\" ? tier(\"720p\", u(\"seconds\") * 0.16390244) : tier(\"1080p\", u(\"seconds\") * 0.29268293)"
+    },
+    "grok-imagine-video-1.5-lite": {
+      "billing_setting.billing_mode": "tiered_expr",
+      "billing_setting.billing_expr": "u(\"resolution\") == \"480p\" ? tier(\"480p\", u(\"seconds\") * 0.02341463) : u(\"resolution\") == \"720p\" ? tier(\"720p\", u(\"seconds\") * 0.03512195) : tier(\"1080p\", u(\"seconds\") * 0.16390244)"
+    },
+    "muse-video-2.0": {
+      "billing_setting.billing_mode": "tiered_expr",
+      "billing_setting.billing_expr": "tier(\"base\", u(\"seconds\") * 0.09756098)"
     }
   }
 }

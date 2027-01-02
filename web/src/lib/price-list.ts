@@ -38,12 +38,16 @@ export type PriceRow =
   /** `variant` is the plugin's own label, such as "1080p audio"; empty when there is one price. */
   | { model: string; unit: "second"; rub: number; variant: string }
   | { model: string; unit: "image"; rub: number; variant: string }
+  | { model: string; unit: "video"; rub: number; variant: string }
   | { model: string; unit: "request"; rub: number };
 
 export type PriceGroup = { name: string; description: string; rows: PriceRow[] };
 
 const NUMBER = String.raw`\d+(?:\.\d+)?`;
-const TIER = new RegExp(String.raw`^tier\("([^"]*)", ([^()]*(?:u\("seconds"\)[^()]*)?)\)$`);
+/** What a task plugin counts, and the unit a price of it is for. */
+const FACT_UNITS = { seconds: "second", image_count: "image", video_count: "video" } as const;
+const FACT = Object.keys(FACT_UNITS).join("|");
+const TIER = new RegExp(String.raw`^tier\("([^"]*)", ([^()]*(?:u\("(?:${FACT})"\)[^()]*)?)\)$`);
 
 type Tier = { condition: string; label: string; body: string };
 
@@ -97,12 +101,13 @@ function rowsOf(model: PricingModel, rub: (usd: number) => number): PriceRow[] {
   const tiers = readTiers(model.billing_expr);
   if (!tiers) return [];
 
-  const seconds = tiers.map((t) => new RegExp(`^u\\("seconds"\\) \\* (${NUMBER})$`).exec(t.body));
-  if (seconds.every((m) => m !== null)) {
+  const counted = tiers.map((t) => new RegExp(`^u\\("(${FACT})"\\) \\* (${NUMBER})$`).exec(t.body));
+  if (counted.every((m) => m !== null && m[1] === counted[0]![1])) {
+    const unit = FACT_UNITS[counted[0]![1] as keyof typeof FACT_UNITS];
     return tiers.map((t, i) => ({
       model: name,
-      unit: "second",
-      rub: rub(Number(seconds[i]![1])),
+      unit,
+      rub: rub(Number(counted[i]![2])),
       variant: tiers.length === 1 ? "" : t.label,
     }));
   }

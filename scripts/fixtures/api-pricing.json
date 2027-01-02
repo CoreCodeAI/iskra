@@ -135,6 +135,30 @@
    ],
    "billing_mode": "tiered_expr",
    "billing_expr": "len <= 512000 ? tier(\"standard\", p * 0.40243902 + c * 1.6097561 + cr * 0.0804878) : tier(\"long_context\", p * 0.80487805 + c * 3.2195122 + cr * 0.16097561)"
+  },
+  {
+   "model_name": "grok-imagine-image-2.0",
+   "quota_type": 0,
+   "model_ratio": 37.5,
+   "model_price": 0,
+   "completion_ratio": 1,
+   "enable_groups": [
+    "综合生图"
+   ],
+   "billing_mode": "tiered_expr",
+   "billing_expr": "u(\"quality\") == \"low\" && u(\"resolution\") == \"1K\" ? tier(\"low 1K\", u(\"image_count\") * 0.05268293) : u(\"quality\") == \"low\" && u(\"resolution\") == \"2K\" ? tier(\"low 2K\", u(\"image_count\") * 0.07902439) : u(\"quality\") == \"medium\" && u(\"resolution\") == \"1K\" ? tier(\"medium 1K\", u(\"image_count\") * 0.07902439) : tier(\"medium 2K\", u(\"image_count\") * 0.10536585)"
+  },
+  {
+   "model_name": "veo-3.1-lite",
+   "quota_type": 0,
+   "model_ratio": 37.5,
+   "model_price": 0,
+   "completion_ratio": 1,
+   "enable_groups": [
+    "综合视频"
+   ],
+   "billing_mode": "tiered_expr",
+   "billing_expr": "u(\"resolution\") == \"720p\" ? tier(\"720p\", u(\"video_count\") * 0.23414634) : u(\"resolution\") == \"1080p\" ? tier(\"1080p\", u(\"video_count\") * 0.3745122) : tier(\"4k\", u(\"video_count\") * 1.24841463)"
   }
  ],
  "group_ratio": {
@@ -153,7 +177,9 @@
   "WAN": 1,
   "auto": 1,
   "渠道满血Claude （仅限CC）": 1.9,
-  "渠道满血Claude(可外接)": 2.05
+  "渠道满血Claude(可外接)": 2.05,
+  "综合生图": 1,
+  "综合视频": 1
  },
  "usable_group": {
   "Claude 满血自建号池（仅限 CC）": "Собственный пул полноценных аккаунтов, высокий кэш, объём ограничен. Только для Claude Code (CLI и десктоп)",
@@ -171,6 +197,8 @@
   "WAN": "Wan: видео wan-3.0 и wan-3.0-prime (2–30 секунд, по тексту или изображению) и wan-happy и wan-happy-prime (5–15 секунд, только по тексту), 480p, 720p и 1080p, тарификация посекундно",
   "auto": "Авто: группа подбирается по модели, доступны все группы",
   "渠道满血Claude （仅限CC）": "Пул полноценных аккаунтов через каналы; кэш и скорость зависят от апстрима. Только для Claude Code",
-  "渠道满血Claude(可外接)": "Пул полноценных аккаунтов через каналы; кэш и скорость зависят от апстрима. Подключается из любого клиента"
+  "渠道满血Claude(可外接)": "Пул полноценных аккаунтов через каналы; кэш и скорость зависят от апстрима. Подключается из любого клиента",
+  "综合生图": "Изображения Gemini, Grok и Muse: создание по тексту и правка по ссылке на картинку, цена за изображение. Разрешение задаётся параметром resolution (до 4K, зависит от модели), у grok-imagine-image-2.0 на цену влияет и quality",
+  "综合视频": "Видео Veo 3.1 Lite, Omni 1.2, Grok и Muse со звуком: veo-3.1-lite — цена за ролик, остальные — посекундно. Разрешение задаётся параметром resolution (360p–4k, зависит от модели). У omni-1.2-watermark на видео виден водяной знак"
  }
 }

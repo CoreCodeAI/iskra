@@ -122,6 +122,31 @@ export function imageExpr(usdPerImage) {
   );
 }
 
+/** The fact a task plugin reports for each unit an anchor can be `per`. */
+const FACTS = { second: "seconds", image: "image_count", video: "video_count" };
+
+/**
+ * The expression for a model a task plugin serves, priced per second, image or video.
+ *
+ * `rub` is one price, or a price per tier. A tier is named by the values of the facts in `by`
+ * ("2K", or "low 2K" for quality and resolution), in that order; its name is also the label
+ * the price board shows. The last tier has no condition, so a value the plugin adds later is
+ * charged the last price: list the dearest tier last.
+ */
+export function unitExpr({ per, by = ["resolution"], rub }, perUsd) {
+  const fact = FACTS[per];
+  if (!fact) throw new Error(`unknown unit: ${per}`);
+  const tier = (label, price) => `tier("${label}", u("${fact}") * ${num(price / perUsd)})`;
+  if (typeof rub === "number") return tier("base", rub);
+  const tiers = Object.entries(rub);
+  return tiers.map(([label, price], i) => {
+    const values = label.split(" ");
+    if (values.length !== by.length) throw new Error(`tier "${label}" does not name ${by.join(" and ")}`);
+    if (i === tiers.length - 1) return tier(label, price);
+    return `${by.map((name, n) => `u("${name}") == "${values[n]}"`).join(" && ")} ? ${tier(label, price)}`;
+  }).join(" : ");
+}
+
 /**
  * The pricing.json entry for one model at its anchored ruble price.
  *
@@ -130,6 +155,14 @@ export function imageExpr(usdPerImage) {
  */
 export function priceModel(name, anchor, current, perUsd) {
   const next = structuredClone(current);
+
+  if (anchor.per !== undefined) {
+    // The whole price is the expression; anything else the model carried would contradict it.
+    return {
+      "billing_setting.billing_mode": "tiered_expr",
+      "billing_setting.billing_expr": unitExpr(anchor, perUsd),
+    };
+  }
 
   if (anchor.perImage !== undefined) {
     next["billing_setting.billing_mode"] = "tiered_expr";
@@ -237,7 +270,9 @@ export function applyAnchors({ anchors, ratios, models, rubPerUsd }) {
       name,
       group: anchor.group,
       changed: JSON.stringify(priced[name]) !== JSON.stringify(current),
-      rub: anchor.perCall ?? anchor.perSecond ?? anchor.perImage ?? `${anchor.in} / ${anchor.out}`,
+      rub: anchor.per !== undefined
+        ? `${Object.values(typeof anchor.rub === "number" ? [anchor.rub] : anchor.rub).join(" / ")}`
+        : anchor.perCall ?? anchor.perSecond ?? anchor.perImage ?? `${anchor.in} / ${anchor.out}`,
     });
   }
   return { priced, report };

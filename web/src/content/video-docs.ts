@@ -5,10 +5,12 @@ import { defineMessages } from "@/i18n/define";
  * dictionary that every page ships to the browser.
  *
  * Prices are the console's own in rubles (82 ₽ to a unit of balance), read from /api/pricing
- * on 2026-12-20, Kling on 2026-12-26, Wan on 2026-12-30; the console's price page is the authority, and the page says so.
+ * on 2026-12-20, Kling on 2026-12-26, Wan on 2026-12-30, the 综合视频 group from
+ * deploy/new-api/anchor-prices.json on 2027-01-02; the console's price page is the authority, and the page says so.
  */
 
-type RefKind = "seedance25" | "fixed" | "seedance20" | "klingFrames" | "klingOmni" | "klingFirstFrame" | "kling40" | "kling45" | "wan30" | "textOnly";
+type RefKind = "seedance25" | "fixed" | "seedance20" | "klingFrames" | "klingOmni" | "klingFirstFrame" | "kling40" | "kling45" | "wan30" | "textOnly"
+  | "veo31" | "omni" | "omniWatermark" | "grokVideo" | "grokLite" | "museVideo";
 /** One sellable model: its price in rubles (to `rubMax` when it depends on the request), whether per request, and its duration range. */
 type Model = { name: string; rub: number; rubMax?: number; perRequest?: boolean; min: number; max: number; refs: RefKind };
 
@@ -50,6 +52,18 @@ export const videoGroups: { group: string; models: Model[] }[] = [
       { name: "wan-happy-prime-480p", rub: 6.41, min: 5, max: 15, refs: "textOnly" },
       { name: "wan-happy-prime-720p", rub: 12.81, min: 5, max: 15, refs: "textOnly" },
       { name: "wan-happy-prime-1080p", rub: 25.61, min: 5, max: 15, refs: "textOnly" },
+    ],
+  },
+  {
+    group: "综合视频",
+    models: [
+      { name: "veo-3.1-lite", rub: 19.2, rubMax: 102.37, perRequest: true, min: 4, max: 8, refs: "veo31" },
+      { name: "omni-1.2", rub: 2.23, rubMax: 20.02, min: 3, max: 15, refs: "omni" },
+      { name: "omni-1.2-watermark", rub: 2.83, min: 3, max: 15, refs: "omniWatermark" },
+      { name: "grok-video-1.0", rub: 4.8, rubMax: 6.72, min: 1, max: 15, refs: "grokVideo" },
+      { name: "grok-imagine-video-1.5", rub: 7.68, rubMax: 24, min: 1, max: 15, refs: "grokVideo" },
+      { name: "grok-imagine-video-1.5-lite", rub: 1.92, rubMax: 13.44, min: 1, max: 15, refs: "grokLite" },
+      { name: "muse-video-2.0", rub: 8, min: 4, max: 30, refs: "museVideo" },
     ],
   },
 ];
@@ -123,20 +137,20 @@ if __name__ == "__main__":
     print("saved:", wait_and_download(vid, "aurora.mp4"))`;
 
 const ru = {
-  title: "Генерация видео через API: Seedance, Kling и Wan | Искра API",
+  title: "Генерация видео через API: Seedance, Kling, Wan и Veo | Искра API",
   description:
-    "Видео через /v1/videos в Искра API: модели Seedance, Kling и Wan и цены в рублях, отправка, опрос и скачивание, как не отправить задачу дважды, коды ошибок и полный пример на Python. Страницу можно целиком отдать ИИ.",
+    "Видео через /v1/videos в Искра API: модели Seedance, Kling, Wan, Veo, Omni, Grok и Muse и цены в рублях, отправка, опрос и скачивание, как не отправить задачу дважды, коды ошибок и полный пример на Python. Страницу можно целиком отдать ИИ.",
   eyebrow: "Документация · Видео",
   h1: "Генерация видео",
-  updated: "Обновлено 30 декабря 2026",
+  updated: "Обновлено 2 января 2027",
   lead:
-    "Видео создаётся через /v1/videos: в группе Seedance视频 модели Seedance 2.5 и 2.0, в группе Kling — Kling 3.0, 4.0 и 4.5 Preview, в группе WAN — Wan 3.0 и Wan Happy. Это асинхронная задача: отправить, опрашивать статус, скачать mp4.",
+    "Видео создаётся через /v1/videos: в группе Seedance视频 модели Seedance 2.5 и 2.0, в группе Kling — Kling 3.0, 4.0 и 4.5 Preview, в группе WAN — Wan 3.0 и Wan Happy, в группе 综合视频 («Видео, разные модели») — Veo 3.1 Lite, Omni 1.2, Grok и Muse. Это асинхронная задача: отправить, опрашивать статус, скачать mp4.",
   facts: {
     base: "Адрес API",
     endpoints: "Методы",
     endpointsValue: "отправка POST /v1/videos, статус GET /v1/videos/{id}, файл GET /v1/videos/{id}/content",
     key: "Ключ",
-    keyValue: "заголовок Authorization: Bearer sk-ваш-ключ; группа ключа — Seedance视频, Kling, WAN или auto",
+    keyValue: "заголовок Authorization: Bearer sk-ваш-ключ; группа ключа — Seedance视频, Kling, WAN, 综合视频 или auto",
     price: "Цена",
     priceValue: "за секунду или за запрос, см. таблицу; действующие цены — на странице",
     priceLink: "«Цены»",
@@ -161,7 +175,7 @@ const ru = {
   },
   models: {
     title: "Модели и цены",
-    note: "У Seedance и Wan разрешение входит в имя модели. У Kling его задаёт resolution: 720p, 1080p или 4k (kling-3.0-turbo — без 4k, kling-4.5-preview — 480p или 1080p).",
+    note: "У Seedance и Wan разрешение входит в имя модели. У Kling его задаёт resolution: 720p, 1080p или 4k (kling-3.0-turbo — без 4k, kling-4.5-preview — 480p или 1080p). В группе 综合视频 его тоже задаёт resolution, по умолчанию 720p: veo-3.1-lite — 720p, 1080p, 4k; omni-1.2 — 360p, 720p, 1080p, 4k; omni-1.2-watermark — 720p, 1080p; grok-video-1.0 — 480p, 720p; grok-imagine-video-1.5 и -lite — 480p, 720p, 1080p; muse-video-2.0 — 720p. На видео omni-1.2-watermark виден водяной знак.",
     head: ["Модель", "Цена", "Длительность", "Референсы"],
     groupSuffix: "или auto",
     perSecond: "₽ / с",
@@ -178,10 +192,17 @@ const ru = {
       kling45: "до 9 изображений; или кадры",
       wan30: "до 10 изображений, 5 аудио; или кадры",
       textOnly: "только текст в видео",
+      veo31: "до 3 изображений (только 8 с); или первый и последний кадр",
+      omni: "до 7 изображений; или кадры (с последним кадром до 10 с)",
+      omniWatermark: "до 6 изображений; без кадров",
+      grokVideo: "до 7 изображений; или первый кадр",
+      grokLite: "первый кадр",
+      museVideo: "до 20 изображений, 5 аудио; или кадры",
     } satisfies Record<RefKind, string>,
     after: [
-      "Посекундная модель стоит «цена × запрошенные секунды»: 5 секунд seedance-2.5-480p — 11 × 5 = 55 ₽. Модель «за запрос» стоит одинаково при любой длительности. Сумма резервируется при отправке, за неудачную задачу она возвращается. Референсы Seedance и Wan 3.0 ничего не стоят сверху. У Kling цена зависит от разрешения, звука и референсного видео; kling-4.0 с таким видео оплачивается и за его секунды, точная сумма известна после генерации.",
-      "Без duration ролик длится 5 секунд, без ratio — 16:9. Длительность, формат или число референсов вне таблицы отклоняются при отправке (HTTP 400), деньги не списываются.",
+      "Посекундная модель стоит «цена × запрошенные секунды»: 5 секунд seedance-2.5-480p — 11 × 5 = 55 ₽. Модель «за запрос» стоит одинаково при любой длительности. Сумма резервируется при отправке, за неудачную задачу она возвращается. Референсы Seedance и Wan 3.0 ничего не стоят сверху. У Kling цена зависит от разрешения, звука и референсного видео; kling-4.0 с таким видео оплачивается и за его секунды, точная сумма известна после генерации. В группе 综合视频 цена зависит только от разрешения, референсы входят в неё; veo-3.1-lite стоит одинаково за 4, 6 и 8 секунд.",
+      "У моделей Grok есть свои ограничения: grok-video-1.0 с референсами — до 10 секунд; grok-imagine-video-1.5 в 1080p — 6, 10, 12 или 15 секунд и без референсов.",
+      "Без duration ролик длится 5 секунд (у veo-3.1-lite — 8), без ratio — 16:9. Длительность, формат или число референсов вне таблицы отклоняются при отправке (HTTP 400), деньги не списываются.",
     ],
     keysLink: "Создать ключ",
   },
@@ -234,12 +255,12 @@ const ru = {
     head: ["Параметр", "Описание"],
     rows: [
       ["model", "Обязателен, см. таблицу моделей"],
-      ["prompt", "Промпт. Обязателен для текста в видео, а у Seedance 2.0, Kling и Wan Happy — всегда"],
-      ["duration", "Целые секунды, по умолчанию 5; можно и seconds. Диапазон — в таблице"],
-      ["ratio", "Формат кадра, по умолчанию 16:9. Все модели принимают 16:9, 9:16 и 1:1, большинство ещё 4:3, 3:4 и 21:9; неподдерживаемый формат отклоняется"],
-      ["resolution", "Seedance и Wan: можно не передавать, иначе должно совпадать с именем модели. Kling: выбирает разрешение и цену; по умолчанию 720p, у kling-4.0 и kling-4.5-preview — 1080p"],
+      ["prompt", "Промпт. Обязателен для текста в видео, а у Seedance 2.0, Kling, Wan Happy и моделей группы 综合视频 — всегда"],
+      ["duration", "Целые секунды, по умолчанию 5, у veo-3.1-lite — 8; можно и seconds. Диапазон — в таблице, у veo-3.1-lite только 4, 6 или 8"],
+      ["ratio", "Формат кадра, по умолчанию 16:9. Все модели принимают 16:9 и 9:16, все, кроме Veo и Omni, — 1:1, большинство ещё 4:3, 3:4 и 21:9. В группе 综合视频 для вертикального первого кадра передайте 9:16; неподдерживаемый формат отклоняется"],
+      ["resolution", "Seedance и Wan: можно не передавать, иначе должно совпадать с именем модели. Kling: выбирает разрешение и цену; по умолчанию 720p, у kling-4.0 и kling-4.5-preview — 1080p. Группа 综合视频: выбирает разрешение и цену, по умолчанию 720p"],
       ["generate_audio", "Только kling-3.0 и kling-3.0-omni: true — со звуком и по цене со звуком; по умолчанию false"],
-      ["first_frame, last_frame", "Kling и Wan 3.0: URL первого и последнего кадра; не сочетаются с референсами"],
+      ["first_frame, last_frame", "Kling, Wan 3.0 и группа 综合视频, если в таблице указаны кадры: URL первого и последнего кадра; не сочетаются с референсами"],
       ["reference_images", "Массив изображений: строки-URL или {\"image_url\": …}"],
       ["reference_videos", "Массив видео: {\"video_url\": …}"],
       ["reference_audios", "Массив аудио: {\"audio_url\": …}"],
@@ -258,7 +279,7 @@ const ru = {
     rows: [
       ["400", "Неверный параметр: длительность, формат, разрешение, число или вид референсов вне возможностей модели, нет промпта", "Исправить по тексту ошибки; ничего не отправлено и не списано"],
       ["401", "Ключ неверный или удалён", "Проверить ключ"],
-      ["403", "Недостаточно средств, или ключу недоступна модель", "Пополнить баланс или взять ключ группы Seedance视频, Kling, WAN или auto"],
+      ["403", "Недостаточно средств, или ключу недоступна модель", "Пополнить баланс или взять ключ группы Seedance视频, Kling, WAN, 综合视频 или auto"],
       ["404", "При отправке: в группе ключа нет модели. При опросе: задачи нет или она чужая", "Проверить имя модели и группу; опрашивать тем же аккаунтом"],
       ["429", "Слишком много запросов", "Подождать 30 секунд и больше"],
       ["5xx", "При отправке: генератор недоступен. При опросе и скачивании: не удалось связаться с генератором", "Отправку — сначала проверить в журнале задач; опрос и скачивание — повторить через несколько секунд"],
@@ -281,8 +302,8 @@ const ru = {
     items: [
       ["Отправка ушла в таймаут. Отправить снова?", "Нет. Сначала найдите задачу в журнале задач консоли: повторная отправка оплачивается как новая задача."],
       ["Списываются ли деньги за неудачную задачу?", "Нет. Резерв, сделанный при отправке, возвращается."],
-      ["Референсы стоят дороже?", "У Seedance и Wan 3.0 нет. У kling-3.0-omni и kling-4.0 референсное видео меняет цену."],
-      ["«Модель не найдена» или «нет доступного канала»", "В группе ключа нет этой модели. Для Seedance нужен ключ группы Seedance视频 или auto, для Kling — Kling или auto, для Wan — WAN или auto."],
+      ["Референсы стоят дороже?", "У Seedance, Wan 3.0 и группы 综合视频 нет. У kling-3.0-omni и kling-4.0 референсное видео меняет цену."],
+      ["«Модель не найдена» или «нет доступного канала»", "В группе ключа нет этой модели. Для Seedance нужен ключ группы Seedance视频 или auto, для Kling — Kling или auto, для Wan — WAN или auto, для Veo, Omni, Grok и Muse — 综合视频 или auto."],
       ["Компьютер отключился после отправки. Что делать?", "Если id уже получен, ролик продолжает генерироваться. Вернитесь и опросите его по id; не отправляйте заново."],
     ] as [string, string][],
   },
@@ -290,20 +311,20 @@ const ru = {
 
 export default defineMessages(ru, {
   en: {
-    title: "Video generation API: Seedance, Kling and Wan | Iskra API",
+    title: "Video generation API: Seedance, Kling, Wan and Veo | Iskra API",
     description:
-      "Video through /v1/videos on Iskra API: Seedance, Kling and Wan models with ruble prices, submit, poll and download, how to avoid a duplicate submission, errors, and a complete Python example. Written to hand to an AI.",
+      "Video through /v1/videos on Iskra API: Seedance, Kling, Wan, Veo, Omni, Grok and Muse models with ruble prices, submit, poll and download, how to avoid a duplicate submission, errors, and a complete Python example. Written to hand to an AI.",
     eyebrow: "Docs · Video",
     h1: "Video generation",
-    updated: "Updated December 30, 2026",
+    updated: "Updated January 2, 2027",
     lead:
-      "Video is made through /v1/videos: the Seedance视频 group has Seedance 2.5 and 2.0, the Kling group has Kling 3.0, 4.0 and 4.5 Preview, the WAN group has Wan 3.0 and Wan Happy. It is an asynchronous task: submit it, poll its status, download the mp4.",
+      "Video is made through /v1/videos: the Seedance视频 group has Seedance 2.5 and 2.0, the Kling group has Kling 3.0, 4.0 and 4.5 Preview, the WAN group has Wan 3.0 and Wan Happy, the 综合视频 group (mixed video models) has Veo 3.1 Lite, Omni 1.2, Grok and Muse. It is an asynchronous task: submit it, poll its status, download the mp4.",
     facts: {
       base: "Base URL",
       endpoints: "Endpoints",
       endpointsValue: "submit POST /v1/videos, poll GET /v1/videos/{id}, download GET /v1/videos/{id}/content",
       key: "Key",
-      keyValue: "header Authorization: Bearer sk-your-key; the key's group is Seedance视频, Kling, WAN or auto",
+      keyValue: "header Authorization: Bearer sk-your-key; the key's group is Seedance视频, Kling, WAN, 综合视频 or auto",
       price: "Price",
       priceValue: "per second or per request, see the table; current prices are on the",
       priceLink: "Pricing page",
@@ -329,7 +350,7 @@ export default defineMessages(ru, {
     },
     models: {
       title: "Models and prices",
-      note: "Seedance and Wan name the resolution in the model. Kling takes it from resolution: 720p, 1080p or 4k (no 4k on kling-3.0-turbo; 480p or 1080p on kling-4.5-preview).",
+      note: "Seedance and Wan name the resolution in the model. Kling takes it from resolution: 720p, 1080p or 4k (no 4k on kling-3.0-turbo; 480p or 1080p on kling-4.5-preview). The 综合视频 group takes it from resolution too, 720p by default: veo-3.1-lite has 720p, 1080p and 4k; omni-1.2 has 360p, 720p, 1080p and 4k; omni-1.2-watermark has 720p and 1080p; grok-video-1.0 has 480p and 720p; grok-imagine-video-1.5 and -lite have 480p, 720p and 1080p; muse-video-2.0 has 720p. Videos from omni-1.2-watermark carry a visible watermark.",
       head: ["Model", "Price", "Duration", "References"],
       groupSuffix: "or auto",
       perSecond: "₽ / s",
@@ -346,10 +367,17 @@ export default defineMessages(ru, {
         kling45: "up to 9 images; or frames",
         wan30: "up to 10 images, 5 audios; or frames",
         textOnly: "text to video only",
+        veo31: "up to 3 images (8 s only); or first and last frame",
+        omni: "up to 7 images; or frames (up to 10 s with a last frame)",
+        omniWatermark: "up to 6 images; no frames",
+        grokVideo: "up to 7 images; or first frame",
+        grokLite: "first frame",
+        museVideo: "up to 20 images, 5 audios; or frames",
       },
       after: [
-        "A per-second model costs the price times the seconds requested: 5 seconds of seedance-2.5-480p is 11 × 5 = 55 ₽. A per-request model costs the same whatever the duration. The cost is reserved on submission and refunded if the task fails. Seedance and Wan 3.0 references cost nothing extra. Kling's price depends on resolution, sound and a reference video; kling-4.0 with one also bills that video's seconds, and the exact sum is known once it finishes.",
-        "Without duration a video is 5 seconds long, without ratio it is 16:9. A duration, ratio or reference count outside the table is refused at submission (HTTP 400) and nothing is charged.",
+        "A per-second model costs the price times the seconds requested: 5 seconds of seedance-2.5-480p is 11 × 5 = 55 ₽. A per-request model costs the same whatever the duration. The cost is reserved on submission and refunded if the task fails. Seedance and Wan 3.0 references cost nothing extra. Kling's price depends on resolution, sound and a reference video; kling-4.0 with one also bills that video's seconds, and the exact sum is known once it finishes. In the 综合视频 group the price depends on resolution alone and references are included; veo-3.1-lite costs the same for 4, 6 and 8 seconds.",
+        "The Grok models have limits of their own: grok-video-1.0 with references runs up to 10 seconds; grok-imagine-video-1.5 at 1080p takes 6, 10, 12 or 15 seconds and no references.",
+        "Without duration a video is 5 seconds long (8 on veo-3.1-lite), without ratio it is 16:9. A duration, ratio or reference count outside the table is refused at submission (HTTP 400) and nothing is charged.",
       ],
       keysLink: "Create a key",
     },
@@ -402,12 +430,12 @@ export default defineMessages(ru, {
       head: ["Parameter", "Description"],
       rows: [
         ["model", "Required; see the model table"],
-        ["prompt", "The prompt. Required for text to video, and always on Seedance 2.0, Kling and Wan Happy"],
-        ["duration", "Whole seconds, default 5; seconds also works. The range is in the table"],
-        ["ratio", "Aspect ratio, default 16:9. Every model takes 16:9, 9:16 and 1:1, and most also 4:3, 3:4 and 21:9; a ratio the model does not take is refused"],
-        ["resolution", "Seedance and Wan: optional; if sent, it must match the model name. Kling: picks the resolution and the price; 720p by default, 1080p on kling-4.0 and kling-4.5-preview"],
+        ["prompt", "The prompt. Required for text to video, and always on Seedance 2.0, Kling, Wan Happy and the 综合视频 group"],
+        ["duration", "Whole seconds, default 5, or 8 on veo-3.1-lite; seconds also works. The range is in the table; veo-3.1-lite takes only 4, 6 or 8"],
+        ["ratio", "Aspect ratio, default 16:9. Every model takes 16:9 and 9:16, all but Veo and Omni take 1:1, and most also 4:3, 3:4 and 21:9. In the 综合视频 group, send 9:16 with a portrait first frame; a ratio the model does not take is refused"],
+        ["resolution", "Seedance and Wan: optional; if sent, it must match the model name. Kling: picks the resolution and the price; 720p by default, 1080p on kling-4.0 and kling-4.5-preview. The 综合视频 group: picks the resolution and the price, 720p by default"],
         ["generate_audio", "Only kling-3.0 and kling-3.0-omni: true adds sound at the price with sound; false by default"],
-        ["first_frame, last_frame", "Kling and Wan 3.0: URLs of the first and last frame; not combined with references"],
+        ["first_frame, last_frame", "Kling, Wan 3.0 and the 综合视频 models whose table row lists frames: URLs of the first and last frame; not combined with references"],
         ["reference_images", "An array of images: URL strings or {\"image_url\": …}"],
         ["reference_videos", "An array of videos: {\"video_url\": …}"],
         ["reference_audios", "An array of audios: {\"audio_url\": …}"],
@@ -426,7 +454,7 @@ export default defineMessages(ru, {
       rows: [
         ["400", "A bad parameter: a duration, ratio, resolution, reference count or kind the model does not take, or a missing prompt", "Fix it from the message; nothing was submitted or charged"],
         ["401", "The key is wrong or deleted", "Check the key"],
-        ["403", "Insufficient balance, or the key may not use the model", "Top up, or use a key in Seedance视频, Kling, WAN or auto"],
+        ["403", "Insufficient balance, or the key may not use the model", "Top up, or use a key in Seedance视频, Kling, WAN, 综合视频 or auto"],
         ["404", "On submit: the key's group does not have the model. On poll: no such task, or another account's", "Check the model name and group; poll with the same account"],
         ["429", "Too many requests", "Wait 30 seconds or more"],
         ["5xx", "On submit: the generator is unavailable. On poll or download: the generator could not be reached", "For a submit, check the task log first; retry a poll or download after a few seconds"],
@@ -449,27 +477,27 @@ export default defineMessages(ru, {
       items: [
         ["The submit timed out. Should I send it again?", "No. Look for the task in the console's task log first; submitting again bills a new task."],
         ["Am I charged for a failed task?", "No. The reserve made on submission is refunded."],
-        ["Do references cost extra?", "Not on Seedance or Wan 3.0. On kling-3.0-omni and kling-4.0 a reference video changes the price."],
-        ["\"Model not found\" or \"no available channel\"", "The key's group does not have the model. Seedance needs a key in Seedance视频 or auto, Kling a key in Kling or auto, Wan a key in WAN or auto."],
+        ["Do references cost extra?", "Not on Seedance, Wan 3.0 or the 综合视频 group. On kling-3.0-omni and kling-4.0 a reference video changes the price."],
+        ["\"Model not found\" or \"no available channel\"", "The key's group does not have the model. Seedance needs a key in Seedance视频 or auto, Kling a key in Kling or auto, Wan a key in WAN or auto, and Veo, Omni, Grok and Muse a key in 综合视频 or auto."],
         ["My computer went offline after submitting. What now?", "Once you have the id, the video keeps generating. Poll it by id when you are back; do not submit again."],
       ],
     },
   },
   zh: {
-    title: "视频生成 API：Seedance、Kling 和 Wan | Iskra API",
+    title: "视频生成 API：Seedance、Kling、Wan 和 Veo | Iskra API",
     description:
-      "在 Iskra API 用 /v1/videos 生成视频：Seedance、Kling 和 Wan 的模型与卢布价格，提交、轮询和下载，怎样避免重复提交，错误码，Python 完整示例。可以整篇交给 AI 写对接代码。",
+      "在 Iskra API 用 /v1/videos 生成视频：Seedance、Kling、Wan、Veo、Omni、Grok 和 Muse 的模型与卢布价格，提交、轮询和下载，怎样避免重复提交，错误码，Python 完整示例。可以整篇交给 AI 写对接代码。",
     eyebrow: "文档 · 视频",
     h1: "生成视频",
-    updated: "最后更新：2026 年 12 月 30 日",
+    updated: "最后更新：2027 年 1 月 2 日",
     lead:
-      "视频通过 /v1/videos 生成：Seedance视频 分组有 Seedance 2.5 和 2.0，Kling 分组有 Kling 3.0、4.0 和 4.5 Preview，WAN 分组有 Wan 3.0 和 Wan Happy。视频是异步任务：先提交，再轮询状态，完成后下载 mp4。",
+      "视频通过 /v1/videos 生成：Seedance视频 分组有 Seedance 2.5 和 2.0，Kling 分组有 Kling 3.0、4.0 和 4.5 Preview，WAN 分组有 Wan 3.0 和 Wan Happy，综合视频 分组有 Veo 3.1 Lite、Omni 1.2、Grok 和 Muse。视频是异步任务：先提交，再轮询状态，完成后下载 mp4。",
     facts: {
       base: "接口地址",
       endpoints: "接口",
       endpointsValue: "提交 POST /v1/videos，查询 GET /v1/videos/{id}，下载 GET /v1/videos/{id}/content",
       key: "密钥",
-      keyValue: "请求头 Authorization: Bearer sk-你的密钥；密钥分组选 Seedance视频、Kling、WAN 或 auto",
+      keyValue: "请求头 Authorization: Bearer sk-你的密钥；密钥分组选 Seedance视频、Kling、WAN、综合视频 或 auto",
       price: "价格",
       priceValue: "按秒或按次计费，见下表；以",
       priceLink: "价格页为准",
@@ -491,7 +519,7 @@ export default defineMessages(ru, {
     },
     models: {
       title: "模型和价格",
-      note: "Seedance 和 Wan 的模型名里已经带了分辨率。Kling 用 resolution 选：720p、1080p 或 4k（kling-3.0-turbo 没有 4k，kling-4.5-preview 是 480p 或 1080p）。",
+      note: "Seedance 和 Wan 的模型名里已经带了分辨率。Kling 用 resolution 选：720p、1080p 或 4k（kling-3.0-turbo 没有 4k，kling-4.5-preview 是 480p 或 1080p）。综合视频 分组也用 resolution 选，默认 720p：veo-3.1-lite 有 720p、1080p、4k；omni-1.2 有 360p、720p、1080p、4k；omni-1.2-watermark 有 720p、1080p；grok-video-1.0 有 480p、720p；grok-imagine-video-1.5 和 -lite 有 480p、720p、1080p；muse-video-2.0 是 720p。omni-1.2-watermark 的视频带可见水印。",
       head: ["模型", "价格", "时长", "参考素材"],
       groupSuffix: "或 auto",
       perSecond: "₽ / 秒",
@@ -508,10 +536,17 @@ export default defineMessages(ru, {
         kling45: "最多 9 张图；或首尾帧",
         wan30: "最多 10 张图、5 段音频；或首尾帧",
         textOnly: "只能文生视频",
+        veo31: "最多 3 张图（只限 8 秒）；或首尾帧",
+        omni: "最多 7 张图；或首尾帧（带尾帧最多 10 秒）",
+        omniWatermark: "最多 6 张图；不支持首尾帧",
+        grokVideo: "最多 7 张图；或首帧",
+        grokLite: "首帧",
+        museVideo: "最多 20 张图、5 段音频；或首尾帧",
       },
       after: [
-        "按秒计费的费用是「单价 × 请求的秒数」，例如 seedance-2.5-480p 5 秒是 11 × 5 = 55 ₽；按次计费的模型不论时长都是一个价。提交时先预扣，任务失败会退还。Seedance 和 Wan 3.0 的参考素材不加价。Kling 的单价随分辨率、声音和参考视频变化；kling-4.0 带参考视频时，参考视频的秒数也计费，完成后按实际结算。",
-        "不传时长默认 5 秒，不传比例默认 16:9。超出上表的时长、比例或素材数量，提交时就会被拒绝（HTTP 400），不会扣费。",
+        "按秒计费的费用是「单价 × 请求的秒数」，例如 seedance-2.5-480p 5 秒是 11 × 5 = 55 ₽；按次计费的模型不论时长都是一个价。提交时先预扣，任务失败会退还。Seedance 和 Wan 3.0 的参考素材不加价。Kling 的单价随分辨率、声音和参考视频变化；kling-4.0 带参考视频时，参考视频的秒数也计费，完成后按实际结算。综合视频 分组的价格只随分辨率变化，参考素材不加价；veo-3.1-lite 出 4、6、8 秒都是一个价。",
+        "Grok 有单独的限制：grok-video-1.0 带参考图时最多 10 秒；grok-imagine-video-1.5 的 1080p 只支持 6、10、12、15 秒，且不能带参考图。",
+        "不传时长默认 5 秒（veo-3.1-lite 是 8 秒），不传比例默认 16:9。超出上表的时长、比例或素材数量，提交时就会被拒绝（HTTP 400），不会扣费。",
       ],
       keysLink: "创建密钥",
     },
@@ -562,12 +597,12 @@ export default defineMessages(ru, {
       head: ["参数", "说明"],
       rows: [
         ["model", "必填，见模型表"],
-        ["prompt", "提示词。纯文生视频时必填；Seedance 2.0、Kling 和 Wan Happy 始终必填"],
-        ["duration", "时长，整数秒，默认 5；也可以用 seconds。范围见模型表"],
-        ["ratio", "画面比例，默认 16:9。各模型都支持 16:9、9:16、1:1，多数还支持 4:3、3:4、21:9；模型不支持的比例会被拒绝"],
-        ["resolution", "Seedance 和 Wan：可以不传，传的话要和模型名一致。Kling：决定分辨率和价格，默认 720p，kling-4.0 和 kling-4.5-preview 默认 1080p"],
+        ["prompt", "提示词。纯文生视频时必填；Seedance 2.0、Kling、Wan Happy 和 综合视频 分组始终必填"],
+        ["duration", "时长，整数秒，默认 5，veo-3.1-lite 默认 8；也可以用 seconds。范围见模型表，veo-3.1-lite 只能是 4、6、8"],
+        ["ratio", "画面比例，默认 16:9。各模型都支持 16:9、9:16，除 Veo 和 Omni 外都支持 1:1，多数还支持 4:3、3:4、21:9。综合视频 分组用竖图做首帧时请传 9:16；模型不支持的比例会被拒绝"],
+        ["resolution", "Seedance 和 Wan：可以不传，传的话要和模型名一致。Kling：决定分辨率和价格，默认 720p，kling-4.0 和 kling-4.5-preview 默认 1080p。综合视频 分组：决定分辨率和价格，默认 720p"],
         ["generate_audio", "只用于 kling-3.0 和 kling-3.0-omni：true 带声音，按有声价计费；默认 false"],
-        ["first_frame, last_frame", "Kling 和 Wan 3.0：首帧和尾帧的 URL；不能和参考素材同时用"],
+        ["first_frame, last_frame", "Kling、Wan 3.0，以及 综合视频 分组里表中写了支持首帧或首尾帧的模型：首帧和尾帧的 URL；不能和参考素材同时用"],
         ["reference_images", "参考图数组，元素是 URL 字符串或 {\"image_url\": …}"],
         ["reference_videos", "参考视频数组，元素是 {\"video_url\": …}"],
         ["reference_audios", "参考音频数组，元素是 {\"audio_url\": …}"],
@@ -585,7 +620,7 @@ export default defineMessages(ru, {
       rows: [
         ["400", "参数不对：时长、比例、分辨率、素材数量或类型超出模型范围，或缺少提示词", "按错误信息改参数；没提交，没扣费"],
         ["401", "密钥错误或已删除", "检查密钥"],
-        ["403", "余额不足，或密钥不能用这个模型", "充值，或换 Seedance视频、Kling、WAN、auto 分组的密钥"],
+        ["403", "余额不足，或密钥不能用这个模型", "充值，或换 Seedance视频、Kling、WAN、综合视频、auto 分组的密钥"],
         ["404", "提交时：密钥的分组里没有这个模型。查询时：任务不存在或不属于这个账号", "检查模型名和分组；用同一个账号查询"],
         ["429", "请求太多", "等 30 秒以上再试"],
         ["5xx", "提交时：生成服务暂时不可用。查询或下载时：暂时连不上生成服务", "提交的先到任务日志核对；查询和下载过几秒重试"],
@@ -608,8 +643,8 @@ export default defineMessages(ru, {
       items: [
         ["提交超时了，要重新提交吗？", "不要。先到控制台的任务日志看有没有这条任务，重复提交会按新任务计费。"],
         ["任务失败会扣钱吗？", "不会。提交时预扣的费用会退还。"],
-        ["参考素材加钱吗？", "Seedance 和 Wan 3.0 不加。kling-3.0-omni 和 kling-4.0 带参考视频时价格不同。"],
-        ["模型不存在或无可用渠道", "密钥的分组里没有这个模型。Seedance 要用 Seedance视频 或 auto 分组的密钥，Kling 要用 Kling 或 auto，Wan 要用 WAN 或 auto。"],
+        ["参考素材加钱吗？", "Seedance、Wan 3.0 和 综合视频 分组不加。kling-3.0-omni 和 kling-4.0 带参考视频时价格不同。"],
+        ["模型不存在或无可用渠道", "密钥的分组里没有这个模型。Seedance 要用 Seedance视频 或 auto 分组的密钥，Kling 要用 Kling 或 auto，Wan 要用 WAN 或 auto，Veo、Omni、Grok 和 Muse 要用 综合视频 或 auto。"],
         ["提交后关电脑、断网了怎么办？", "只要拿到了 id，视频会继续生成。回来后用 id 查询和下载，不要重新提交。"],
       ],
     },

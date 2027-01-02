@@ -13,7 +13,7 @@ export type StaticPrices = { groups: PriceGroup[]; rubPerUsd: number; readAt: st
 
 export const PRICING_TITLE = "API нейросетей: цены на DeepSeek, GPT, Claude и видео — Искра API";
 export const PRICING_DESCRIPTION =
-  "Сколько стоит API нейросетей: DeepSeek, GLM, MiniMax, GPT, Claude, Gemini, Grok, Seedance, Kling и Wan. " +
+  "Сколько стоит API нейросетей: DeepSeek, GLM, MiniMax, GPT, Claude, Gemini, Grok, Seedance, Kling, Wan и Veo. " +
   `Цены за 1 млн токенов, изображение и секунду видео. ${payment.short}`;
 
 const STATIC_ID = "prices-static";
@@ -28,16 +28,21 @@ const GROUP_NAMES: Record<string, string> = {
   "GPT（UltraFast）": "GPT (UltraFast)",
   "GPT生图1-4K": "GPT Изображения 1–4K",
   "Seedance视频": "Seedance Видео",
+  "综合生图": "Изображения, разные модели",
+  "综合视频": "Видео, разные модели",
 };
 
 /** Text models first, then pictures and video. A group missing here comes last. */
 const GROUP_ORDER = [
   "DeepSeek", "GLM", "MiniMax", "GPT", "GPT（UltraFast）", "Gemini-Ultra", "Grok", "渠道满血Claude(可外接)",
-  "渠道满血Claude （仅限CC）", "Claude 满血自建号池（仅限 CC）", "Claude(AWS Quick)", "GPT生图1-4K", "Seedance视频", "Kling", "WAN",
+  "渠道满血Claude （仅限CC）", "Claude 满血自建号池（仅限 CC）", "Claude(AWS Quick)", "GPT生图1-4K", "综合生图", "Seedance视频", "Kling", "WAN",
+  "综合视频",
 ];
 const rank = (g: PriceGroup) => (GROUP_ORDER.indexOf(g.name) + GROUP_ORDER.length + 1) % (GROUP_ORDER.length + 1);
 
 const VARIANT_WORDS: Record<string, string> = { silent: "без звука", audio: "со звуком", video: "с видео на входе" };
+/** Grok's image quality, which comes first in a label: "low 2K". */
+const QUALITY_WORDS: Record<string, string> = { low: "низкое качество,", medium: "среднее качество," };
 
 const escapeHtml = (s: string) =>
   s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
@@ -50,10 +55,12 @@ function note(row: PriceRow): string {
     return row.above ? `контекст больше ${thousands(row.above)} токенов` : "";
   }
   if (row.unit === "request") return "";
-  return row.variant.replace(/[a-z]+$/, (word) => VARIANT_WORDS[word] ?? word);
+  return row.variant
+    .replace(/[a-z]+$/, (word) => VARIANT_WORDS[word] ?? word)
+    .replace(/^[a-z]+/, (word) => QUALITY_WORDS[word] ?? word);
 }
 
-const UNITS = { second: "Цена за секунду", image: "Цена за изображение", request: "Цена за запрос" } as const;
+const UNITS = { second: "Цена за секунду", image: "Цена за изображение", video: "Цена за видео", request: "Цена за запрос" } as const;
 
 type Column = { head: string; cell: (row: PriceRow) => string };
 
@@ -65,7 +72,7 @@ function columns(rows: PriceRow[]): Column[] {
       return value === undefined ? "" : formatRub(value);
     },
   });
-  const media = (unit: "second" | "image" | "request"): Column => ({
+  const media = (unit: "second" | "image" | "video" | "request"): Column => ({
     head: UNITS[unit],
     cell: (r) => (r.unit === unit ? formatRub(r.rub) : ""),
   });
@@ -76,6 +83,7 @@ function columns(rows: PriceRow[]): Column[] {
     token("output", "Вывод"),
     media("second"),
     media("image"),
+    media("video"),
     media("request"),
   ].filter((c) => rows.some((r) => c.cell(r) !== ""));
 }
@@ -137,7 +145,7 @@ export function pricesHtml({ groups, rubPerUsd, readAt }: StaticPrices): string 
 <p><a href="/">Искра API</a> · <a href="/docs/video">Документация по видео</a> · <a href="/docs/deepseek-api">DeepSeek API: оплата и цены</a> · <a href="/sign-up">Получить ключ</a></p>
 <h1>Цены на API нейросетей</h1>
 <p>${escapeHtml(payment.rubles(rubPerUsd))} ${escapeHtml(payment.short)}</p>
-<p>Платите за фактический расход: за токены, изображения или секунды видео. Одна и та же модель может стоить по-разному в разных группах, группу вы выбираете при создании ключа. Дата цен: <time datetime="${readAt.slice(0, 10)}">${date}</time></p>
+<p>Платите за фактический расход: за токены, изображения, секунды видео или готовый ролик. Одна и та же модель может стоить по-разному в разных группах, группу вы выбираете при создании ключа. Дата цен: <time datetime="${readAt.slice(0, 10)}">${date}</time></p>
 <nav>${contents}</nav>
 ${ordered.map(groupSection).join("\n")}
 </main>`;

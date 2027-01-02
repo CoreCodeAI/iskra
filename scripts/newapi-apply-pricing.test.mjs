@@ -44,6 +44,13 @@ test("a per-second model says so, and is not mistaken for a per-call one", () =>
   assert.equal(describe({ "billing_setting.billing_expr": expr }, RUB), "4.27 ₽ per second");
 });
 
+test("a model sold in tiers shows each of them, with its unit", () => {
+  const expr =
+    'u("resolution") == "720p" ? tier("720p", u("video_count") * 0.1) : tier("4k", u("video_count") * 1)';
+  assert.equal(describe({ "billing_setting.billing_expr": expr }, RUB), "720p 8.20 / 4k 82.0 ₽ per video");
+  assert.equal(describe({ "billing_setting.billing_expr": 'tier("base", u("image_count") * 0.05)' }, RUB), "4.10 ₽ per image");
+});
+
 test("every model in the shipped board previews as something an operator can price", () => {
   // The failure this catches is a new shape landing in pricing.json and printing as a raw
   // expression nobody reads, which is what image models did until 2026-12-20.
@@ -82,6 +89,16 @@ test("every anchored model previews as the rubles its anchor names", () => {
   let checked = 0;
   for (const [name, a] of Object.entries(board.anchors)) {
     const text = previewLine(name, board);
+    if (a.per !== undefined) {
+      const tiers = typeof a.rub === "number" ? { "": a.rub } : a.rub;
+      for (const [label, rub] of Object.entries(tiers)) {
+        const shown = Number(text.slice(name.length).match(new RegExp(`${label} *(\\d+(?:\\.\\d+)?) `))[1]);
+        assert.ok(Math.abs(shown - rub) / rub < 0.01, `${name} ${label}: previews ${shown} ₽, anchored at ${rub} (${text})`);
+      }
+      assert.ok(text.includes(`₽ per ${a.per}`), text);
+      checked++;
+      continue;
+    }
     const want = a.perCall ?? a.perSecond ?? a.perImage ?? a.in;
     if (want === undefined || / expr \(/.test(text)) continue;
     // A per-image preview is labelled by size ("1K 6.30 / 2K 12.6"), so read the 2K figure

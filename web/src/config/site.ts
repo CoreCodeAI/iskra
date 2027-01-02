@@ -17,6 +17,9 @@ export const CANVAS_URL = trim(process.env.NEXT_PUBLIC_CANVAS_URL ?? "https://ca
 /** Support / sales chat (also shown as @iskraapi in the FAQ card). */
 export const TELEGRAM_URL = "https://t.me/iskraapi";
 
+/** Iskra's page in the AIDive catalog, linked from the footer in exchange for their link. */
+export const AIDIVE_URL = "https://aidive.org/ai/iskra-api";
+
 /** Deep links into the New API console (routes of New API's frontend). */
 export const consoleLinks = {
   signUp: `${CONSOLE_URL}/sign-up`,

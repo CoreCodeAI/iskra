@@ -6,13 +6,13 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Magnetic from "./Magnetic";
 import Logo from "./Logo";
 import { useI18n } from "@/i18n/I18nProvider";
-import { TELEGRAM_URL, consoleLinks } from "@/config/site";
+import { AIDIVE_URL, TELEGRAM_URL, consoleLinks } from "@/config/site";
 
 /** Footer link targets. Labels live in messages/cta.ts; only pages that really exist are listed. */
 const footerColumns = [
   { title: "product", links: ["models", "video", "pricing", "features"] },
   { title: "developers", links: ["quickstart", "keys", "llms"] },
-  { title: "company", links: ["business", "faq", "telegram"] },
+  { title: "company", links: ["business", "faq", "telegram", "aidive"] },
 ] as const;
 
 const footerHref = {
@@ -27,10 +27,14 @@ const footerHref = {
   business: "#business",
   faq: "#faq",
   telegram: TELEGRAM_URL,
+  aidive: AIDIVE_URL,
 } as const;
 
-const external = (href: string) =>
-  href.startsWith(TELEGRAM_URL) ? { target: "_blank", rel: "noopener noreferrer" } : {};
+const external = (href: string) => {
+  // AIDive has to see the referrer and a followed link: no noreferrer, no nofollow.
+  if (href === AIDIVE_URL) return { target: "_blank", rel: "noopener" };
+  return href.startsWith(TELEGRAM_URL) ? { target: "_blank", rel: "noopener noreferrer" } : {};
+};
 
 gsap.registerPlugin(ScrollTrigger);
 
